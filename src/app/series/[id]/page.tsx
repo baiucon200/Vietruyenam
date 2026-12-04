@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
+import mammoth from 'mammoth';
 
 export default function Workspace() {
   const { id } = useParams();
@@ -38,6 +39,68 @@ export default function Workspace() {
   const [aiBookLoadingId, setAiBookLoadingId] = useState<string | null>(null);
 
   const timer = useRef<any>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const fileName = file.name.toLowerCase();
+    const isTxt = fileName.endsWith('.txt');
+    const isDocx = fileName.endsWith('.docx');
+
+    if (!isTxt && !isDocx) {
+      alert('Định dạng file không hỗ trợ. Vui lòng chọn file .txt hoặc .docx');
+      e.target.value = '';
+      return;
+    }
+
+    if (file.size === 0) {
+      alert('File được chọn đang trống. Vui lòng chọn file có nội dung.');
+      e.target.value = '';
+      return;
+    }
+
+    try {
+      let rawText = '';
+      if (isTxt) {
+        rawText = await file.text();
+      } else if (isDocx) {
+        const arrayBuffer = await file.arrayBuffer();
+        const result = await mammoth.extractRawText({ arrayBuffer });
+        rawText = result.value || '';
+      }
+
+      let normalized = rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      const lines = normalized.split('\n').map((l) => l.trimEnd());
+      const normalizedText = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+
+      if (!normalizedText) {
+        alert('File không chứa văn bản hợp lệ hoặc nội dung trống.');
+        e.target.value = '';
+        return;
+      }
+
+      let applyText = normalizedText;
+      if (content.trim().length > 0) {
+        const confirmResult = window.confirm('Chương hiện tại đã có nội dung. Bạn muốn ghi đè nội dung mới hay nối thêm vào cuối?');
+        if (confirmResult) {
+          applyText = normalizedText;
+        } else {
+          const separator = content.endsWith('\n') ? '\n' : '\n\n';
+          applyText = content + separator + normalizedText;
+        }
+      }
+
+      setContent(applyText);
+      alert('Đã nhập file thành công! Hệ thống sẽ tự động lưu.');
+    } catch (err) {
+      console.error(err);
+      alert('Đã xảy ra lỗi khi đọc file. Vui lòng thử lại với file khác.');
+    } finally {
+      e.target.value = '';
+    }
+  };
 
   const load = async () => {
     const res = await fetch(`/api/series/${id}`);
@@ -495,6 +558,20 @@ export default function Workspace() {
               <div className="border-b border-slate-800 px-6 py-3 flex justify-between items-center bg-slate-900/40 shrink-0">
                 <input type="text" value={title} onChange={e => setTitle(e.target.value)} className="bg-transparent text-lg font-bold text-white focus:outline-none flex-1 mr-4" />
                 <div className="flex items-center gap-3 text-xs">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".txt,.docx"
+                    className="hidden"
+                    onChange={handleFileChange}
+                  />
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl font-medium transition flex items-center gap-1.5 shadow"
+                    title="Nhập nội dung từ file .txt hoặc .docx"
+                  >
+                    📥 Nhập file (.txt / .docx)
+                  </button>
                   <span className="text-slate-400">Số từ: <strong className="text-white">{wordCount}</strong></span>
                   <span className="bg-emerald-950 text-emerald-400 border border-emerald-800 px-2.5 py-1 rounded-full font-medium">{saveStatus}</span>
                 </div>
