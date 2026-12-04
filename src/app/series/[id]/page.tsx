@@ -87,6 +87,127 @@ export default function Workspace() {
   const codexAvatarInputRef = useRef<HTMLInputElement | null>(null);
   const editorTextAreaRef = useRef<HTMLTextAreaElement | null>(null);
 
+  const multiFileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleMultiFilesChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const filesList = e.target.files;
+    if (!filesList || filesList.length === 0) return;
+
+    // Kiểm tra xem đã chọn Tập nào chưa (dựa vào activeCh thuộc tập nào, hoặc tìm book chứa activeCh)
+    // Nếu activeCh tồn tại, xác định bookId từ activeCh. Nếu không có activeCh, thử xem có book nào trong s.books không hoặc báo lỗi.
+    let currentBook: any = null;
+    if (activeCh && s?.books) {
+      for (const b of s.books) {
+        if (b.chapters?.some((ch: any) => ch.id === activeCh.id)) {
+          currentBook = b;
+          break;
+        }
+      }
+    }
+
+    if (!currentBook && s?.books?.length === 1) {
+      currentBook = s.books[0];
+    }
+
+    if (!currentBook) {
+      alert('Vui lòng chọn hoặc tạo một Tập trước khi nhập nhiều file thành chương!');
+      e.target.value = '';
+      return;
+    }
+
+    // Sắp xếp danh sách file theo tên tự nhiên
+    const files = Array.from(filesList).sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
+    );
+
+    let createdCount = 0;
+    let skippedCount = 0;
+    let firstCreatedChapter: any = null;
+
+    // Xác định orderIndex tiếp theo sau chương cuối cùng của Tập đang chọn
+    let maxOrderIndex = -1;
+    if (currentBook.chapters && currentBook.chapters.length > 0) {
+      maxOrderIndex = Math.max(...currentBook.chapters.map((ch: any) => ch.orderIndex ?? 0));
+    }
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const fileName = file.name.toLowerCase();
+      const isTxt = fileName.endsWith('.txt');
+      const isDocx = fileName.endsWith('.docx');
+
+      if (!isTxt && !isDocx || file.size === 0) {
+        skippedCount++;
+        continue;
+      }
+
+      try {
+        let rawText = '';
+        if (isTxt) {
+          rawText = await file.text();
+        } else if (isDocx) {
+          const arrayBuffer = await file.arrayBuffer();
+          const result = await mammoth.extractRawText({ arrayBuffer });
+          rawText = result.value || '';
+        }
+
+        let normalized = rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+        const lines = normalized.split('\n').map((l) => l.trimEnd());
+        const normalizedText = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+
+        if (!normalizedText) {
+          skippedCount++;
+          continue;
+        }
+
+        // Đặt tên chương mới theo tên file (bỏ đuôi .txt / .docx)
+        let chTitle = file.name;
+        if (chTitle.toLowerCase().endsWith('.txt')) {
+          chTitle = chTitle.slice(0, -4);
+        } else if (chTitle.toLowerCase().endsWith('.docx')) {
+          chTitle = chTitle.slice(0, -5);
+        }
+
+        maxOrderIndex++;
+        const res = await fetch('/api/chapters', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            bookId: currentBook.id,
+            title: chTitle,
+            content: normalizedText,
+            orderIndex: maxOrderIndex,
+          }),
+        });
+
+        if (res.ok) {
+          const newCh = await res.json();
+          createdCount++;
+          if (!firstCreatedChapter) {
+            firstCreatedChapter = newCh;
+          }
+        } else {
+          skippedCount++;
+        }
+      } catch (err) {
+        console.error(err);
+        skippedCount++;
+      }
+    }
+
+    e.target.value = '';
+    
+    // Báo tổng kết rõ ràng bằng tiếng Việt
+    alert(`Đã tạo ${createdCount} chương mới, bỏ qua ${skippedCount} file rỗng/lỗi`);
+
+    if (createdCount > 0) {
+      await load();
+      if (firstCreatedChapter) {
+        selectCh(firstCreatedChapter);
+      }
+    }
+  };
+
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -669,12 +790,27 @@ export default function Workspace() {
                     className="hidden"
                     onChange={handleFileChange}
                   />
+                  <input
+                    ref={multiFileInputRef}
+                    type="file"
+                    accept=".txt,.docx"
+                    multiple
+                    className="hidden"
+                    onChange={handleMultiFilesChange}
+                  />
                   <button
                     onClick={() => fileInputRef.current?.click()}
                     className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl font-medium transition flex items-center gap-1.5 shadow"
-                    title="Nhập nội dung từ file .txt hoặc .docx"
+                    title="Nhập nội dung từ file .txt hoặc .docx vào chương hiện tại"
                   >
                     📥 Nhập file (.txt / .docx)
+                  </button>
+                  <button
+                    onClick={() => multiFileInputRef.current?.click()}
+                    className="bg-amber-600 hover:bg-amber-500 text-white border border-amber-500 px-3 py-1.5 rounded-xl font-medium transition flex items-center gap-1.5 shadow"
+                    title="Nhập nhiều file .txt hoặc .docx tự tạo thành các Chương nối tiếp"
+                  >
+                    📚 Nhập nhiều file &rarr; Chương
                   </button>
                   <span className="text-slate-400">Số từ: <strong className="text-white">{wordCount}</strong></span>
                   <span className="bg-emerald-950 text-emerald-400 border border-emerald-800 px-2.5 py-1 rounded-full font-medium">{saveStatus}</span>

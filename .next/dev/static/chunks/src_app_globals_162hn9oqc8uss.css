@@ -49,6 +49,7 @@
     --color-amber-300: #ffd236;
     --color-amber-400: #fcbb00;
     --color-amber-500: #f99c00;
+    --color-amber-600: #dd7400;
     --color-emerald-400: #00d294;
     --color-emerald-500: #00bb7f;
     --color-emerald-600: #009767;
@@ -110,6 +111,7 @@
       --color-amber-300: lab(86.4156% 6.13147 78.3961);
       --color-amber-400: lab(80.1641% 16.6016 99.2089);
       --color-amber-500: lab(72.7183% 31.8672 97.9407);
+      --color-amber-600: lab(60.3514% 40.5624 87.1228);
       --color-emerald-400: lab(75.0771% -60.7313 19.4146);
       --color-emerald-500: lab(66.9756% -58.27 19.5419);
       --color-emerald-600: lab(55.0481% -49.9246 15.93);
@@ -483,6 +485,14 @@
     height: calc(var(--spacing) * 2.5);
   }
 
+  .h-8 {
+    height: calc(var(--spacing) * 8);
+  }
+
+  .h-10 {
+    height: calc(var(--spacing) * 10);
+  }
+
   .h-\[calc\(100vh-65px\)\] {
     height: calc(100vh - 65px);
   }
@@ -493,6 +503,10 @@
 
   .max-h-60 {
     max-height: calc(var(--spacing) * 60);
+  }
+
+  .max-h-80 {
+    max-height: calc(var(--spacing) * 80);
   }
 
   .min-h-screen {
@@ -509,6 +523,14 @@
 
   .w-2\.5 {
     width: calc(var(--spacing) * 2.5);
+  }
+
+  .w-8 {
+    width: calc(var(--spacing) * 8);
+  }
+
+  .w-10 {
+    width: calc(var(--spacing) * 10);
   }
 
   .w-\[30\%\] {
@@ -529,6 +551,10 @@
 
   .max-w-md {
     max-width: var(--container-md);
+  }
+
+  .min-w-0 {
+    min-width: 0;
   }
 
   .min-w-\[260px\] {
@@ -753,6 +779,10 @@
     }
   }
 
+  .bg-amber-600 {
+    background-color: var(--color-amber-600);
+  }
+
   .bg-black\/70 {
     background-color: #000000b3;
   }
@@ -837,6 +867,10 @@
 
   .bg-transparent {
     background-color: #0000;
+  }
+
+  .object-cover {
+    object-fit: cover;
   }
 
   .p-1 {
@@ -1172,6 +1206,10 @@
       background-color: var(--color-amber-400);
     }
 
+    .hover\:bg-amber-500:hover {
+      background-color: var(--color-amber-500);
+    }
+
     .hover\:bg-amber-500\/30:hover {
       background-color: #f99c004d;
     }
@@ -1204,6 +1242,10 @@
 
     .hover\:text-white:hover {
       color: var(--color-white);
+    }
+
+    .hover\:underline:hover {
+      text-decoration-line: underline;
     }
   }
 
