@@ -1,0 +1,12 @@
+{
+  "/_global-error/page": "app/_global-error/page.js",
+  "/_not-found/page": "app/_not-found/page.js",
+  "/api/ai/summarize/route": "app/api/ai/summarize/route.js",
+  "/api/books/route": "app/api/books/route.js",
+  "/api/chapters/route": "app/api/chapters/route.js",
+  "/api/codex/route": "app/api/codex/route.js",
+  "/api/series/[id]/route": "app/api/series/[id]/route.js",
+  "/api/series/route": "app/api/series/route.js",
+  "/page": "app/page.js",
+  "/series/[id]/page": "app/series/[id]/page.js"
+}

@@ -28,6 +28,12 @@ export default function Workspace() {
   const [cStatus, setCStatus] = useState('');
   const [editingCodexId, setEditingCodexId] = useState<string | null>(null);
 
+  // BYOK AI Key State
+  const [apiKey, setApiKey] = useState('');
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
+  const [isAiLoading, setIsAiLoading] = useState(false);
+  const [aiBookLoadingId, setAiBookLoadingId] = useState<string | null>(null);
+
   const timer = useRef<any>(null);
 
   const load = async () => {
@@ -42,7 +48,19 @@ export default function Workspace() {
     }
   };
 
-  useEffect(() => { if (id) load(); }, [id]);
+  useEffect(() => {
+    if (id) load();
+    const savedKey = localStorage.getItem('vietruyenam_gemini_key');
+    if (savedKey) {
+      setApiKey(savedKey);
+    }
+  }, [id]);
+
+  const handleSaveApiKey = (newKey: string) => {
+    setApiKey(newKey);
+    localStorage.setItem('vietruyenam_gemini_key', newKey.trim());
+    setIsAiModalOpen(false);
+  };
 
   useEffect(() => {
     if (!activeCh) return;
@@ -75,6 +93,106 @@ export default function Workspace() {
     });
     alert('Đã lưu tóm tắt chương!');
     load();
+  };
+
+  const handleAiSummarizeChapter = async () => {
+    if (!activeCh) return;
+    if (!apiKey.trim()) {
+      alert('Vui lòng cài đặt Gemini API Key trước khi sử dụng AI.');
+      setIsAiModalOpen(true);
+      return;
+    }
+    if (!content.trim() || content.trim().length < 10) {
+      alert('Nội dung chương quá ngắn để tóm tắt.');
+      return;
+    }
+
+    setIsAiLoading(true);
+    try {
+      const codexNames = s?.codexEntries ? s.codexEntries.map((c: any) => c.name) : [];
+      const res = await fetch('/api/ai/summarize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: 'chapter',
+          text: content,
+          codexNames,
+          apiKey: apiKey.trim(),
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Lỗi khi gọi AI tóm tắt chương.');
+        return;
+      }
+
+      setChapterSummary(data.summary);
+      await fetch('/api/chapters', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: activeCh.id, summary: data.summary }),
+      });
+      load();
+      alert('AI đã tóm tắt và tự động lưu chương thành công!');
+    } catch (err) {
+      console.error(err);
+      alert('Lỗi kết nối khi gọi AI tóm tắt.');
+    } finally {
+      setIsAiLoading(false);
+    }
+  };
+
+  const handleAiSummarizeBook = async (book: any) => {
+    if (!apiKey.trim()) {
+      alert('Vui lòng cài đặt Gemini API Key trước khi sử dụng AI.');
+      setIsAiModalOpen(true);
+      return;
+    }
+
+    const chaptersWithSummary = book.chapters?.filter((ch: any) => ch.summary && ch.summary.trim().length > 0) || [];
+    if (chaptersWithSummary.length === 0) {
+      alert('Chưa có tóm tắt chương nào trong tập này. Vui lòng tóm tắt các chương trước.');
+      return;
+    }
+
+    const combinedSummaries = book.chapters
+      .map((ch: any, idx: number) => `Chương ${idx + 1} (${ch.title}):\n${ch.summary || '(Chưa có tóm tắt)'}`)
+      .join('\n\n');
+
+    setAiBookLoadingId(book.id);
+    try {
+      const res = await fetch('/api/ai/summarize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: 'book',
+          text: combinedSummaries,
+          codexNames: [],
+          apiKey: apiKey.trim(),
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Lỗi khi gọi AI gộp tóm tắt tập.');
+        return;
+      }
+
+      await fetch('/api/books', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: book.id, summary: data.summary }),
+      });
+
+      load();
+      alert('AI đã gộp và cập nhật tóm tắt tập thành công!');
+    } catch (err) {
+      console.error(err);
+      alert('Lỗi kết nối khi gọi AI gộp tóm tắt tập.');
+    } finally {
+      setAiBookLoadingId(null);
+    }
   };
 
   const addB = async (e: any) => {
@@ -114,13 +232,70 @@ export default function Workspace() {
 
   return (
     <div className="flex-1 flex flex-col h-[calc(100vh-65px)] overflow-hidden">
+      {/* Top Bar with AI Settings Button */}
       <div className="bg-slate-900 border-b border-slate-800 px-6 py-3 flex justify-between items-center shrink-0">
         <div className="flex items-center gap-4">
           <Link href="/" className="text-slate-400 hover:text-white text-sm">← Trang chủ</Link>
           <h1 className="text-lg font-bold text-white">📖 {s.title}</h1>
         </div>
-        <div className="text-xs text-slate-400">Vietruyenam Workspace 3 cột</div>
+        <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <span className={`inline-block w-2.5 h-2.5 rounded-full ${apiKey.trim() ? 'bg-emerald-500' : 'bg-rose-500'}`}></span>
+            <span className="text-xs text-slate-300 font-medium">
+              {apiKey.trim() ? 'Đã lưu AI Key' : 'Chưa có AI Key'}
+            </span>
+          </div>
+          <button
+            onClick={() => setIsAiModalOpen(true)}
+            className="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow"
+          >
+            ⚙️ Cài đặt AI
+          </button>
+          <div className="text-xs text-slate-400">Vietruyenam Workspace</div>
+        </div>
       </div>
+
+      {/* AI Settings Modal */}
+      {isAiModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+            <div className="flex justify-between items-center">
+              <h3 className="text-base font-bold text-white flex items-center gap-2">⚙️ Cài đặt Gemini API Key (BYOK)</h3>
+              <button onClick={() => setIsAiModalOpen(false)} className="text-slate-400 hover:text-white text-sm">✕</button>
+            </div>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Nhập khóa Gemini API Key của bạn để sử dụng tính năng AI Tóm tắt chương và Gộp tóm tắt tập. Key được lưu trực tiếp trên trình duyệt của bạn (<code className="text-amber-400">localStorage</code>).
+            </p>
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-slate-300">Gemini API Key</label>
+              <input
+                type="password"
+                placeholder="Dán AI Key vào đây (ví dụ: AIzaSy...)"
+                defaultValue={apiKey}
+                id="modalApiKeyInput"
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+              />
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                onClick={() => setIsAiModalOpen(false)}
+                className="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-semibold hover:bg-slate-700"
+              >
+                Hủy
+              </button>
+              <button
+                onClick={() => {
+                  const val = (document.getElementById('modalApiKeyInput') as HTMLInputElement)?.value || '';
+                  handleSaveApiKey(val);
+                }}
+                className="px-4 py-2 bg-amber-500 text-slate-950 rounded-xl text-xs font-bold hover:bg-amber-400"
+              >
+                Lưu Key
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="flex-1 flex overflow-hidden">
         {/* Cột trái 20%: Tập & Chương */}
@@ -136,10 +311,18 @@ export default function Workspace() {
               <div key={b.id} className="space-y-2 bg-slate-950/40 p-2.5 rounded-xl border border-slate-800">
                 <div className="flex justify-between items-center">
                   <span className="text-xs font-bold text-amber-400 truncate">📖 {b.title}</span>
-                  <div className="flex gap-1">
-                    <button onClick={() => { setEditingBookId(b.id); setBookSummaryText(b.summary || ''); }} className="text-[10px] text-slate-400">📝</button>
-                    <button onClick={() => setTargetB(targetB === b.id ? '' : b.id)} className="text-[10px] bg-slate-800 text-slate-300 px-1.5 rounded">+ Chương</button>
-                    <button onClick={async () => { if(confirm('Xóa tập?')) { await fetch(`/api/books?id=${b.id}`, {method:'DELETE'}); load(); }}} className="text-[10px] text-red-400">✕</button>
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => handleAiSummarizeBook(b)}
+                      disabled={aiBookLoadingId === b.id}
+                      title="AI Gộp tóm tắt tập"
+                      className="text-[10px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-medium disabled:opacity-50"
+                    >
+                      {aiBookLoadingId === b.id ? '🤖 Đang gộp...' : '✨ AI Gộp tập'}
+                    </button>
+                    <button onClick={() => { setEditingBookId(b.id); setBookSummaryText(b.summary || ''); }} className="text-[10px] text-slate-400" title="Sửa tóm tắt tập">📝</button>
+                    <button onClick={() => setTargetB(targetB === b.id ? '' : b.id)} className="text-[10px] bg-slate-800 text-slate-300 px-1.5 rounded" title="Thêm chương">+ Chương</button>
+                    <button onClick={async () => { if(confirm('Xóa tập?')) { await fetch(`/api/books?id=${b.id}`, {method:'DELETE'}); load(); }}} className="text-[10px] text-red-400" title="Xóa tập">✕</button>
                   </div>
                 </div>
 
@@ -205,8 +388,17 @@ export default function Workspace() {
             {rightTab === 'summary' ? (
               activeCh ? (
                 <div className="space-y-3 bg-slate-950 border border-slate-800 rounded-2xl p-4 shadow">
-                  <h3 className="text-sm font-bold text-white">Tóm Tắt: {activeCh.title}</h3>
-                  <textarea value={chapterSummary} onChange={e => setChapterSummary(e.target.value)} rows={6} className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-amber-500 resize-none" />
+                  <div className="flex justify-between items-center">
+                    <h3 className="text-sm font-bold text-white">Tóm Tắt: {activeCh.title}</h3>
+                    <button
+                      onClick={handleAiSummarizeChapter}
+                      disabled={isAiLoading}
+                      className="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 shadow disabled:opacity-50"
+                    >
+                      {isAiLoading ? '🤖 Đang tóm tắt...' : '✨ AI Tóm tắt chương này'}
+                    </button>
+                  </div>
+                  <textarea value={chapterSummary} onChange={e => setChapterSummary(e.target.value)} rows={6} className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-amber-500 resize-none leading-relaxed" />
                   <button onClick={saveSum} className="w-full bg-amber-500 text-slate-950 font-semibold py-2 rounded-xl text-xs">💾 Lưu Tóm Tắt</button>
                 </div>
               ) : <div className="text-center py-10 text-slate-500 text-xs">Chưa chọn chương</div>

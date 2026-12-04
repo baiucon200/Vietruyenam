@@ -1,0 +1,12 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/api/ai/summarize/route": "/api/ai/summarize",
+  "/api/books/route": "/api/books",
+  "/api/chapters/route": "/api/chapters",
+  "/api/codex/route": "/api/codex",
+  "/api/series/[id]/route": "/api/series/[id]",
+  "/api/series/route": "/api/series",
+  "/page": "/",
+  "/series/[id]/page": "/series/[id]"
+}
