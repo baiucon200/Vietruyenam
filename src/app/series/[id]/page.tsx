@@ -83,6 +83,14 @@ export default function Workspace() {
   const [isAiLoading, setIsAiLoading] = useState(false);
   const [aiBookLoadingId, setAiBookLoadingId] = useState<string | null>(null);
 
+  // Translation State
+  const [isTranslateModalOpen, setIsTranslateModalOpen] = useState(false);
+  const [translateDirection, setTranslateDirection] = useState<'vi-to-en' | 'en-to-vi'>('vi-to-en');
+  const [translateSourceText, setTranslateSourceText] = useState('');
+  const [translateResultText, setTranslateResultText] = useState('');
+  const [isTranslateLoading, setIsTranslateLoading] = useState(false);
+  const [translateSelRange, setTranslateSelRange] = useState<{ start: number; end: number } | null>(null);
+
   const timer = useRef<any>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const codexAvatarInputRef = useRef<HTMLInputElement | null>(null);
@@ -274,6 +282,94 @@ export default function Workspace() {
     const cleaned = normalizeVietnameseText(content);
     setContent(cleaned);
     alert('Đã chuẩn hóa dấu và khoảng trắng thành công! Hệ thống sẽ tự động lưu.');
+  };
+
+  const handleOpenTranslateModal = () => {
+    if (!activeCh) {
+      alert('Vui lòng chọn một chương trước khi sử dụng tính năng dịch.');
+      return;
+    }
+    const textarea = editorTextAreaRef.current;
+    let textToTranslate = '';
+    let range: { start: number; end: number } | null = null;
+
+    if (textarea && textarea.selectionStart !== textarea.selectionEnd) {
+      textToTranslate = textarea.value.substring(textarea.selectionStart, textarea.selectionEnd).trim();
+      range = { start: textarea.selectionStart, end: textarea.selectionEnd };
+    }
+
+    if (!textToTranslate) {
+      if (!content.trim()) {
+        alert('Nội dung chương đang trống.');
+        return;
+      }
+      textToTranslate = content;
+      range = null;
+    }
+
+    setTranslateSourceText(textToTranslate);
+    setTranslateSelRange(range);
+    setTranslateResultText('');
+    setIsTranslateModalOpen(true);
+  };
+
+  const handleRunTranslate = async () => {
+    if (!apiKey.trim()) {
+      alert('Vui lòng cài đặt Gemini API Key trước khi sử dụng AI.');
+      setIsAiModalOpen(true);
+      return;
+    }
+    if (!translateSourceText.trim()) {
+      alert('Không có văn bản để dịch.');
+      return;
+    }
+
+    setIsTranslateLoading(true);
+    setTranslateResultText('');
+    try {
+      const glossaryNames = s?.codexEntries ? s.codexEntries.map((c: any) => c.name) : [];
+      const res = await fetch('/api/ai/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: translateSourceText,
+          direction: translateDirection,
+          glossaryNames,
+          apiKey: apiKey.trim(),
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Lỗi khi gọi AI dịch thuật.');
+        return;
+      }
+
+      setTranslateResultText(data.text);
+    } catch (err) {
+      console.error(err);
+      alert('Lỗi kết nối khi gọi AI dịch thuật.');
+    } finally {
+      setIsTranslateLoading(false);
+    }
+  };
+
+  const handleReplaceWithTranslation = () => {
+    if (!translateResultText.trim()) return;
+
+    if (translateSelRange) {
+      const before = content.substring(0, translateSelRange.start);
+      const after = content.substring(translateSelRange.end);
+      setContent(before + translateResultText + after);
+      setIsTranslateModalOpen(false);
+      alert('Đã thay thế đoạn chọn bằng bản dịch thành công! Hệ thống sẽ tự động lưu.');
+    } else {
+      if (confirm('Bạn có chắc muốn thay thế toàn bộ nội dung chương hiện tại bằng bản dịch?')) {
+        setContent(translateResultText);
+        setIsTranslateModalOpen(false);
+        alert('Đã thay thế toàn bộ chương bằng bản dịch thành công! Hệ thống sẽ tự động lưu.');
+      }
+    }
   };
 
   const load = async () => {
@@ -722,6 +818,93 @@ export default function Workspace() {
           </div>
         </div>
       )}
+      {/* Translation Modal */}
+      {isTranslateModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl p-6 space-y-4 shadow-2xl">
+            <div className="flex justify-between items-center">
+              <h3 className="text-base font-bold text-white flex items-center gap-2">🌐 Dịch nhanh AI (Việt &harr; Anh)</h3>
+              <button onClick={() => setIsTranslateModalOpen(false)} className="text-slate-400 hover:text-white text-sm">✕</button>
+            </div>
+            
+            <div className="flex items-center gap-4">
+              <label className="text-xs font-semibold text-slate-300">Chiều dịch:</label>
+              <select
+                value={translateDirection}
+                onChange={(e) => setTranslateDirection(e.target.value as any)}
+                className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
+              >
+                <option value="vi-to-en">Việt &rarr; Anh (Vietnamese to English)</option>
+                <option value="en-to-vi">Anh &rarr; Việt (English to Vietnamese)</option>
+              </select>
+              <span className="text-[11px] text-amber-400 italic">
+                {translateSelRange ? 'Đang dịch đoạn bôi đen' : 'Đang dịch toàn bộ chương'}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-300">Văn bản gốc:</label>
+                <textarea
+                  value={translateSourceText}
+                  onChange={(e) => setTranslateSourceText(e.target.value)}
+                  rows={8}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 focus:outline-none focus:border-amber-500 resize-none font-serif leading-relaxed"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <div className="flex justify-between items-center">
+                  <label className="text-xs font-semibold text-amber-400">Kết quả dịch:</label>
+                  {translateResultText && (
+                    <button
+                      onClick={() => {
+                        navigator.clipboard.writeText(translateResultText);
+                        alert('Đã sao chép bản dịch vào clipboard!');
+                      }}
+                      className="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2 py-0.5 rounded font-medium"
+                    >
+                      📋 Sao chép
+                    </button>
+                  )}
+                </div>
+                <textarea
+                  value={translateResultText}
+                  readOnly
+                  placeholder="Bản dịch sẽ hiển thị ở đây..."
+                  rows={8}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-100 focus:outline-none focus:border-amber-500 resize-none font-serif leading-relaxed"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-between items-center pt-2">
+              <button
+                onClick={handleRunTranslate}
+                disabled={isTranslateLoading}
+                className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl text-xs font-bold transition shadow flex items-center gap-2 disabled:opacity-50"
+              >
+                {isTranslateLoading ? '🤖 Đang dịch...' : '✨ Dịch ngay'}
+              </button>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setIsTranslateModalOpen(false)}
+                  className="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-semibold hover:bg-slate-700"
+                >
+                  Đóng
+                </button>
+                {translateResultText && (
+                  <button
+                    onClick={handleReplaceWithTranslation}
+                    className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition shadow"
+                  >
+                    {translateSelRange ? '📥 Thay thế đoạn chọn' : '📥 Thay thế toàn bộ chương'}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="flex-1 flex overflow-hidden">
         {/* Cột trái 20%: Tập & Chương */}
@@ -825,6 +1008,13 @@ export default function Workspace() {
                     title="Chuẩn hóa dấu tiếng Việt, dọn khoảng trắng thừa và sửa lỗi dính chữ"
                   >
                     🧹 Chuẩn hóa dấu
+                  </button>
+                  <button
+                    onClick={handleOpenTranslateModal}
+                    className="bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 px-3 py-1.5 rounded-xl font-medium transition flex items-center gap-1.5 shadow"
+                    title="Dịch nhanh văn bản giữa Tiếng Việt và Tiếng Anh sử dụng AI"
+                  >
+                    🌐 Việt &leftrightarrow; Anh
                   </button>
                   <span className="text-slate-400">Số từ: <strong className="text-white">{wordCount}</strong></span>
                   <span className="bg-emerald-950 text-emerald-400 border border-emerald-800 px-2.5 py-1 rounded-full font-medium">{saveStatus}</span>

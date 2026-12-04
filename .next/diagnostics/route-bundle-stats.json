@@ -1,11 +1,11 @@
 [
   {
     "route": "/series/[id]",
-    "firstLoadUncompressedJsBytes": 898309,
+    "firstLoadUncompressedJsBytes": 899071,
     "firstLoadChunkPaths": [
       ".next/static/chunks/12zzghlqdi8c5.js",
       ".next/static/chunks/2svdj72viu7sx.js",
-      ".next/static/chunks/02_ni_eufseor.js",
+      ".next/static/chunks/1kpb_ktonap6c.js",
       ".next/static/chunks/123nn_v7hqore.js",
       ".next/static/chunks/39qbvhug7fu2b.js",
       ".next/static/chunks/2p_m7lbh_x2dd.js",
