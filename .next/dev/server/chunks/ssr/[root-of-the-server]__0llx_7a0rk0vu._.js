@@ -675,7 +675,7 @@ function Workspace() {
         children: "Đang tải..."
     }, void 0, false, {
         fileName: "[project]/src/app/series/[id]/page.tsx",
-        lineNumber: 650,
+        lineNumber: 651,
         columnNumber: 18
     }, this);
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -693,7 +693,7 @@ function Workspace() {
                                 children: "← Trang chủ"
                             }, void 0, false, {
                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                lineNumber: 657,
+                                lineNumber: 658,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h1", {
@@ -704,13 +704,13 @@ function Workspace() {
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                lineNumber: 658,
+                                lineNumber: 659,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/app/series/[id]/page.tsx",
-                        lineNumber: 656,
+                        lineNumber: 657,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -723,7 +723,7 @@ function Workspace() {
                                         className: `inline-block w-2.5 h-2.5 rounded-full ${apiKey.trim() ? 'bg-emerald-500' : 'bg-rose-500'}`
                                     }, void 0, false, {
                                         fileName: "[project]/src/app/series/[id]/page.tsx",
-                                        lineNumber: 662,
+                                        lineNumber: 663,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -731,13 +731,13 @@ function Workspace() {
                                         children: apiKey.trim() ? 'Đã lưu AI Key' : 'Chưa có AI Key'
                                     }, void 0, false, {
                                         fileName: "[project]/src/app/series/[id]/page.tsx",
-                                        lineNumber: 663,
+                                        lineNumber: 664,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                lineNumber: 661,
+                                lineNumber: 662,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -746,7 +746,7 @@ function Workspace() {
                                 children: "⚙️ Cài đặt AI"
                             }, void 0, false, {
                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                lineNumber: 667,
+                                lineNumber: 668,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -754,19 +754,19 @@ function Workspace() {
                                 children: "Vietruyenam Workspace"
                             }, void 0, false, {
                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                lineNumber: 673,
+                                lineNumber: 674,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/app/series/[id]/page.tsx",
-                        lineNumber: 660,
+                        lineNumber: 661,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                lineNumber: 655,
+                lineNumber: 656,
                 columnNumber: 7
             }, this),
             isAiModalOpen && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -782,7 +782,7 @@ function Workspace() {
                                     children: "⚙️ Cài đặt Gemini API Key (BYOK)"
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                    lineNumber: 682,
+                                    lineNumber: 683,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -791,13 +791,13 @@ function Workspace() {
                                     children: "✕"
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                    lineNumber: 683,
+                                    lineNumber: 684,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                            lineNumber: 681,
+                            lineNumber: 682,
                             columnNumber: 13
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -809,14 +809,14 @@ function Workspace() {
                                     children: "localStorage"
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                    lineNumber: 686,
+                                    lineNumber: 687,
                                     columnNumber: 156
                                 }, this),
                                 ")."
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                            lineNumber: 685,
+                            lineNumber: 686,
                             columnNumber: 13
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -827,7 +827,7 @@ function Workspace() {
                                     children: "Gemini API Key"
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                    lineNumber: 689,
+                                    lineNumber: 690,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -838,13 +838,13 @@ function Workspace() {
                                     className: "w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                    lineNumber: 690,
+                                    lineNumber: 691,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                            lineNumber: 688,
+                            lineNumber: 689,
                             columnNumber: 13
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -856,7 +856,7 @@ function Workspace() {
                                     children: "Hủy"
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                    lineNumber: 699,
+                                    lineNumber: 700,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -868,24 +868,24 @@ function Workspace() {
                                     children: "Lưu Key"
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                    lineNumber: 705,
+                                    lineNumber: 706,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                            lineNumber: 698,
+                            lineNumber: 699,
                             columnNumber: 13
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                    lineNumber: 680,
+                    lineNumber: 681,
                     columnNumber: 11
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                lineNumber: 679,
+                lineNumber: 680,
                 columnNumber: 9
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -899,7 +899,7 @@ function Workspace() {
                                 children: "Tập & Chương"
                             }, void 0, false, {
                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                lineNumber: 722,
+                                lineNumber: 723,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
@@ -914,7 +914,7 @@ function Workspace() {
                                         className: "flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white"
                                     }, void 0, false, {
                                         fileName: "[project]/src/app/series/[id]/page.tsx",
-                                        lineNumber: 724,
+                                        lineNumber: 725,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -923,13 +923,13 @@ function Workspace() {
                                         children: "+"
                                     }, void 0, false, {
                                         fileName: "[project]/src/app/series/[id]/page.tsx",
-                                        lineNumber: 725,
+                                        lineNumber: 726,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                lineNumber: 723,
+                                lineNumber: 724,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -948,7 +948,7 @@ function Workspace() {
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                        lineNumber: 732,
+                                                        lineNumber: 733,
                                                         columnNumber: 19
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -962,7 +962,7 @@ function Workspace() {
                                                                 children: aiBookLoadingId === b.id ? '🤖 Đang gộp...' : '✨ AI Gộp tập'
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                lineNumber: 734,
+                                                                lineNumber: 735,
                                                                 columnNumber: 21
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -975,7 +975,7 @@ function Workspace() {
                                                                 children: "📝"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                lineNumber: 742,
+                                                                lineNumber: 743,
                                                                 columnNumber: 21
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -985,7 +985,7 @@ function Workspace() {
                                                                 children: "+ Chương"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                lineNumber: 743,
+                                                                lineNumber: 744,
                                                                 columnNumber: 21
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1002,19 +1002,19 @@ function Workspace() {
                                                                 children: "✕"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                lineNumber: 744,
+                                                                lineNumber: 745,
                                                                 columnNumber: 21
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                        lineNumber: 733,
+                                                        lineNumber: 734,
                                                         columnNumber: 19
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                lineNumber: 731,
+                                                lineNumber: 732,
                                                 columnNumber: 17
                                             }, this),
                                             editingBookId === b.id && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1028,7 +1028,7 @@ function Workspace() {
                                                         className: "w-full bg-slate-900 border border-slate-800 rounded p-1 text-xs text-white resize-none"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                        lineNumber: 750,
+                                                        lineNumber: 751,
                                                         columnNumber: 21
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1040,7 +1040,7 @@ function Workspace() {
                                                                 children: "Hủy"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                lineNumber: 752,
+                                                                lineNumber: 753,
                                                                 columnNumber: 23
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1062,19 +1062,19 @@ function Workspace() {
                                                                 children: "Lưu"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                lineNumber: 753,
+                                                                lineNumber: 754,
                                                                 columnNumber: 23
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                        lineNumber: 751,
+                                                        lineNumber: 752,
                                                         columnNumber: 21
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                lineNumber: 749,
+                                                lineNumber: 750,
                                                 columnNumber: 19
                                             }, this),
                                             b.summary && editingBookId !== b.id && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -1085,7 +1085,7 @@ function Workspace() {
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                lineNumber: 757,
+                                                lineNumber: 758,
                                                 columnNumber: 57
                                             }, this),
                                             targetB === b.id && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
@@ -1100,7 +1100,7 @@ function Workspace() {
                                                         className: "flex-1 bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-white"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                        lineNumber: 761,
+                                                        lineNumber: 762,
                                                         columnNumber: 21
                                                     }, this),
                                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1109,13 +1109,13 @@ function Workspace() {
                                                         children: "Thêm"
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                        lineNumber: 762,
+                                                        lineNumber: 763,
                                                         columnNumber: 21
                                                     }, this)
                                                 ]
                                             }, void 0, true, {
                                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                lineNumber: 760,
+                                                lineNumber: 761,
                                                 columnNumber: 19
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1129,7 +1129,7 @@ function Workspace() {
                                                                 children: x.title
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                lineNumber: 769,
+                                                                lineNumber: 770,
                                                                 columnNumber: 23
                                                             }, this),
                                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1146,35 +1146,35 @@ function Workspace() {
                                                                 children: "✕"
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                lineNumber: 770,
+                                                                lineNumber: 771,
                                                                 columnNumber: 23
                                                             }, this)
                                                         ]
                                                     }, x.id, true, {
                                                         fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                        lineNumber: 768,
+                                                        lineNumber: 769,
                                                         columnNumber: 21
                                                     }, this))
                                             }, void 0, false, {
                                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                lineNumber: 766,
+                                                lineNumber: 767,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, b.id, true, {
                                         fileName: "[project]/src/app/series/[id]/page.tsx",
-                                        lineNumber: 730,
+                                        lineNumber: 731,
                                         columnNumber: 15
                                     }, this))
                             }, void 0, false, {
                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                lineNumber: 728,
+                                lineNumber: 729,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/app/series/[id]/page.tsx",
-                        lineNumber: 721,
+                        lineNumber: 722,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1192,7 +1192,7 @@ function Workspace() {
                                             className: "bg-transparent text-lg font-bold text-white focus:outline-none flex-1 mr-4"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                            lineNumber: 784,
+                                            lineNumber: 785,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1206,7 +1206,7 @@ function Workspace() {
                                                     onChange: handleFileChange
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 786,
+                                                    lineNumber: 787,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1218,7 +1218,7 @@ function Workspace() {
                                                     onChange: handleMultiFilesChange
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 793,
+                                                    lineNumber: 794,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1228,7 +1228,7 @@ function Workspace() {
                                                     children: "📥 Nhập file (.txt / .docx)"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 801,
+                                                    lineNumber: 802,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1238,7 +1238,7 @@ function Workspace() {
                                                     children: "📚 Nhập nhiều file → Chương"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 808,
+                                                    lineNumber: 809,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1250,13 +1250,13 @@ function Workspace() {
                                                             children: wordCount
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                            lineNumber: 815,
+                                                            lineNumber: 816,
                                                             columnNumber: 59
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 815,
+                                                    lineNumber: 816,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1264,19 +1264,19 @@ function Workspace() {
                                                     children: saveStatus
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 816,
+                                                    lineNumber: 817,
                                                     columnNumber: 19
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                            lineNumber: 785,
+                                            lineNumber: 786,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                    lineNumber: 783,
+                                    lineNumber: 784,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1289,30 +1289,30 @@ function Workspace() {
                                         className: "w-full h-full bg-transparent text-slate-100 text-lg leading-loose focus:outline-none resize-none font-serif tracking-wide"
                                     }, void 0, false, {
                                         fileName: "[project]/src/app/series/[id]/page.tsx",
-                                        lineNumber: 820,
+                                        lineNumber: 821,
                                         columnNumber: 17
                                     }, this)
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                    lineNumber: 819,
+                                    lineNumber: 820,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                            lineNumber: 782,
+                            lineNumber: 783,
                             columnNumber: 13
                         }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                             className: "flex-1 flex items-center justify-center text-slate-500 text-sm",
                             children: "Chọn chương để viết"
                         }, void 0, false, {
                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                            lineNumber: 824,
+                            lineNumber: 825,
                             columnNumber: 13
                         }, this)
                     }, void 0, false, {
                         fileName: "[project]/src/app/series/[id]/page.tsx",
-                        lineNumber: 780,
+                        lineNumber: 781,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1327,7 +1327,7 @@ function Workspace() {
                                         children: "📑 Tóm Tắt"
                                     }, void 0, false, {
                                         fileName: "[project]/src/app/series/[id]/page.tsx",
-                                        lineNumber: 831,
+                                        lineNumber: 832,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1336,7 +1336,7 @@ function Workspace() {
                                         children: "✍️ Viết tiếp"
                                     }, void 0, false, {
                                         fileName: "[project]/src/app/series/[id]/page.tsx",
-                                        lineNumber: 832,
+                                        lineNumber: 833,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1345,7 +1345,7 @@ function Workspace() {
                                         children: "🎨 Truyện tranh"
                                     }, void 0, false, {
                                         fileName: "[project]/src/app/series/[id]/page.tsx",
-                                        lineNumber: 833,
+                                        lineNumber: 834,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1358,13 +1358,13 @@ function Workspace() {
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/app/series/[id]/page.tsx",
-                                        lineNumber: 834,
+                                        lineNumber: 835,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                lineNumber: 830,
+                                lineNumber: 831,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1383,7 +1383,7 @@ function Workspace() {
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 842,
+                                                    lineNumber: 843,
                                                     columnNumber: 21
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1393,13 +1393,13 @@ function Workspace() {
                                                     children: isAiLoading ? '🤖 Đang tóm tắt...' : '✨ AI Tóm tắt chương này'
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 843,
+                                                    lineNumber: 844,
                                                     columnNumber: 21
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                            lineNumber: 841,
+                                            lineNumber: 842,
                                             columnNumber: 19
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("textarea", {
@@ -1409,7 +1409,7 @@ function Workspace() {
                                             className: "w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-amber-500 resize-none leading-relaxed"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                            lineNumber: 851,
+                                            lineNumber: 852,
                                             columnNumber: 19
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1418,20 +1418,20 @@ function Workspace() {
                                             children: "💾 Lưu Tóm Tắt"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                            lineNumber: 852,
+                                            lineNumber: 853,
                                             columnNumber: 19
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                    lineNumber: 840,
+                                    lineNumber: 841,
                                     columnNumber: 17
                                 }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                     className: "text-center py-10 text-slate-500 text-xs",
                                     children: "Chưa chọn chương"
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                    lineNumber: 854,
+                                    lineNumber: 855,
                                     columnNumber: 19
                                 }, this) : rightTab === 'continue' ? activeCh ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                     className: "space-y-4 bg-slate-950 border border-slate-800 rounded-2xl p-4 shadow",
@@ -1441,7 +1441,7 @@ function Workspace() {
                                             children: "✍️ AI Viết tiếp mạch truyện"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                            lineNumber: 858,
+                                            lineNumber: 859,
                                             columnNumber: 19
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -1449,7 +1449,7 @@ function Workspace() {
                                             children: "AI sẽ tự động đọc 800 chữ cuối chương, tóm tắt các tập trước, các chương trước và lọc thông tin Codex để viết tiếp mạch văn liền mạch."
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                            lineNumber: 859,
+                                            lineNumber: 860,
                                             columnNumber: 19
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1460,7 +1460,7 @@ function Workspace() {
                                                     children: "Gợi ý cảnh tiếp theo (tùy chọn)"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 863,
+                                                    lineNumber: 864,
                                                     columnNumber: 21
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1471,13 +1471,13 @@ function Workspace() {
                                                     className: "w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 864,
+                                                    lineNumber: 865,
                                                     columnNumber: 21
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                            lineNumber: 862,
+                                            lineNumber: 863,
                                             columnNumber: 19
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1487,7 +1487,7 @@ function Workspace() {
                                             children: isAiContinueLoading ? '🤖 AI đang viết tiếp...' : '✨ Viết tiếp mạch truyện'
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                            lineNumber: 872,
+                                            lineNumber: 873,
                                             columnNumber: 19
                                         }, this),
                                         aiContinueResult && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1501,7 +1501,7 @@ function Workspace() {
                                                             children: "📖 Đoạn AI vừa viết:"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                            lineNumber: 883,
+                                                            lineNumber: 884,
                                                             columnNumber: 25
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1512,13 +1512,13 @@ function Workspace() {
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                            lineNumber: 884,
+                                                            lineNumber: 885,
                                                             columnNumber: 25
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 882,
+                                                    lineNumber: 883,
                                                     columnNumber: 23
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1526,7 +1526,7 @@ function Workspace() {
                                                     children: aiContinueResult
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 886,
+                                                    lineNumber: 887,
                                                     columnNumber: 23
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1538,7 +1538,7 @@ function Workspace() {
                                                             children: "📥 Chèn vào bản thảo"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                            lineNumber: 890,
+                                                            lineNumber: 891,
                                                             columnNumber: 25
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1548,32 +1548,32 @@ function Workspace() {
                                                             children: "🔄 Viết lại"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                            lineNumber: 896,
+                                                            lineNumber: 897,
                                                             columnNumber: 25
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 889,
+                                                    lineNumber: 890,
                                                     columnNumber: 23
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                            lineNumber: 881,
+                                            lineNumber: 882,
                                             columnNumber: 21
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                    lineNumber: 857,
+                                    lineNumber: 858,
                                     columnNumber: 17
                                 }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                     className: "text-center py-10 text-slate-500 text-xs",
                                     children: "Chưa chọn chương"
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                    lineNumber: 907,
+                                    lineNumber: 908,
                                     columnNumber: 19
                                 }, this) : rightTab === 'comic' ? activeCh ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                     className: "space-y-4 bg-slate-950 border border-slate-800 rounded-2xl p-4 shadow",
@@ -1583,7 +1583,7 @@ function Workspace() {
                                             children: "🎨 Chuyển cảnh sang Truyện tranh"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                            lineNumber: 911,
+                                            lineNumber: 912,
                                             columnNumber: 19
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -1591,7 +1591,7 @@ function Workspace() {
                                             children: "AI sẽ chuyển đoạn văn đang bôi đen trong khung soạn thảo (hoặc đoạn cuối/toàn bộ chương nếu không bôi đen) thành danh sách phân cảnh truyện tranh chi tiết."
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                            lineNumber: 912,
+                                            lineNumber: 913,
                                             columnNumber: 19
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1601,7 +1601,7 @@ function Workspace() {
                                             children: isComicLoading ? '🤖 AI đang tạo phân cảnh...' : '✨ Tạo phân cảnh truyện tranh'
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                            lineNumber: 915,
+                                            lineNumber: 916,
                                             columnNumber: 19
                                         }, this),
                                         comicScriptResult && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1615,7 +1615,7 @@ function Workspace() {
                                                             children: "📖 Phân cảnh truyện tranh:"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                            lineNumber: 926,
+                                                            lineNumber: 927,
                                                             columnNumber: 25
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1627,13 +1627,13 @@ function Workspace() {
                                                             children: "📋 Sao chép"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                            lineNumber: 927,
+                                                            lineNumber: 928,
                                                             columnNumber: 25
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 925,
+                                                    lineNumber: 926,
                                                     columnNumber: 23
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1641,26 +1641,26 @@ function Workspace() {
                                                     children: comicScriptResult
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 937,
+                                                    lineNumber: 938,
                                                     columnNumber: 23
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                            lineNumber: 924,
+                                            lineNumber: 925,
                                             columnNumber: 21
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                    lineNumber: 910,
+                                    lineNumber: 911,
                                     columnNumber: 17
                                 }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                     className: "text-center py-10 text-slate-500 text-xs",
                                     children: "Chưa chọn chương"
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                    lineNumber: 943,
+                                    lineNumber: 944,
                                     columnNumber: 19
                                 }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                     className: "space-y-4",
@@ -1676,7 +1676,7 @@ function Workspace() {
                                                             children: editingCodexId ? 'Sửa Codex' : 'Thêm Codex'
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                            lineNumber: 949,
+                                                            lineNumber: 950,
                                                             columnNumber: 21
                                                         }, this),
                                                         editingCodexId && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1693,13 +1693,13 @@ function Workspace() {
                                                             children: "Hủy"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                            lineNumber: 950,
+                                                            lineNumber: 951,
                                                             columnNumber: 40
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 948,
+                                                    lineNumber: 949,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1715,7 +1715,7 @@ function Workspace() {
                                                                     children: "Nhân vật"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                    lineNumber: 954,
+                                                                    lineNumber: 955,
                                                                     columnNumber: 23
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -1723,7 +1723,7 @@ function Workspace() {
                                                                     children: "Địa điểm"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                    lineNumber: 955,
+                                                                    lineNumber: 956,
                                                                     columnNumber: 23
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -1731,7 +1731,7 @@ function Workspace() {
                                                                     children: "Vật phẩm"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                    lineNumber: 956,
+                                                                    lineNumber: 957,
                                                                     columnNumber: 23
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("option", {
@@ -1739,13 +1739,13 @@ function Workspace() {
                                                                     children: "Quy tắc"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                    lineNumber: 957,
+                                                                    lineNumber: 958,
                                                                     columnNumber: 23
                                                                 }, this)
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                            lineNumber: 953,
+                                                            lineNumber: 954,
                                                             columnNumber: 21
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1756,13 +1756,13 @@ function Workspace() {
                                                             className: "bg-slate-900 border border-slate-800 rounded-xl px-2 py-1.5 text-xs text-white"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                            lineNumber: 959,
+                                                            lineNumber: 960,
                                                             columnNumber: 21
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 952,
+                                                    lineNumber: 953,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1773,7 +1773,7 @@ function Workspace() {
                                                     className: "w-full bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 961,
+                                                    lineNumber: 962,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("textarea", {
@@ -1784,7 +1784,7 @@ function Workspace() {
                                                     className: "w-full bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white resize-none"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 962,
+                                                    lineNumber: 963,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1795,7 +1795,7 @@ function Workspace() {
                                                     className: "w-full bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 963,
+                                                    lineNumber: 964,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1806,7 +1806,7 @@ function Workspace() {
                                                     className: "w-full bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 964,
+                                                    lineNumber: 965,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1817,7 +1817,7 @@ function Workspace() {
                                                             children: "Ảnh đại diện (Avatar, <= 2MB)"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                            lineNumber: 967,
+                                                            lineNumber: 968,
                                                             columnNumber: 21
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1831,7 +1831,7 @@ function Workspace() {
                                                                     onChange: handleAvatarUpload
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                    lineNumber: 969,
+                                                                    lineNumber: 970,
                                                                     columnNumber: 23
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1842,7 +1842,7 @@ function Workspace() {
                                                                     children: isUploadingAvatar ? '⏳ Đang tải ảnh...' : '📷 Chọn ảnh đại diện'
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                    lineNumber: 976,
+                                                                    lineNumber: 977,
                                                                     columnNumber: 23
                                                                 }, this),
                                                                 cAvatarUrl && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1854,7 +1854,7 @@ function Workspace() {
                                                                             className: "w-8 h-8 rounded-full object-cover border border-slate-700"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                            lineNumber: 986,
+                                                                            lineNumber: 987,
                                                                             columnNumber: 27
                                                                         }, this),
                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1864,25 +1864,25 @@ function Workspace() {
                                                                             children: "Xóa"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                            lineNumber: 987,
+                                                                            lineNumber: 988,
                                                                             columnNumber: 27
                                                                         }, this)
                                                                     ]
                                                                 }, void 0, true, {
                                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                    lineNumber: 985,
+                                                                    lineNumber: 986,
                                                                     columnNumber: 25
                                                                 }, this)
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                            lineNumber: 968,
+                                                            lineNumber: 969,
                                                             columnNumber: 21
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 966,
+                                                    lineNumber: 967,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1891,13 +1891,13 @@ function Workspace() {
                                                     children: editingCodexId ? 'Cập Nhật' : 'Thêm Vào Sổ Tay'
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 993,
+                                                    lineNumber: 994,
                                                     columnNumber: 19
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                            lineNumber: 947,
+                                            lineNumber: 948,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1913,7 +1913,7 @@ function Workspace() {
                                                                     children: c.category
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                    lineNumber: 1000,
+                                                                    lineNumber: 1001,
                                                                     columnNumber: 25
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1934,7 +1934,7 @@ function Workspace() {
                                                                             children: "✏️"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                            lineNumber: 1002,
+                                                                            lineNumber: 1003,
                                                                             columnNumber: 27
                                                                         }, this),
                                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1950,19 +1950,19 @@ function Workspace() {
                                                                             children: "🗑️"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                            lineNumber: 1003,
+                                                                            lineNumber: 1004,
                                                                             columnNumber: 27
                                                                         }, this)
                                                                     ]
                                                                 }, void 0, true, {
                                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                    lineNumber: 1001,
+                                                                    lineNumber: 1002,
                                                                     columnNumber: 25
                                                                 }, this)
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                            lineNumber: 999,
+                                                            lineNumber: 1000,
                                                             columnNumber: 23
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1974,7 +1974,7 @@ function Workspace() {
                                                                     className: "w-10 h-10 rounded-full object-cover border border-slate-700 shrink-0 shadow"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                    lineNumber: 1008,
+                                                                    lineNumber: 1009,
                                                                     columnNumber: 27
                                                                 }, this),
                                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1993,24 +1993,24 @@ function Workspace() {
                                                                                 ]
                                                                             }, void 0, true, {
                                                                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                                lineNumber: 1011,
+                                                                                lineNumber: 1012,
                                                                                 columnNumber: 104
                                                                             }, this)
                                                                         ]
                                                                     }, void 0, true, {
                                                                         fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                        lineNumber: 1011,
+                                                                        lineNumber: 1012,
                                                                         columnNumber: 27
                                                                     }, this)
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                    lineNumber: 1010,
+                                                                    lineNumber: 1011,
                                                                     columnNumber: 25
                                                                 }, this)
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                            lineNumber: 1006,
+                                                            lineNumber: 1007,
                                                             columnNumber: 23
                                                         }, this),
                                                         c.description && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -2018,7 +2018,7 @@ function Workspace() {
                                                             children: c.description
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                            lineNumber: 1014,
+                                                            lineNumber: 1015,
                                                             columnNumber: 41
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2032,13 +2032,13 @@ function Workspace() {
                                                                             children: c.pronounsRule
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                            lineNumber: 1016,
+                                                                            lineNumber: 1017,
                                                                             columnNumber: 61
                                                                         }, this)
                                                                     ]
                                                                 }, void 0, true, {
                                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                    lineNumber: 1016,
+                                                                    lineNumber: 1017,
                                                                     columnNumber: 44
                                                                 }, this),
                                                                 c.statusNote && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -2049,59 +2049,59 @@ function Workspace() {
                                                                             children: c.statusNote
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                            lineNumber: 1017,
+                                                                            lineNumber: 1018,
                                                                             columnNumber: 62
                                                                         }, this)
                                                                     ]
                                                                 }, void 0, true, {
                                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                                    lineNumber: 1017,
+                                                                    lineNumber: 1018,
                                                                     columnNumber: 42
                                                                 }, this)
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                            lineNumber: 1015,
+                                                            lineNumber: 1016,
                                                             columnNumber: 23
                                                         }, this)
                                                     ]
                                                 }, c.id, true, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                                    lineNumber: 998,
+                                                    lineNumber: 999,
                                                     columnNumber: 21
                                                 }, this))
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/series/[id]/page.tsx",
-                                            lineNumber: 996,
+                                            lineNumber: 997,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/series/[id]/page.tsx",
-                                    lineNumber: 946,
+                                    lineNumber: 947,
                                     columnNumber: 15
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                                lineNumber: 837,
+                                lineNumber: 838,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/app/series/[id]/page.tsx",
-                        lineNumber: 829,
+                        lineNumber: 830,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/app/series/[id]/page.tsx",
-                lineNumber: 719,
+                lineNumber: 720,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/app/series/[id]/page.tsx",
-        lineNumber: 653,
+        lineNumber: 654,
         columnNumber: 5
     }, this);
 }

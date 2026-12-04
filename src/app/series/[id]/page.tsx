@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import mammoth from 'mammoth';
+import { normalizeVietnameseText } from '@/lib/vietnamese-clean';
 
 export default function Workspace() {
   const { id } = useParams();
@@ -151,9 +152,7 @@ export default function Workspace() {
           rawText = result.value || '';
         }
 
-        let normalized = rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-        const lines = normalized.split('\n').map((l) => l.trimEnd());
-        const normalizedText = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+        const normalizedText = normalizeVietnameseText(rawText);
 
         if (!normalizedText) {
           skippedCount++;
@@ -238,9 +237,7 @@ export default function Workspace() {
         rawText = result.value || '';
       }
 
-      let normalized = rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-      const lines = normalized.split('\n').map((l) => l.trimEnd());
-      const normalizedText = lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+      const normalizedText = normalizeVietnameseText(rawText);
 
       if (!normalizedText) {
         alert('File không chứa văn bản hợp lệ hoặc nội dung trống.');
@@ -267,6 +264,16 @@ export default function Workspace() {
     } finally {
       e.target.value = '';
     }
+  };
+
+  const handleNormalizeContent = () => {
+    if (!content.trim()) {
+      alert('Nội dung chương đang trống.');
+      return;
+    }
+    const cleaned = normalizeVietnameseText(content);
+    setContent(cleaned);
+    alert('Đã chuẩn hóa dấu và khoảng trắng thành công! Hệ thống sẽ tự động lưu.');
   };
 
   const load = async () => {
@@ -811,6 +818,13 @@ export default function Workspace() {
                     title="Nhập nhiều file .txt hoặc .docx tự tạo thành các Chương nối tiếp"
                   >
                     📚 Nhập nhiều file &rarr; Chương
+                  </button>
+                  <button
+                    onClick={handleNormalizeContent}
+                    className="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 px-3 py-1.5 rounded-xl font-medium transition flex items-center gap-1.5 shadow"
+                    title="Chuẩn hóa dấu tiếng Việt, dọn khoảng trắng thừa và sửa lỗi dính chữ"
+                  >
+                    🧹 Chuẩn hóa dấu
                   </button>
                   <span className="text-slate-400">Số từ: <strong className="text-white">{wordCount}</strong></span>
                   <span className="bg-emerald-950 text-emerald-400 border border-emerald-800 px-2.5 py-1 rounded-full font-medium">{saveStatus}</span>
