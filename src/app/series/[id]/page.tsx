@@ -1,0 +1,262 @@
+﻿'use client';
+import { useState, useEffect, useRef } from 'react';
+import { useParams } from 'next/navigation';
+import Link from 'next/link';
+
+export default function Workspace() {
+  const { id } = useParams();
+  const [s, setS] = useState<any>(null);
+  const [activeCh, setActiveCh] = useState<any>(null);
+  const [title, setTitle] = useState('');
+  const [content, setContent] = useState('');
+  const [chapterSummary, setChapterSummary] = useState('');
+  const [saveStatus, setSaveStatus] = useState<'Đã lưu' | 'Đang lưu...'>('Đã lưu');
+  
+  const [rightTab, setRightTab] = useState<'codex' | 'summary'>('summary');
+  const [editingBookId, setEditingBookId] = useState<string | null>(null);
+  const [bookSummaryText, setBookSummaryText] = useState('');
+
+  const [bTitle, setBTitle] = useState('');
+  const [cTitle, setCTitle] = useState('');
+  const [targetB, setTargetB] = useState('');
+
+  const [cCat, setCCat] = useState('CHARACTER');
+  const [cName, setCName] = useState('');
+  const [cAliases, setCAliases] = useState('');
+  const [cDesc, setCDesc] = useState('');
+  const [cPronouns, setCPronouns] = useState('');
+  const [cStatus, setCStatus] = useState('');
+  const [editingCodexId, setEditingCodexId] = useState<string | null>(null);
+
+  const timer = useRef<any>(null);
+
+  const load = async () => {
+    const res = await fetch(`/api/series/${id}`);
+    const data = await res.json();
+    setS(data);
+    if (data.books?.[0]?.chapters?.[0] && !activeCh) {
+      setActiveCh(data.books[0].chapters[0]);
+      setTitle(data.books[0].chapters[0].title);
+      setContent(data.books[0].chapters[0].content || '');
+      setChapterSummary(data.books[0].chapters[0].summary || '');
+    }
+  };
+
+  useEffect(() => { if (id) load(); }, [id]);
+
+  useEffect(() => {
+    if (!activeCh) return;
+    setSaveStatus('Đang lưu...');
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(async () => {
+      await fetch('/api/chapters', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: activeCh.id, title, content }),
+      });
+      setSaveStatus('Đã lưu');
+    }, 1500);
+    return () => { if (timer.current) clearTimeout(timer.current); };
+  }, [title, content]);
+
+  const selectCh = (ch: any) => {
+    setActiveCh(ch);
+    setTitle(ch.title);
+    setContent(ch.content || '');
+    setChapterSummary(ch.summary || '');
+  };
+
+  const saveSum = async () => {
+    if (!activeCh) return;
+    await fetch('/api/chapters', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: activeCh.id, summary: chapterSummary }),
+    });
+    alert('Đã lưu tóm tắt chương!');
+    load();
+  };
+
+  const addB = async (e: any) => {
+    e.preventDefault();
+    if (!bTitle.trim()) return;
+    await fetch('/api/books', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seriesId: id, title: bTitle }) });
+    setBTitle(''); load();
+  };
+
+  const addC = async (bookId: string, e: any) => {
+    e.preventDefault();
+    if (!cTitle.trim()) return;
+    const res = await fetch('/api/chapters', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bookId, title: cTitle }) });
+    if (res.ok) {
+      const x = await res.json();
+      setCTitle(''); setTargetB('');
+      await load(); selectCh(x);
+    }
+  };
+
+  const saveCodex = async (e: any) => {
+    e.preventDefault();
+    if (!cName.trim()) return;
+    const payload = { category: cCat, name: cName, aliases: cAliases, description: cDesc, pronounsRule: cPronouns, statusNote: cStatus };
+    if (editingCodexId) {
+      await fetch('/api/codex', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: editingCodexId, ...payload }) });
+      setEditingCodexId(null);
+    } else {
+      await fetch('/api/codex', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seriesId: id, ...payload }) });
+    }
+    setCName(''); setCAliases(''); setCDesc(''); setCPronouns(''); setCStatus('');
+    load();
+  };
+
+  const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
+  if (!s) return <div className="text-center py-20 text-slate-500">Đang tải...</div>;
+
+  return (
+    <div className="flex-1 flex flex-col h-[calc(100vh-65px)] overflow-hidden">
+      <div className="bg-slate-900 border-b border-slate-800 px-6 py-3 flex justify-between items-center shrink-0">
+        <div className="flex items-center gap-4">
+          <Link href="/" className="text-slate-400 hover:text-white text-sm">← Trang chủ</Link>
+          <h1 className="text-lg font-bold text-white">📖 {s.title}</h1>
+        </div>
+        <div className="text-xs text-slate-400">Vietruyenam Workspace 3 cột</div>
+      </div>
+
+      <div className="flex-1 flex overflow-hidden">
+        {/* Cột trái 20%: Tập & Chương */}
+        <div className="w-1/5 min-w-[260px] bg-slate-900/60 border-r border-slate-800 p-4 overflow-y-auto space-y-4">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Tập & Chương</span>
+          <form onSubmit={addB} className="flex gap-2">
+            <input type="text" placeholder="Thêm tập..." value={bTitle} onChange={e => setBTitle(e.target.value)} className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white" />
+            <button type="submit" className="bg-amber-500 text-slate-950 px-3 py-1.5 rounded-xl text-xs font-semibold">+</button>
+          </form>
+
+          <div className="space-y-4">
+            {s.books.map((b: any) => (
+              <div key={b.id} className="space-y-2 bg-slate-950/40 p-2.5 rounded-xl border border-slate-800">
+                <div className="flex justify-between items-center">
+                  <span className="text-xs font-bold text-amber-400 truncate">📖 {b.title}</span>
+                  <div className="flex gap-1">
+                    <button onClick={() => { setEditingBookId(b.id); setBookSummaryText(b.summary || ''); }} className="text-[10px] text-slate-400">📝</button>
+                    <button onClick={() => setTargetB(targetB === b.id ? '' : b.id)} className="text-[10px] bg-slate-800 text-slate-300 px-1.5 rounded">+ Chương</button>
+                    <button onClick={async () => { if(confirm('Xóa tập?')) { await fetch(`/api/books?id=${b.id}`, {method:'DELETE'}); load(); }}} className="text-[10px] text-red-400">✕</button>
+                  </div>
+                </div>
+
+                {editingBookId === b.id && (
+                  <div className="space-y-2 pt-1">
+                    <textarea value={bookSummaryText} onChange={e => setBookSummaryText(e.target.value)} placeholder="Tóm tắt tập..." rows={2} className="w-full bg-slate-900 border border-slate-800 rounded p-1 text-xs text-white resize-none" />
+                    <div className="flex justify-end gap-2">
+                      <button onClick={() => setEditingBookId(null)} className="text-[10px] text-slate-400">Hủy</button>
+                      <button onClick={async () => { await fetch('/api/books', {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:b.id, summary:bookSummaryText})}); setEditingBookId(null); load(); }} className="bg-amber-500 text-slate-950 text-[10px] px-2 py-0.5 rounded font-semibold">Lưu</button>
+                    </div>
+                  </div>
+                )}
+                {b.summary && editingBookId !== b.id && <p className="text-[11px] text-slate-400 italic line-clamp-2">Tóm tắt: {b.summary}</p>}
+
+                {targetB === b.id && (
+                  <form onSubmit={(e) => addC(b.id, e)} className="flex gap-1 pt-1">
+                    <input type="text" placeholder="Tên chương..." value={cTitle} onChange={e => setCTitle(e.target.value)} className="flex-1 bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-white" />
+                    <button type="submit" className="bg-amber-500 text-slate-950 px-2 rounded text-xs font-semibold">Thêm</button>
+                  </form>
+                )}
+
+                <div className="pl-2 space-y-1 border-l border-slate-800 mt-2">
+                  {b.chapters.map((x: any) => (
+                    <div key={x.id} onClick={() => selectCh(x)} className={`group flex justify-between text-xs px-2.5 py-1.5 rounded-lg cursor-pointer ${activeCh?.id === x.id ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30' : 'text-slate-300 hover:bg-slate-800'}`}>
+                      <span className="truncate flex-1">{x.title}</span>
+                      <button onClick={async (e) => { e.stopPropagation(); if(confirm('Xóa chương?')) { await fetch(`/api/chapters?id=${x.id}`, {method:'DELETE'}); load(); }}} className="text-red-400 opacity-0 group-hover:opacity-100 px-1">✕</button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Cột giữa 50% */}
+        <div className="w-1/2 flex flex-col bg-slate-950 overflow-hidden">
+          {activeCh ? (
+            <div className="flex-1 flex flex-col h-full">
+              <div className="border-b border-slate-800 px-6 py-3 flex justify-between items-center bg-slate-900/40 shrink-0">
+                <input type="text" value={title} onChange={e => setTitle(e.target.value)} className="bg-transparent text-lg font-bold text-white focus:outline-none flex-1 mr-4" />
+                <div className="flex items-center gap-3 text-xs">
+                  <span className="text-slate-400">Số từ: <strong className="text-white">{wordCount}</strong></span>
+                  <span className="bg-emerald-950 text-emerald-400 border border-emerald-800 px-2.5 py-1 rounded-full font-medium">{saveStatus}</span>
+                </div>
+              </div>
+              <div className="flex-1 p-8 overflow-y-auto">
+                <textarea value={content} onChange={e => setContent(e.target.value)} placeholder="Viết nội dung chương..." className="w-full h-full bg-transparent text-slate-100 text-lg leading-loose focus:outline-none resize-none font-serif tracking-wide" />
+              </div>
+            </div>
+          ) : (
+            <div className="flex-1 flex items-center justify-center text-slate-500 text-sm">Chọn chương để viết</div>
+          )}
+        </div>
+
+        {/* Cột phải 30% */}
+        <div className="w-[30%] min-w-[320px] bg-slate-900/60 border-l border-slate-800 flex flex-col overflow-hidden">
+          <div className="flex border-b border-slate-800 bg-slate-950 shrink-0">
+            <button onClick={() => setRightTab('summary')} className={`flex-1 py-3 text-xs font-semibold text-center ${rightTab === 'summary' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>📑 Tóm Tắt Chương</button>
+            <button onClick={() => setRightTab('codex')} className={`flex-1 py-3 text-xs font-semibold text-center ${rightTab === 'codex' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>📜 Codex ({s.codexEntries.length})</button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            {rightTab === 'summary' ? (
+              activeCh ? (
+                <div className="space-y-3 bg-slate-950 border border-slate-800 rounded-2xl p-4 shadow">
+                  <h3 className="text-sm font-bold text-white">Tóm Tắt: {activeCh.title}</h3>
+                  <textarea value={chapterSummary} onChange={e => setChapterSummary(e.target.value)} rows={6} className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-amber-500 resize-none" />
+                  <button onClick={saveSum} className="w-full bg-amber-500 text-slate-950 font-semibold py-2 rounded-xl text-xs">💾 Lưu Tóm Tắt</button>
+                </div>
+              ) : <div className="text-center py-10 text-slate-500 text-xs">Chưa chọn chương</div>
+            ) : (
+              <div className="space-y-4">
+                <form onSubmit={saveCodex} className="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+                  <h3 className="text-xs font-bold text-white uppercase flex justify-between">
+                    <span>{editingCodexId ? 'Sửa Codex' : 'Thêm Codex'}</span>
+                    {editingCodexId && <button type="button" onClick={() => { setEditingCodexId(null); setCName(''); setCAliases(''); setCDesc(''); setCPronouns(''); setCStatus(''); }} className="text-[10px] text-slate-400 underline">Hủy</button>}
+                  </h3>
+                  <div className="grid grid-cols-2 gap-2">
+                    <select value={cCat} onChange={e => setCCat(e.target.value)} className="bg-slate-900 border border-slate-800 rounded-xl px-2 py-1.5 text-xs text-white">
+                      <option value="CHARACTER">Nhân vật</option>
+                      <option value="LOCATION">Địa điểm</option>
+                      <option value="ITEM">Vật phẩm</option>
+                      <option value="RULE">Quy tắc</option>
+                    </select>
+                    <input type="text" placeholder="Tên *" value={cName} onChange={e => setCName(e.target.value)} className="bg-slate-900 border border-slate-800 rounded-xl px-2 py-1.5 text-xs text-white" />
+                  </div>
+                  <input type="text" placeholder="Bí danh (Aliases)" value={cAliases} onChange={e => setCAliases(e.target.value)} className="w-full bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white" />
+                  <textarea placeholder="Mô tả..." value={cDesc} onChange={e => setCDesc(e.target.value)} rows={2} className="w-full bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white resize-none" />
+                  <input type="text" placeholder="Quy tắc xưng hô (Pronouns Rule)" value={cPronouns} onChange={e => setCPronouns(e.target.value)} className="w-full bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white" />
+                  <input type="text" placeholder="Trạng thái hiện tại (Status Note)" value={cStatus} onChange={e => setCStatus(e.target.value)} className="w-full bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white" />
+                  <button type="submit" className="w-full bg-amber-500 text-slate-950 font-semibold py-2 rounded-xl text-xs">{editingCodexId ? 'Cập Nhật' : 'Thêm Vào Sổ Tay'}</button>
+                </form>
+
+                <div className="space-y-3">
+                  {s.codexEntries.map((c: any) => (
+                    <div key={c.id} className="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+                      <div className="flex justify-between items-center">
+                        <span className="text-[10px] uppercase font-bold bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-full">{c.category}</span>
+                        <div className="flex gap-2">
+                          <button onClick={() => { setEditingCodexId(c.id); setCCat(c.category); setCName(c.name); setCAliases(c.aliases || ''); setCDesc(c.description || ''); setCPronouns(c.pronounsRule || ''); setCStatus(c.statusNote || ''); }} className="text-[10px] text-slate-400">✏️</button>
+                          <button onClick={async () => { if(confirm('Xóa?')) { await fetch(`/api/codex?id=${c.id}`, {method:'DELETE'}); load(); }}} className="text-[10px] text-red-400">🗑️</button>
+                        </div>
+                      </div>
+                      <h4 className="text-sm font-bold text-white">{c.name} {c.aliases && <span className="text-amber-400/80 font-normal text-xs">({c.aliases})</span>}</h4>
+                      {c.description && <p className="text-xs text-slate-300 line-clamp-3">{c.description}</p>}
+                      <div className="text-[11px] text-slate-400 space-y-0.5 pt-1 border-t border-slate-800">
+                        {c.pronounsRule && <div>💬 Xưng hô: <span className="text-slate-300">{c.pronounsRule}</span></div>}
+                        {c.statusNote && <div>📌 Trạng thái: <span className="text-slate-300">{c.statusNote}</span></div>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

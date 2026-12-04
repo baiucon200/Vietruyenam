@@ -1,0 +1,53 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Series {
+  id           String        @id @default(cuid())
+  title        String
+  description  String?
+  createdAt    DateTime      @default(now())
+  books        Book[]
+  codexEntries CodexEntry[]
+}
+
+model Book {
+  id         String    @id @default(cuid())
+  seriesId   String
+  series     Series    @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  orderIndex Int       @default(0)
+  title      String
+  summary    String?
+  chapters   Chapter[]
+}
+
+model Chapter {
+  id         String   @id @default(cuid())
+  bookId     String
+  book       Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  orderIndex Int      @default(0)
+  title      String
+  content    String?
+  summary    String?
+  updatedAt  DateTime @updatedAt
+}
+
+model CodexEntry {
+  id           String   @id @default(cuid())
+  seriesId     String
+  series       Series   @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  category     String   // CHARACTER | LOCATION | ITEM | RULE
+  name         String
+  aliases      String?
+  description  String?
+  pronounsRule String?
+  statusNote   String?
+}
+
+
+
