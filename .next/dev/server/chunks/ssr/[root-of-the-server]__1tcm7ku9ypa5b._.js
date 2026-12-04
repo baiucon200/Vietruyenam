@@ -1577,7 +1577,7 @@ function Workspace() {
                                                     onClick: handleOpenTranslateModal,
                                                     className: "bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 px-3 py-1.5 rounded-xl font-medium transition flex items-center gap-1.5 shadow",
                                                     title: "Dịch nhanh văn bản giữa Tiếng Việt và Tiếng Anh sử dụng AI",
-                                                    children: "🌐 Việt &leftrightarrow; Anh"
+                                                    children: "🌐 Việt ↔ Anh"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/series/[id]/page.tsx",
                                                     lineNumber: 1012,

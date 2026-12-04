@@ -823,7 +823,7 @@ export default function Workspace() {
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-2xl p-6 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center">
-              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">🌐 Dịch nhanh AI (Việt &harr; Anh)</h3>
+              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">🌐 Dịch nhanh AI (Việt ↔ Anh)</h3>
               <button onClick={() => setIsTranslateModalOpen(false)} className="text-slate-500 hover:text-slate-900 text-sm">✕</button>
             </div>
             
@@ -1014,7 +1014,7 @@ export default function Workspace() {
                     className="bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 px-3 py-1.5 rounded-xl font-medium transition flex items-center gap-1.5 shadow"
                     title="Dịch nhanh văn bản giữa Tiếng Việt và Tiếng Anh sử dụng AI"
                   >
-                    🌐 Việt &leftrightarrow; Anh
+                    🌐 Việt ↔ Anh
                   </button>
                   <span className="text-slate-400">Số từ: <strong className="text-white">{wordCount}</strong></span>
                   <span className="bg-emerald-950 text-emerald-400 border border-emerald-800 px-2.5 py-1 rounded-full font-medium">{saveStatus}</span>

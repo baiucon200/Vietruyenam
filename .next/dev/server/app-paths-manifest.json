@@ -1,5 +1,4 @@
 {
-  "/api/books/route": "app/api/books/route.js",
   "/api/chapters/route": "app/api/chapters/route.js",
   "/api/series/[id]/route": "app/api/series/[id]/route.js",
   "/api/series/route": "app/api/series/route.js",
