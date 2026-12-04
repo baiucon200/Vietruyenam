@@ -1,11 +1,13 @@
 {
   "/_global-error/page": "/_global-error",
   "/_not-found/page": "/_not-found",
+  "/api/ai/comic-script/route": "/api/ai/comic-script",
   "/api/ai/continue/route": "/api/ai/continue",
   "/api/ai/summarize/route": "/api/ai/summarize",
   "/api/books/route": "/api/books",
   "/api/chapters/route": "/api/chapters",
   "/api/codex/route": "/api/codex",
+  "/api/codex/upload/route": "/api/codex/upload",
   "/api/series/[id]/route": "/api/series/[id]",
   "/api/series/route": "/api/series",
   "/page": "/",

@@ -59,6 +59,12 @@
       "namedRegex": "^/_not\\-found(?:/)?$"
     },
     {
+      "page": "/api/ai/comic-script",
+      "regex": "^/api/ai/comic\\-script(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ai/comic\\-script(?:/)?$"
+    },
+    {
       "page": "/api/ai/continue",
       "regex": "^/api/ai/continue(?:/)?$",
       "routeKeys": {},
@@ -87,6 +93,12 @@
       "regex": "^/api/codex(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/codex(?:/)?$"
+    },
+    {
+      "page": "/api/codex/upload",
+      "regex": "^/api/codex/upload(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/codex/upload(?:/)?$"
     },
     {
       "page": "/api/series",

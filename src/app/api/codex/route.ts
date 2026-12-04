@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 
 export async function POST(request: Request) {
   try {
-    const { seriesId, category, name, aliases, description, pronounsRule, statusNote } = await request.json();
+    const { seriesId, category, name, aliases, description, pronounsRule, statusNote, avatarUrl } = await request.json();
     if (!seriesId || !category || !name) {
       return NextResponse.json({ error: 'Thiếu thông tin bắt buộc' }, { status: 400 });
     }
@@ -17,6 +17,7 @@ export async function POST(request: Request) {
         description,
         pronounsRule,
         statusNote,
+        avatarUrl,
       },
     });
 
@@ -29,7 +30,7 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
-    const { id, category, name, aliases, description, pronounsRule, statusNote } = await request.json();
+    const { id, category, name, aliases, description, pronounsRule, statusNote, avatarUrl } = await request.json();
     if (!id) {
       return NextResponse.json({ error: 'Thiếu ID mục từ' }, { status: 400 });
     }
@@ -43,6 +44,7 @@ export async function PUT(request: Request) {
         description,
         pronounsRule,
         statusNote,
+        avatarUrl,
       },
     });
 

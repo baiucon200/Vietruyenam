@@ -47,6 +47,7 @@ model CodexEntry {
   description  String?
   pronounsRule String?
   statusNote   String?
+  avatarUrl    String?
 }
 
 

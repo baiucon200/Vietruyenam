@@ -86,6 +86,16 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../src/app/api/ai/comic-script/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/ai/comic-script">> = Specific
+  const handler = {} as typeof import("../../src/app/api/ai/comic-script/route.js")
+  type __Check = __IsExpected<typeof handler>
+  
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../src/app/api/ai/continue/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/ai/continue">> = Specific
@@ -130,6 +140,16 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/codex">> = Specific
   const handler = {} as typeof import("../../src/app/api/codex/route.js")
+  type __Check = __IsExpected<typeof handler>
+  
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../src/app/api/codex/upload/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/codex/upload">> = Specific
+  const handler = {} as typeof import("../../src/app/api/codex/upload/route.js")
   type __Check = __IsExpected<typeof handler>
   
   // @ts-ignore

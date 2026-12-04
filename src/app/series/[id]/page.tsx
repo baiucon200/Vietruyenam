@@ -13,7 +13,9 @@ export default function Workspace() {
   const [chapterSummary, setChapterSummary] = useState('');
   const [saveStatus, setSaveStatus] = useState<'Đã lưu' | 'Đang lưu...'>('Đã lưu');
   
-  const [rightTab, setRightTab] = useState<'codex' | 'summary' | 'continue'>('summary');
+  const [rightTab, setRightTab] = useState<'codex' | 'summary' | 'continue' | 'comic'>('summary');
+  const [comicScriptResult, setComicScriptResult] = useState('');
+  const [isComicLoading, setIsComicLoading] = useState(false);
   const [aiInstruction, setAiInstruction] = useState('');
   const [aiContinueResult, setAiContinueResult] = useState('');
   const [isAiContinueLoading, setIsAiContinueLoading] = useState(false);
@@ -30,7 +32,49 @@ export default function Workspace() {
   const [cDesc, setCDesc] = useState('');
   const [cPronouns, setCPronouns] = useState('');
   const [cStatus, setCStatus] = useState('');
+  const [cAvatarUrl, setCAvatarUrl] = useState('');
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [editingCodexId, setEditingCodexId] = useState<string | null>(null);
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      alert('Vui lòng chọn file định dạng ảnh (image/*).');
+      e.target.value = '';
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      alert('Dung lượng ảnh không được vượt quá 2MB.');
+      e.target.value = '';
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    setIsUploadingAvatar(true);
+    try {
+      const res = await fetch('/api/codex/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Lỗi khi tải lên ảnh đại diện.');
+        return;
+      }
+      setCAvatarUrl(data.avatarUrl);
+    } catch (err) {
+      console.error(err);
+      alert('Lỗi kết nối khi tải lên ảnh.');
+    } finally {
+      setIsUploadingAvatar(false);
+      e.target.value = '';
+    }
+  };
 
   // BYOK AI Key State
   const [apiKey, setApiKey] = useState('');
@@ -40,6 +84,8 @@ export default function Workspace() {
 
   const timer = useRef<any>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const codexAvatarInputRef = useRef<HTMLInputElement | null>(null);
+  const editorTextAreaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -282,14 +328,14 @@ export default function Workspace() {
   const saveCodex = async (e: any) => {
     e.preventDefault();
     if (!cName.trim()) return;
-    const payload = { category: cCat, name: cName, aliases: cAliases, description: cDesc, pronounsRule: cPronouns, statusNote: cStatus };
+    const payload = { category: cCat, name: cName, aliases: cAliases, description: cDesc, pronounsRule: cPronouns, statusNote: cStatus, avatarUrl: cAvatarUrl };
     if (editingCodexId) {
       await fetch('/api/codex', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: editingCodexId, ...payload }) });
       setEditingCodexId(null);
     } else {
       await fetch('/api/codex', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ seriesId: id, ...payload }) });
     }
-    setCName(''); setCAliases(''); setCDesc(''); setCPronouns(''); setCStatus('');
+    setCName(''); setCAliases(''); setCDesc(''); setCPronouns(''); setCStatus(''); setCAvatarUrl('');
     load();
   };
 
@@ -413,6 +459,64 @@ export default function Workspace() {
       setIsAiContinueLoading(false);
     }
   };
+
+  const handleGenerateComicScript = async () => {
+    if (!activeCh) return;
+    if (!apiKey.trim()) {
+      alert('Vui lòng cài đặt Gemini API Key trước khi sử dụng AI.');
+      setIsAiModalOpen(true);
+      return;
+    }
+
+    let sceneText = '';
+    const textarea = editorTextAreaRef.current;
+    if (textarea && textarea.selectionStart !== textarea.selectionEnd) {
+      sceneText = textarea.value.substring(textarea.selectionStart, textarea.selectionEnd).trim();
+    }
+
+    if (!sceneText) {
+      if (content && content.trim()) {
+        const trimmed = content.trim();
+        const paragraphs = trimmed.split(/\n\n+/);
+        sceneText = paragraphs[paragraphs.length - 1] || trimmed;
+      } else {
+        alert('Chương hiện tại chưa có nội dung để tạo phân cảnh truyện tranh.');
+        return;
+      }
+    }
+
+    const codexSummary = (s?.codexEntries || [])
+      .map((c: any) => `- [${c.category}] ${c.name}: ${c.description || ''} | Xưng hô: ${c.pronounsRule || 'N/A'} | Trạng thái: ${c.statusNote || 'N/A'}`)
+      .join('\n');
+
+    setIsComicLoading(true);
+    setComicScriptResult('');
+    try {
+      const res = await fetch('/api/ai/comic-script', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sceneText,
+          codexSummary,
+          apiKey: apiKey.trim(),
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Lỗi khi gọi AI tạo phân cảnh truyện tranh.');
+        return;
+      }
+
+      setComicScriptResult(data.comicScript);
+    } catch (err) {
+      console.error(err);
+      alert('Lỗi kết nối khi gọi AI tạo phân cảnh truyện tranh.');
+    } finally {
+      setIsComicLoading(false);
+    }
+  };
+
 
   const handleInsertAiContent = () => {
     if (!aiContinueResult.trim()) return;
@@ -577,7 +681,7 @@ export default function Workspace() {
                 </div>
               </div>
               <div className="flex-1 p-8 overflow-y-auto">
-                <textarea value={content} onChange={e => setContent(e.target.value)} placeholder="Viết nội dung chương..." className="w-full h-full bg-transparent text-slate-100 text-lg leading-loose focus:outline-none resize-none font-serif tracking-wide" />
+                <textarea ref={editorTextAreaRef} value={content} onChange={e => setContent(e.target.value)} placeholder="Viết nội dung chương..." className="w-full h-full bg-transparent text-slate-100 text-lg leading-loose focus:outline-none resize-none font-serif tracking-wide" />
               </div>
             </div>
           ) : (
@@ -590,6 +694,7 @@ export default function Workspace() {
           <div className="flex border-b border-slate-800 bg-slate-950 shrink-0">
             <button onClick={() => setRightTab('summary')} className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${rightTab === 'summary' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>📑 Tóm Tắt</button>
             <button onClick={() => setRightTab('continue')} className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${rightTab === 'continue' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>✍️ Viết tiếp</button>
+            <button onClick={() => setRightTab('comic')} className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${rightTab === 'comic' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>🎨 Truyện tranh</button>
             <button onClick={() => setRightTab('codex')} className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${rightTab === 'codex' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>📜 Codex ({s.codexEntries.length})</button>
           </div>
 
@@ -664,6 +769,43 @@ export default function Workspace() {
                   )}
                 </div>
               ) : <div className="text-center py-10 text-slate-500 text-xs">Chưa chọn chương</div>
+            ) : rightTab === 'comic' ? (
+              activeCh ? (
+                <div className="space-y-4 bg-slate-950 border border-slate-800 rounded-2xl p-4 shadow">
+                  <h3 className="text-sm font-bold text-white flex items-center gap-2">🎨 Chuyển cảnh sang Truyện tranh</h3>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    AI sẽ chuyển đoạn văn đang bôi đen trong khung soạn thảo (hoặc đoạn cuối/toàn bộ chương nếu không bôi đen) thành danh sách phân cảnh truyện tranh chi tiết.
+                  </p>
+                  <button
+                    onClick={handleGenerateComicScript}
+                    disabled={isComicLoading}
+                    className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 rounded-xl text-xs transition shadow flex items-center justify-center gap-2 disabled:opacity-50"
+                  >
+                    {isComicLoading ? '🤖 AI đang tạo phân cảnh...' : '✨ Tạo phân cảnh truyện tranh'}
+                  </button>
+
+                  {comicScriptResult && (
+                    <div className="space-y-3 pt-3 border-t border-slate-800">
+                      <div className="flex justify-between items-center">
+                        <span className="text-xs font-bold text-amber-400">📖 Phân cảnh truyện tranh:</span>
+                        <button
+                          onClick={() => {
+                            navigator.clipboard.writeText(comicScriptResult);
+                            alert('Đã sao chép kịch bản truyện tranh vào clipboard!');
+                          }}
+                          className="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2 py-1 rounded font-medium"
+                        >
+                          📋 Sao chép
+                        </button>
+                      </div>
+                      <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 font-serif leading-relaxed max-h-80 overflow-y-auto whitespace-pre-wrap">
+                        {comicScriptResult}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : <div className="text-center py-10 text-slate-500 text-xs">Chưa chọn chương</div>
+
             ) : (
               <div className="space-y-4">
                 <form onSubmit={saveCodex} className="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
@@ -684,6 +826,34 @@ export default function Workspace() {
                   <textarea placeholder="Mô tả..." value={cDesc} onChange={e => setCDesc(e.target.value)} rows={2} className="w-full bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white resize-none" />
                   <input type="text" placeholder="Quy tắc xưng hô (Pronouns Rule)" value={cPronouns} onChange={e => setCPronouns(e.target.value)} className="w-full bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white" />
                   <input type="text" placeholder="Trạng thái hiện tại (Status Note)" value={cStatus} onChange={e => setCStatus(e.target.value)} className="w-full bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white" />
+
+                  <div className="space-y-1.5 pt-1">
+                    <label className="text-[11px] font-semibold text-slate-300">Ảnh đại diện (Avatar, &lt;= 2MB)</label>
+                    <div className="flex items-center gap-2">
+                      <input
+                        ref={codexAvatarInputRef}
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleAvatarUpload}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => codexAvatarInputRef.current?.click()}
+                        disabled={isUploadingAvatar}
+                        className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-medium transition disabled:opacity-50"
+                      >
+                        {isUploadingAvatar ? '⏳ Đang tải ảnh...' : '📷 Chọn ảnh đại diện'}
+                      </button>
+                      {cAvatarUrl && (
+                        <div className="flex items-center gap-2">
+                          <img src={cAvatarUrl} alt="Avatar preview" className="w-8 h-8 rounded-full object-cover border border-slate-700" />
+                          <button type="button" onClick={() => setCAvatarUrl('')} className="text-[10px] text-red-400 hover:underline">Xóa</button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
                   <button type="submit" className="w-full bg-amber-500 text-slate-950 font-semibold py-2 rounded-xl text-xs">{editingCodexId ? 'Cập Nhật' : 'Thêm Vào Sổ Tay'}</button>
                 </form>
 
@@ -693,11 +863,18 @@ export default function Workspace() {
                       <div className="flex justify-between items-center">
                         <span className="text-[10px] uppercase font-bold bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-full">{c.category}</span>
                         <div className="flex gap-2">
-                          <button onClick={() => { setEditingCodexId(c.id); setCCat(c.category); setCName(c.name); setCAliases(c.aliases || ''); setCDesc(c.description || ''); setCPronouns(c.pronounsRule || ''); setCStatus(c.statusNote || ''); }} className="text-[10px] text-slate-400">✏️</button>
+                          <button onClick={() => { setEditingCodexId(c.id); setCCat(c.category); setCName(c.name); setCAliases(c.aliases || ''); setCDesc(c.description || ''); setCPronouns(c.pronounsRule || ''); setCStatus(c.statusNote || ''); setCAvatarUrl(c.avatarUrl || ''); }} className="text-[10px] text-slate-400">✏️</button>
                           <button onClick={async () => { if(confirm('Xóa?')) { await fetch(`/api/codex?id=${c.id}`, {method:'DELETE'}); load(); }}} className="text-[10px] text-red-400">🗑️</button>
                         </div>
                       </div>
-                      <h4 className="text-sm font-bold text-white">{c.name} {c.aliases && <span className="text-amber-400/80 font-normal text-xs">({c.aliases})</span>}</h4>
+                      <div className="flex items-center gap-3">
+                        {c.avatarUrl && (
+                          <img src={c.avatarUrl} alt={c.name} className="w-10 h-10 rounded-full object-cover border border-slate-700 shrink-0 shadow" />
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <h4 className="text-sm font-bold text-white truncate">{c.name} {c.aliases && <span className="text-amber-400/80 font-normal text-xs">({c.aliases})</span>}</h4>
+                        </div>
+                      </div>
                       {c.description && <p className="text-xs text-slate-300 line-clamp-3">{c.description}</p>}
                       <div className="text-[11px] text-slate-400 space-y-0.5 pt-1 border-t border-slate-800">
                         {c.pronounsRule && <div>💬 Xưng hô: <span className="text-slate-300">{c.pronounsRule}</span></div>}
