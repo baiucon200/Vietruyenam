@@ -106,6 +106,16 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../../src/app/api/ai/extract-codex/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/ai/extract-codex">> = Specific
+  const handler = {} as typeof import("../../../src/app/api/ai/extract-codex/route.js")
+  type __Check = __IsExpected<typeof handler>
+  
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../../src/app/api/ai/summarize/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/ai/summarize">> = Specific
