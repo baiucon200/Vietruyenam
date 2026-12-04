@@ -12,7 +12,10 @@ export default function Workspace() {
   const [chapterSummary, setChapterSummary] = useState('');
   const [saveStatus, setSaveStatus] = useState<'Đã lưu' | 'Đang lưu...'>('Đã lưu');
   
-  const [rightTab, setRightTab] = useState<'codex' | 'summary'>('summary');
+  const [rightTab, setRightTab] = useState<'codex' | 'summary' | 'continue'>('summary');
+  const [aiInstruction, setAiInstruction] = useState('');
+  const [aiContinueResult, setAiContinueResult] = useState('');
+  const [isAiContinueLoading, setIsAiContinueLoading] = useState(false);
   const [editingBookId, setEditingBookId] = useState<string | null>(null);
   const [bookSummaryText, setBookSummaryText] = useState('');
 
@@ -228,6 +231,134 @@ export default function Workspace() {
   };
 
   const wordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
+
+  const handleAiContinue = async () => {
+    if (!activeCh) return;
+    if (!apiKey.trim()) {
+      alert('Vui lòng cài đặt Gemini API Key trước khi sử dụng AI.');
+      setIsAiModalOpen(true);
+      return;
+    }
+    if (!content.trim()) {
+      alert('Nội dung chương hiện tại đang trống. Vui lòng viết ít nhất một vài dòng để AI có cơ sở viết tiếp.');
+      return;
+    }
+
+    // 1. recentText: tối đa 800 chữ cuối cùng của chương đang mở
+    const words = content.trim().split(/\s+/);
+    const recentText = words.slice(-800).join(' ');
+
+    // 2. instruction: ô nhập ngắn cho tác giả gợi ý diễn biến tiếp theo
+    const instruction = aiInstruction.trim();
+
+    // 3. previousBookSummaries: tóm tắt (Book.summary) của các Tập đứng trước Tập hiện tại theo orderIndex
+    let previousBookSummaries: any[] = [];
+    let recentChapterSummaries: any[] = [];
+
+    if (s?.books) {
+      // Find current book containing activeCh
+      let currentBookIdx = -1;
+      let currentChIdx = -1;
+      for (let bi = 0; bi < s.books.length; bi++) {
+        const b = s.books[bi];
+        const chi = b.chapters?.findIndex((c: any) => c.id === activeCh.id);
+        if (chi !== -1 && chi !== undefined) {
+          currentBookIdx = bi;
+          currentChIdx = chi;
+          break;
+        }
+      }
+
+      if (currentBookIdx !== -1) {
+        // Books before current book
+        previousBookSummaries = s.books.slice(0, currentBookIdx).map((b: any) => ({
+          title: b.title,
+          summary: b.summary || '',
+        }));
+
+        // Recent chapter summaries (max 3 chapters immediately preceding current chapter)
+        // If current chapter is the first chapter of a new book, take from the final chapters of the preceding book
+        const allChaptersFlattened: { title: string; summary: string | null }[] = [];
+        for (let bi = 0; bi <= currentBookIdx; bi++) {
+          const b = s.books[bi];
+          if (b.chapters) {
+            for (let chi = 0; chi < b.chapters.length; chi++) {
+              if (bi === currentBookIdx && chi === currentChIdx) {
+                // reached current chapter, stop flattening future chapters
+                break;
+              }
+              allChaptersFlattened.push({
+                title: b.chapters[chi].title,
+                summary: b.chapters[chi].summary,
+              });
+            }
+          }
+        }
+        // Take up to 3 most recent chapters
+        recentChapterSummaries = allChaptersFlattened.slice(-3);
+      }
+    }
+
+    // 4. relevantCodex: lọc từ danh sách CodexEntry của Series
+    // gồm: toàn bộ mục có category === 'RULE', cộng với các mục có name hoặc bất kỳ từ nào trong aliases (tách bởi dấu phẩy, không phân biệt hoa thường) xuất hiện trong recentText hoặc instruction.
+    // Chỉ gửi name, category, description, pronounsRule, statusNote.
+    const lowerTextAndInstruction = `${recentText} ${instruction}`.toLowerCase();
+    const relevantCodex = (s?.codexEntries || []).filter((c: any) => {
+      if (c.category === 'RULE') return true;
+      const nameMatch = c.name && lowerTextAndInstruction.includes(c.name.toLowerCase());
+      let aliasMatch = false;
+      if (c.aliases) {
+        const aliasList = c.aliases.split(',').map((a: string) => a.trim().toLowerCase()).filter(Boolean);
+        aliasMatch = aliasList.some((alias: string) => lowerTextAndInstruction.includes(alias));
+      }
+      return nameMatch || aliasMatch;
+    }).map((c: any) => ({
+      name: c.name,
+      category: c.category,
+      description: c.description,
+      pronounsRule: c.pronounsRule,
+      statusNote: c.statusNote,
+    }));
+
+    setIsAiContinueLoading(true);
+    setAiContinueResult('');
+    try {
+      const res = await fetch('/api/ai/continue', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          recentText,
+          instruction,
+          previousBookSummaries,
+          recentChapterSummaries,
+          relevantCodex,
+          apiKey: apiKey.trim(),
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Lỗi khi gọi AI viết tiếp.');
+        return;
+      }
+
+      setAiContinueResult(data.text);
+    } catch (err) {
+      console.error(err);
+      alert('Lỗi kết nối khi gọi AI viết tiếp.');
+    } finally {
+      setIsAiContinueLoading(false);
+    }
+  };
+
+  const handleInsertAiContent = () => {
+    if (!aiContinueResult.trim()) return;
+    // Nối đoạn AI viết vào cuối nội dung chương đang mở và kích hoạt auto-save (qua state content)
+    const separator = content.endsWith('\n') ? '\n' : '\n\n';
+    setContent((prev) => prev + separator + aiContinueResult);
+    setAiContinueResult('');
+    alert('Đã chèn đoạn viết vào bản thảo! Hệ thống sẽ tự động lưu.');
+  };
   if (!s) return <div className="text-center py-20 text-slate-500">Đang tải...</div>;
 
   return (
@@ -380,8 +511,9 @@ export default function Workspace() {
         {/* Cột phải 30% */}
         <div className="w-[30%] min-w-[320px] bg-slate-900/60 border-l border-slate-800 flex flex-col overflow-hidden">
           <div className="flex border-b border-slate-800 bg-slate-950 shrink-0">
-            <button onClick={() => setRightTab('summary')} className={`flex-1 py-3 text-xs font-semibold text-center ${rightTab === 'summary' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>📑 Tóm Tắt Chương</button>
-            <button onClick={() => setRightTab('codex')} className={`flex-1 py-3 text-xs font-semibold text-center ${rightTab === 'codex' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>📜 Codex ({s.codexEntries.length})</button>
+            <button onClick={() => setRightTab('summary')} className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${rightTab === 'summary' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>📑 Tóm Tắt</button>
+            <button onClick={() => setRightTab('continue')} className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${rightTab === 'continue' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>✍️ Viết tiếp</button>
+            <button onClick={() => setRightTab('codex')} className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${rightTab === 'codex' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>📜 Codex ({s.codexEntries.length})</button>
           </div>
 
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
@@ -400,6 +532,59 @@ export default function Workspace() {
                   </div>
                   <textarea value={chapterSummary} onChange={e => setChapterSummary(e.target.value)} rows={6} className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-amber-500 resize-none leading-relaxed" />
                   <button onClick={saveSum} className="w-full bg-amber-500 text-slate-950 font-semibold py-2 rounded-xl text-xs">💾 Lưu Tóm Tắt</button>
+                </div>
+              ) : <div className="text-center py-10 text-slate-500 text-xs">Chưa chọn chương</div>
+            ) : rightTab === 'continue' ? (
+              activeCh ? (
+                <div className="space-y-4 bg-slate-950 border border-slate-800 rounded-2xl p-4 shadow">
+                  <h3 className="text-sm font-bold text-white flex items-center gap-2">✍️ AI Viết tiếp mạch truyện</h3>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    AI sẽ tự động đọc 800 chữ cuối chương, tóm tắt các tập trước, các chương trước và lọc thông tin Codex để viết tiếp mạch văn liền mạch.
+                  </p>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-semibold text-slate-300">Gợi ý cảnh tiếp theo (tùy chọn)</label>
+                    <input
+                      type="text"
+                      placeholder="Ví dụ: Nhân vật A rút kiếm đối đầu với kẻ thù..."
+                      value={aiInstruction}
+                      onChange={(e) => setAiInstruction(e.target.value)}
+                      className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+                    />
+                  </div>
+                  <button
+                    onClick={handleAiContinue}
+                    disabled={isAiContinueLoading}
+                    className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 rounded-xl text-xs transition shadow flex items-center justify-center gap-2 disabled:opacity-50"
+                  >
+                    {isAiContinueLoading ? '🤖 AI đang viết tiếp...' : '✨ Viết tiếp mạch truyện'}
+                  </button>
+
+                  {aiContinueResult && (
+                    <div className="space-y-3 pt-3 border-t border-slate-800">
+                      <div className="flex justify-between items-center">
+                        <span className="text-xs font-bold text-amber-400">📖 Đoạn AI vừa viết:</span>
+                        <span className="text-[10px] text-slate-400">{aiContinueResult.split(/\s+/).length} từ</span>
+                      </div>
+                      <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 font-serif leading-relaxed max-h-60 overflow-y-auto whitespace-pre-wrap">
+                        {aiContinueResult}
+                      </div>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={handleInsertAiContent}
+                          className="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-xl text-xs transition shadow"
+                        >
+                          📥 Chèn vào bản thảo
+                        </button>
+                        <button
+                          onClick={handleAiContinue}
+                          disabled={isAiContinueLoading}
+                          className="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold py-2 rounded-xl text-xs transition border border-slate-700"
+                        >
+                          🔄 Viết lại
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ) : <div className="text-center py-10 text-slate-500 text-xs">Chưa chọn chương</div>
             ) : (

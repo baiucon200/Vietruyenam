@@ -1,6 +1,7 @@
 {
   "/_global-error/page": "app/_global-error/page.js",
   "/_not-found/page": "app/_not-found/page.js",
+  "/api/ai/continue/route": "app/api/ai/continue/route.js",
   "/api/ai/summarize/route": "app/api/ai/summarize/route.js",
   "/api/books/route": "app/api/books/route.js",
   "/api/chapters/route": "app/api/chapters/route.js",
