@@ -21,6 +21,10 @@ export default function HomePage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
+  // Delete Confirmation State
+  const [deletingSeries, setDeletingSeries] = useState<SeriesItem | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
   const load = async () => {
     try {
       const res = await fetch('/api/series');
@@ -51,54 +55,69 @@ export default function HomePage() {
     }
   };
 
-  const remove = async (id: string) => {
-    if (!confirm('Xóa series này?')) return;
+  const confirmRemove = (s: SeriesItem) => {
+    setDeletingSeries(s);
+  };
+
+  const executeRemove = async () => {
+    if (!deletingSeries) return;
+    setIsDeleting(true);
     try {
-      const res = await fetch(`/api/series/${id}`, { method: 'DELETE' });
-      if (res.ok) setList(list.filter(x => x.id !== id));
-    } catch (e) { console.error(e); }
+      const res = await fetch(`/api/series/${deletingSeries.id}`, { method: 'DELETE' });
+      if (res.ok) {
+        setList(list.filter(x => x.id !== deletingSeries.id));
+        setDeletingSeries(null);
+      } else {
+        alert('Lỗi khi xóa series.');
+      }
+    } catch (e) {
+      console.error(e);
+      alert('Lỗi kết nối khi xóa series.');
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-10 w-full">
+    <div className="max-w-5xl mx-auto px-4 py-10 w-full text-slate-900">
       <div className="text-center mb-10">
-        <h1 className="text-4xl font-extrabold text-white mb-3">
-          Kho Tàng <span className="text-amber-500">Vietruyenam</span>
+        <h1 className="text-4xl font-extrabold text-slate-900 mb-3">
+          Kho Tàng <span className="text-amber-600">Vietruyenam</span>
         </h1>
-        <p className="text-slate-400 text-sm max-w-lg mx-auto">
+        <p className="text-slate-600 text-sm max-w-lg mx-auto leading-relaxed">
           Viết truyện dài kỳ nối chuỗi tối giản, quản lý cốt truyện, chương sách và bách khoa nhân vật.
         </p>
       </div>
 
       <div className="grid md:grid-cols-3 gap-8">
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
-          <h2 className="text-lg font-semibold text-white mb-4">✨ Tạo Series Mới</h2>
-          {error && <div className="mb-4 bg-red-950 text-red-200 px-3 py-2 rounded-lg text-xs">{error}</div>}
+        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs">
+          <h2 className="text-lg font-semibold text-slate-900 mb-4 flex items-center gap-2">✨ Tạo Series Mới</h2>
+          {error && <div className="mb-4 bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-xl text-xs">{error}</div>}
           <form onSubmit={create} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Tên Series *</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Tên Series *</label>
               <input
                 type="text"
                 value={title}
                 onChange={e => setTitle(e.target.value)}
                 placeholder="VD: Phong Vân Truyện"
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500"
+                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-amber-600"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Mô tả ngắn</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">Mô tả ngắn</label>
               <textarea
                 value={description}
                 onChange={e => setDescription(e.target.value)}
                 placeholder="Bối cảnh cốt truyện..."
                 rows={3}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500 resize-none"
+                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-amber-600 resize-none"
               />
             </div>
             <button
               type="submit"
               disabled={submitting}
-              className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold py-2.5 rounded-xl text-sm transition disabled:opacity-50"
+              className="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-2.5 rounded-xl text-sm transition shadow-xs disabled:opacity-50"
             >
               {submitting ? 'Đang tạo...' : 'Tạo & Vào Workspace →'}
             </button>
@@ -106,33 +125,40 @@ export default function HomePage() {
         </div>
 
         <div className="md:col-span-2 space-y-4">
-          <h2 className="text-lg font-semibold text-white">📚 Danh Sách Series ({list.length})</h2>
+          <h2 className="text-lg font-semibold text-slate-900">📚 Danh Sách Series ({list.length})</h2>
           {loading ? (
             <div className="text-center py-12 text-slate-500 text-sm">Đang tải...</div>
           ) : list.length === 0 ? (
-            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-10 text-center text-slate-400 text-sm">
+            <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center text-slate-500 text-sm shadow-xs">
               Chưa có series nào. Hãy tạo bộ truyện đầu tiên!
             </div>
           ) : (
             <div className="grid gap-4">
               {list.map(s => (
-                <div key={s.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
-                  <div>
-                    <Link href={`/series/${s.id}`} className="text-lg font-bold text-white hover:text-amber-400">
+                <div key={s.id} className="bg-white border border-slate-200 rounded-2xl p-5 flex items-center justify-between gap-4 shadow-xs hover:border-slate-300 transition">
+                  <div className="min-w-0 flex-1">
+                    <Link href={`/series/${s.id}`} className="text-lg font-bold text-slate-900 hover:text-amber-600 truncate block">
                       {s.title}
                     </Link>
-                    {s.description && <p className="text-sm text-slate-400 mt-1 line-clamp-1">{s.description}</p>}
-                    <div className="flex gap-4 text-xs text-slate-500 mt-2">
+                    {s.description && <p className="text-sm text-slate-600 mt-1 line-clamp-1">{s.description}</p>}
+                    <div className="flex gap-4 text-xs text-slate-500 mt-2 font-medium">
                       <span>📖 {s._count.books} Sách</span>
                       <span>📜 {s._count.codexEntries} Codex</span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Link href={`/series/${s.id}`} className="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-xl text-xs">
-                      Mở
+                  <div className="flex items-center gap-3 shrink-0">
+                    <Link
+                      href={`/series/${s.id}`}
+                      className="bg-amber-600 hover:bg-amber-500 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5"
+                    >
+                      📖 Mở
                     </Link>
-                    <button onClick={() => remove(s.id)} className="bg-red-950 hover:bg-red-900 text-red-400 p-1.5 rounded-xl text-xs">
-                      🗑️
+                    <button
+                      onClick={() => confirmRemove(s)}
+                      className="bg-slate-100 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-200 hover:border-red-200 px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1"
+                      title="Xóa Series"
+                    >
+                      🗑️ Xóa
                     </button>
                   </div>
                 </div>
@@ -141,6 +167,44 @@ export default function HomePage() {
           )}
         </div>
       </div>
+
+      {/* Series Deletion Confirmation Modal */}
+      {deletingSeries && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+            <h3 className="text-base font-bold text-red-600 flex items-center gap-2">⚠️ Xác nhận xóa Series</h3>
+            <p className="text-xs text-slate-700 leading-relaxed">
+              Bạn có chắc chắn muốn xóa vĩnh viễn series <strong className="text-slate-900">&ldquo;{deletingSeries.title}&rdquo;</strong> không?
+            </p>
+            <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-700 leading-relaxed space-y-1">
+              <p className="font-semibold">Hành động này sẽ xóa toàn bộ:</p>
+              <ul className="list-disc list-inside space-y-0.5 text-red-600">
+                <li>Tất cả các Tập (Books)</li>
+                <li>Tất cả các Chương (Chapters) và nội dung bản thảo</li>
+                <li>Toàn bộ mục trong Sổ tay / Codex</li>
+              </ul>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={() => setDeletingSeries(null)}
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                disabled={isDeleting}
+                onClick={executeRemove}
+                className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-bold transition shadow-xs disabled:opacity-50"
+              >
+                {isDeleting ? 'Đang xóa...' : 'Xác nhận xóa'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

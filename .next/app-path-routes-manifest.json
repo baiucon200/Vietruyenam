@@ -4,6 +4,7 @@
   "/api/ai/comic-script/route": "/api/ai/comic-script",
   "/api/ai/continue/route": "/api/ai/continue",
   "/api/ai/summarize/route": "/api/ai/summarize",
+  "/api/ai/translate/route": "/api/ai/translate",
   "/api/books/route": "/api/books",
   "/api/chapters/route": "/api/chapters",
   "/api/codex/route": "/api/codex",

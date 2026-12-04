@@ -185,3 +185,27 @@ FAM | META SEQ | SST SEQ         | RANGE
   1 | 00000089 | 00000057 00000058 00000065 00000073 00000081 OBSOLETE SST
     |          | 00000057 00000058 00000065 00000073 00000081 SST DELETED
     |          | 00000060 00000070 00000078 00000086 META DELETED
+Time 2026-12-04T17:31:22.156004Z
+Commit 00000098 8734 keys in 19ms 65µs 700ns
+FAM | META SEQ | SST SEQ         | RANGE
+  0 | 00000095 | 00000094 SST    |                                                                             [==========]             | c44bdff4074eecdb-e12ef9d2eb86ceeb (0 MiB, fresh, 476 bytes, 2 entries, 0 tombstones)
+  3 | 00000096 | 00000091 SST    |     [================================================================================]               | 0a9c33e300e15dbc-dbe34f219dca56ff (0 MiB, fresh, 437 bytes, 31 entries, 6 tombstones)
+  2 | 00000097 | 00000092 SST    | [==================================================================================================] | 003ba16c8d261584-feb65fa7badf0afe (0 MiB, fresh, 741206 bytes, 328 entries, 6 tombstones)
+  1 | 00000098 | 00000093 SST    | [==================================================================================================] | 0005443751210549-fffec925b18eeb5e (1 MiB, fresh, 1593047 bytes, 8373 entries, 6 tombstones)
+  0 | 00000100 | Compaction:
+  0 | 00000100 | MERGE (2 keys):
+  0 | 00000100 | 00000014 INPUT  |                                                                             [==========]             | c44bdff4074eecdb-e12ef9d2eb86ceeb
+  0 | 00000100 | 00000026 INPUT  |                                                                             [==========]             | c44bdff4074eecdb-e12ef9d2eb86ceeb
+  0 | 00000100 | 00000048 INPUT  |                                                                             [==========]             | c44bdff4074eecdb-e12ef9d2eb86ceeb
+  0 | 00000100 | 00000066 INPUT  |                                                                             [==========]             | c44bdff4074eecdb-e12ef9d2eb86ceeb
+  0 | 00000100 | 00000074 INPUT  |                                                                             [==========]             | c44bdff4074eecdb-e12ef9d2eb86ceeb
+  0 | 00000100 | 00000082 INPUT  |                                                                             [==========]             | c44bdff4074eecdb-e12ef9d2eb86ceeb
+  0 | 00000100 | 00000094 INPUT  |                                                                             [==========]             | c44bdff4074eecdb-e12ef9d2eb86ceeb
+  0 | 00000100 | 00000099 OUTPUT |                                                                             [==========]             | c44bdff4074eecdb-e12ef9d2eb86ceeb (hot bottom)
+Time 2026-12-04T17:31:22.202949Z
+Commit 00000101 2 keys in 16ms 130µs 400ns
+FAM | META SEQ | SST SEQ         | RANGE
+  0 | 00000100 | 00000099 SST    |                                                                             [==========]             | c44bdff4074eecdb-e12ef9d2eb86ceeb (0 MiB, hot bottom, 476 bytes, 2 entries, 0 tombstones)
+  0 | 00000100 | 00000014 00000026 00000048 00000066 00000074 00000082 00000094 OBSOLETE SST
+    |          | 00000014 00000026 00000048 00000066 00000074 00000082 00000094 SST DELETED
+    |          | 00000015 00000027 00000049 00000067 00000075 00000083 00000095 META DELETED

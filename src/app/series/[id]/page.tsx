@@ -753,55 +753,55 @@ export default function Workspace() {
   if (!s) return <div className="text-center py-20 text-slate-500">Đang tải...</div>;
 
   return (
-    <div className="flex-1 flex flex-col h-[calc(100vh-65px)] overflow-hidden">
+    <div className="flex-1 flex flex-col h-[calc(100vh-65px)] overflow-hidden bg-slate-50 text-slate-900">
       {/* Top Bar with AI Settings Button */}
-      <div className="bg-slate-900 border-b border-slate-800 px-6 py-3 flex justify-between items-center shrink-0">
+      <div className="bg-white border-b border-slate-200 px-6 py-3 flex justify-between items-center shrink-0 shadow-xs">
         <div className="flex items-center gap-4">
-          <Link href="/" className="text-slate-400 hover:text-white text-sm">← Trang chủ</Link>
-          <h1 className="text-lg font-bold text-white">📖 {s.title}</h1>
+          <Link href="/" className="text-slate-600 hover:text-slate-900 text-sm font-medium">← Trang chủ</Link>
+          <h1 className="text-lg font-bold text-slate-900">📖 {s.title}</h1>
         </div>
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
             <span className={`inline-block w-2.5 h-2.5 rounded-full ${apiKey.trim() ? 'bg-emerald-500' : 'bg-rose-500'}`}></span>
-            <span className="text-xs text-slate-300 font-medium">
+            <span className="text-xs text-slate-700 font-medium">
               {apiKey.trim() ? 'Đã lưu AI Key' : 'Chưa có AI Key'}
             </span>
           </div>
           <button
             onClick={() => setIsAiModalOpen(true)}
-            className="bg-amber-500 hover:bg-amber-400 text-slate-950 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow"
+            className="bg-amber-600 hover:bg-amber-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs"
           >
             ⚙️ Cài đặt AI
           </button>
-          <div className="text-xs text-slate-400">Vietruyenam Workspace</div>
+          <div className="text-xs text-slate-500 font-medium">Vietruyenam Workspace</div>
         </div>
       </div>
 
       {/* AI Settings Modal */}
       {isAiModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center">
-              <h3 className="text-base font-bold text-white flex items-center gap-2">⚙️ Cài đặt Gemini API Key (BYOK)</h3>
-              <button onClick={() => setIsAiModalOpen(false)} className="text-slate-400 hover:text-white text-sm">✕</button>
+              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">⚙️ Cài đặt Gemini API Key (BYOK)</h3>
+              <button onClick={() => setIsAiModalOpen(false)} className="text-slate-500 hover:text-slate-900 text-sm">✕</button>
             </div>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Nhập khóa Gemini API Key của bạn để sử dụng tính năng AI Tóm tắt chương và Gộp tóm tắt tập. Key được lưu trực tiếp trên trình duyệt của bạn (<code className="text-amber-400">localStorage</code>).
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Nhập khóa Gemini API Key của bạn để sử dụng tính năng AI Tóm tắt chương và Gộp tóm tắt tập. Key được lưu trực tiếp trên trình duyệt của bạn (<code className="text-amber-600">localStorage</code>).
             </p>
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-300">Gemini API Key</label>
+              <label className="text-xs font-semibold text-slate-700">Gemini API Key</label>
               <input
                 type="password"
                 placeholder="Dán AI Key vào đây (ví dụ: AIzaSy...)"
                 defaultValue={apiKey}
                 id="modalApiKeyInput"
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
+                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-amber-600"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 onClick={() => setIsAiModalOpen(false)}
-                className="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-semibold hover:bg-slate-700"
+                className="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-200"
               >
                 Hủy
               </button>
@@ -810,7 +810,7 @@ export default function Workspace() {
                   const val = (document.getElementById('modalApiKeyInput') as HTMLInputElement)?.value || '';
                   handleSaveApiKey(val);
                 }}
-                className="px-4 py-2 bg-amber-500 text-slate-950 rounded-xl text-xs font-bold hover:bg-amber-400"
+                className="px-4 py-2 bg-amber-600 text-white rounded-xl text-xs font-bold hover:bg-amber-500 shadow-xs"
               >
                 Lưu Key
               </button>
@@ -820,48 +820,48 @@ export default function Workspace() {
       )}
       {/* Translation Modal */}
       {isTranslateModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl p-6 space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-2xl p-6 space-y-4 shadow-2xl">
             <div className="flex justify-between items-center">
-              <h3 className="text-base font-bold text-white flex items-center gap-2">🌐 Dịch nhanh AI (Việt &harr; Anh)</h3>
-              <button onClick={() => setIsTranslateModalOpen(false)} className="text-slate-400 hover:text-white text-sm">✕</button>
+              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">🌐 Dịch nhanh AI (Việt &harr; Anh)</h3>
+              <button onClick={() => setIsTranslateModalOpen(false)} className="text-slate-500 hover:text-slate-900 text-sm">✕</button>
             </div>
             
             <div className="flex items-center gap-4">
-              <label className="text-xs font-semibold text-slate-300">Chiều dịch:</label>
+              <label className="text-xs font-semibold text-slate-700">Chiều dịch:</label>
               <select
                 value={translateDirection}
                 onChange={(e) => setTranslateDirection(e.target.value as any)}
-                className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
+                className="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-amber-600"
               >
                 <option value="vi-to-en">Việt &rarr; Anh (Vietnamese to English)</option>
                 <option value="en-to-vi">Anh &rarr; Việt (English to Vietnamese)</option>
               </select>
-              <span className="text-[11px] text-amber-400 italic">
+              <span className="text-[11px] text-amber-600 italic font-medium">
                 {translateSelRange ? 'Đang dịch đoạn bôi đen' : 'Đang dịch toàn bộ chương'}
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-300">Văn bản gốc:</label>
+                <label className="text-xs font-semibold text-slate-700">Văn bản gốc:</label>
                 <textarea
                   value={translateSourceText}
                   onChange={(e) => setTranslateSourceText(e.target.value)}
                   rows={8}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 focus:outline-none focus:border-amber-500 resize-none font-serif leading-relaxed"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs text-slate-800 focus:outline-none focus:border-amber-600 resize-none font-serif leading-relaxed"
                 />
               </div>
               <div className="space-y-1.5">
                 <div className="flex justify-between items-center">
-                  <label className="text-xs font-semibold text-amber-400">Kết quả dịch:</label>
+                  <label className="text-xs font-semibold text-amber-600">Kết quả dịch:</label>
                   {translateResultText && (
                     <button
                       onClick={() => {
                         navigator.clipboard.writeText(translateResultText);
                         alert('Đã sao chép bản dịch vào clipboard!');
                       }}
-                      className="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2 py-0.5 rounded font-medium"
+                      className="text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-2 py-0.5 rounded font-medium"
                     >
                       📋 Sao chép
                     </button>
@@ -872,7 +872,7 @@ export default function Workspace() {
                   readOnly
                   placeholder="Bản dịch sẽ hiển thị ở đây..."
                   rows={8}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-100 focus:outline-none focus:border-amber-500 resize-none font-serif leading-relaxed"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs text-slate-900 focus:outline-none focus:border-amber-600 resize-none font-serif leading-relaxed"
                 />
               </div>
             </div>
@@ -881,21 +881,21 @@ export default function Workspace() {
               <button
                 onClick={handleRunTranslate}
                 disabled={isTranslateLoading}
-                className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl text-xs font-bold transition shadow flex items-center gap-2 disabled:opacity-50"
+                className="px-4 py-2.5 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-2 disabled:opacity-50"
               >
                 {isTranslateLoading ? '🤖 Đang dịch...' : '✨ Dịch ngay'}
               </button>
               <div className="flex gap-2">
                 <button
                   onClick={() => setIsTranslateModalOpen(false)}
-                  className="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-semibold hover:bg-slate-700"
+                  className="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-200"
                 >
                   Đóng
                 </button>
                 {translateResultText && (
                   <button
                     onClick={handleReplaceWithTranslation}
-                    className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition shadow"
+                    className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition shadow-xs"
                   >
                     {translateSelRange ? '📥 Thay thế đoạn chọn' : '📥 Thay thế toàn bộ chương'}
                   </button>

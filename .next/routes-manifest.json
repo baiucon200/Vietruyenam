@@ -77,6 +77,12 @@
       "namedRegex": "^/api/ai/summarize(?:/)?$"
     },
     {
+      "page": "/api/ai/translate",
+      "regex": "^/api/ai/translate(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ai/translate(?:/)?$"
+    },
+    {
       "page": "/api/books",
       "regex": "^/api/books(?:/)?$",
       "routeKeys": {},
