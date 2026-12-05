@@ -922,7 +922,7 @@ function Workspace() {
         columnNumber: 18
     }, this);
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-        className: "flex-1 flex flex-col h-[calc(100vh-65px)] overflow-x-hidden overflow-y-hidden bg-slate-50 text-slate-900",
+        className: "h-screen overflow-hidden flex flex-col bg-slate-50 text-slate-900",
         children: [
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                 className: "bg-white border-b border-slate-200 px-6 py-3 flex justify-between items-center shrink-0 shadow-xs",
@@ -1357,7 +1357,7 @@ function Workspace() {
                 columnNumber: 9
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                className: "flex-1 flex overflow-hidden",
+                className: "flex-1 min-h-0 flex overflow-hidden",
                 children: [
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                         className: "w-56 lg:w-1/5 shrink-0 bg-slate-900/60 border-r border-slate-800 p-4 overflow-y-auto space-y-4",
@@ -1958,7 +1958,7 @@ function Workspace() {
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                    className: "flex-1 p-8 overflow-y-auto",
+                                    className: "flex-1 p-8 min-h-0 flex overflow-hidden",
                                     children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("textarea", {
                                         ref: editorTextAreaRef,
                                         value: content,
@@ -1967,7 +1967,7 @@ function Workspace() {
                                         style: {
                                             fontFamily: "var(--font-lora), 'Times New Roman', serif"
                                         },
-                                        className: "w-full h-full bg-transparent text-slate-100 text-lg leading-loose focus:outline-none resize-none tracking-wide"
+                                        className: "w-full flex-1 min-h-0 overflow-y-auto bg-transparent text-slate-100 text-lg leading-loose focus:outline-none resize-none tracking-wide"
                                     }, void 0, false, {
                                         fileName: "[project]/src/app/series/[id]/page.tsx",
                                         lineNumber: 1248,

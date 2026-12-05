@@ -907,7 +907,7 @@ export default function Workspace() {
   if (!s) return <div className="text-center py-20 text-slate-500">Đang tải...</div>;
 
   return (
-    <div className="flex-1 flex flex-col h-[calc(100vh-65px)] overflow-x-hidden overflow-y-hidden bg-slate-50 text-slate-900">
+    <div className="h-screen overflow-hidden flex flex-col bg-slate-50 text-slate-900">
       {/* Top Bar with AI Settings Button */}
       <div className="bg-white border-b border-slate-200 px-6 py-3 flex justify-between items-center shrink-0 shadow-xs">
         <div className="flex items-center gap-4">
@@ -1060,7 +1060,7 @@ export default function Workspace() {
         </div>
       )}
 
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 min-h-0 flex overflow-hidden">
         {/* Cột trái: Tập & Chương */}
         <div className="w-56 lg:w-1/5 shrink-0 bg-slate-900/60 border-r border-slate-800 p-4 overflow-y-auto space-y-4">
           <div className="flex items-center justify-between">
@@ -1244,8 +1244,8 @@ export default function Workspace() {
                   <span className="bg-emerald-950 text-emerald-400 border border-emerald-800 px-2.5 py-1 rounded-full font-medium">{saveStatus}</span>
                 </div>
               </div>
-              <div className="flex-1 p-8 overflow-y-auto">
-                <textarea ref={editorTextAreaRef} value={content} onChange={e => setContent(e.target.value)} placeholder="Viết nội dung chương..." style={{ fontFamily: "var(--font-lora), 'Times New Roman', serif" }} className="w-full h-full bg-transparent text-slate-100 text-lg leading-loose focus:outline-none resize-none tracking-wide" />
+              <div className="flex-1 p-8 min-h-0 flex overflow-hidden">
+                <textarea ref={editorTextAreaRef} value={content} onChange={e => setContent(e.target.value)} placeholder="Viết nội dung chương..." style={{ fontFamily: "var(--font-lora), 'Times New Roman', serif" }} className="w-full flex-1 min-h-0 overflow-y-auto bg-transparent text-slate-100 text-lg leading-loose focus:outline-none resize-none tracking-wide" />
               </div>
             </div>
           ) : (
