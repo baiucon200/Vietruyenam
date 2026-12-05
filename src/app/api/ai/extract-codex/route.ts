@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 
 export async function POST(request: Request) {
   try {
-    const { chapterContent, existingNames, apiKey } = await request.json();
+    const { chapterContent, chapterSummary, existingCodex, apiKey } = await request.json();
 
     if (!apiKey || !apiKey.trim()) {
       return NextResponse.json(
@@ -13,35 +13,47 @@ export async function POST(request: Request) {
 
     if (!chapterContent || !chapterContent.trim()) {
       return NextResponse.json(
-        { error: 'Nội dung chương trống. Vui lòng cung cấp nội dung chương để trích xuất Codex.' },
+        { error: 'Nội dung chương trống. Vui lòng cung cấp nội dung chương để kiểm tra tính nhất quán.' },
         { status: 400 }
       );
     }
 
-    const existingList =
-      Array.isArray(existingNames) && existingNames.length > 0
-        ? existingNames.join(', ')
-        : '(Chưa có mục nào)';
+    const codexSummary =
+      Array.isArray(existingCodex) && existingCodex.length > 0
+        ? existingCodex
+            .map(
+              (c: any) =>
+                `- [${c.category}] ${c.name} (Bí danh: ${c.aliases || 'Không'}, Xưng hô: ${c.pronounsRule || 'N/A'}, Trạng thái hiện tại: ${c.statusNote || 'N/A'}): ${c.description || ''}`
+            )
+            .join('\n')
+        : '(Chưa có mục Codex nào)';
 
-    const prompt = `Bạn là một biên tập viên tiểu thuyết chuyên nghiệp. Nhiệm vụ của bạn là đọc nội dung chương truyện hiện tại và trích xuất các mục Codex nổi bật nhất (tối đa 5 mục nổi bật nhất trong chương, tránh trùng lặp với danh sách các mục đã tồn tại trong truyện).
+    const prompt = `Bạn là một biên tập viên tiểu thuyết và chuyên gia kiểm tra tính nhất quán (continuity editor) sắc bén. Nhiệm vụ của bạn là rà soát chương truyện hiện tại so với dữ liệu bách khoa (Codex) hiện có của bộ truyện để phát hiện các điểm mâu thuẫn/lệch lạc và đề xuất cập nhật Codex.
 
-DANH SÁCH TÊN MỤC CODEX ĐÃ TỒN TẠI TRONG TRUYỆN (TUYỆT ĐỐI KHÔNG TRÍCH XUẤT LẠI CÁC TÊN NÀY):
-[${existingList}]
+DỮ LIỆU CODEX HIỆN CÓ CỦA BỘ TRUYỆN:
+${codexSummary}
 
-YÊU CẦU NGHIÊM NGẶT VỀ ĐỊNH DẠNG VÀ NỘI DUNG:
-1. Trích xuất tối đa 5 mục nổi bật nhất xuất hiện hoặc được nhắc đến trong chương (nhân vật, sự kiện, địa danh, quy tắc...).
-2. Trả về ĐÚNG định dạng JSON dạng mảng (Array) các object, không kèm bất kỳ văn bản giải thích nào ngoài JSON. Nếu có markdown code fence (như \`\`\`json ... \`\`\`), hãy đảm bảo cấu trúc JSON hợp lệ để parse.
-3. Mỗi object trong mảng gồm các trường sau:
-   - "name": Tên mục Codex (chuẩn xác theo chương).
-   - "category": Phân loại, bắt buộc phải chọn một trong các giá trị sau: "CHARACTER" (nếu là nhân vật), "LOCATION" (nếu là địa danh), "ITEM" (nếu là vật phẩm), "RULE" (nếu là quy tắc), hoặc "EVENT" (nếu là sự kiện).
-   - "description": Mô tả ngắn gọn (tối đa 2-3 câu).
-   - "pronounsRule": Quy tắc xưng hô (nếu là nhân vật, ví dụ: "Xưng là ta, gọi người đối diện là ngươi", hoặc "Để trống nếu không phải nhân vật").
-   - "statusNote": Trạng thái hoặc sự kiện nổi bật trong chương này (ví dụ: "Bị thương ở vai trái", "Đang ở thành phố X", "Đã khởi phát sự kiện...").
+TÓM TẮT CHƯƠNG HIỆN TẠI:
+${chapterSummary ? chapterSummary.trim() : '(Chưa có tóm tắt)'}
 
-NỘI DUNG CHƯƠNG:
+NỘI DUNG CHƯƠNG HIỆN TẠI:
 ${chapterContent.trim()}
 
-Hãy trả về JSON danh sách Codex gợi ý ngay lập tức:`;
+YÊU CẦU NGHIÊM NGẶT VỀ ĐỊNH DẠNG VÀ NỘI DUNG:
+1. Phân tích nội dung và trả về ĐÚNG định dạng JSON dạng Object với 2 trường chính:
+   - "contradictions": Mảng các object chứa các điểm mâu thuẫn / lệch lạc (ví dụ: nhân vật đã chết nhưng xuất hiện, sai quy tắc xưng hô, thay đổi tình trạng vật phẩm/vết thương mâu thuẫn với Codex). Mỗi object gồm:
+     + "title": Tiêu đề ngắn gọn về điểm mâu thuẫn (ví dụ: "Mâu thuẫn trạng thái nhân vật A").
+     + "description": Giải thích chi tiết sự mâu thuẫn giữa chương và Codex.
+   - "suggestions": Mảng các object chứa các mục Codex mới hoặc đề xuất cập nhật trạng thái mục Codex hiện có dựa trên chương này. Mỗi object gồm:
+     + "name": Tên mục Codex cần thêm hoặc cập nhật.
+     + "category": Phân loại ("CHARACTER", "LOCATION", "ITEM", "RULE", "EVENT").
+     + "description": Mô tả ngắn gọn.
+     + "pronounsRule": Quy tắc xưng hô (nếu có).
+     + "statusNote": Trạng thái mới ghi nhận trong chương này.
+
+2. Trả về thuần túy JSON (có thể bọc trong \`\`\`json ... \`\`\`), không kèm văn bản thừa ngoài JSON. Nếu không có mâu thuẫn nào, trả về mảng "contradictions" rỗng.
+
+Hãy trả về kết quả JSON kiểm tra tính nhất quán ngay lập tức:`;
 
     const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey.trim()}`;
 
@@ -61,7 +73,7 @@ Hãy trả về JSON danh sách Codex gợi ý ngay lập tức:`;
 
     if (!geminiRes.ok) {
       const errorData = await geminiRes.text();
-      console.error('Gemini API Error (Extract Codex):', errorData);
+      console.error('Gemini API Error (Consistency Check):', errorData);
       return NextResponse.json(
         { error: `Lỗi từ Gemini API: ${geminiRes.status} - ${geminiRes.statusText}` },
         { status: 502 }
@@ -78,30 +90,29 @@ Hãy trả về JSON danh sách Codex gợi ý ngay lập tức:`;
       );
     }
 
-    // Parse JSON safely, handling markdown code fences if present
     let cleanedJsonText = generatedText.trim();
     if (cleanedJsonText.startsWith('```')) {
       cleanedJsonText = cleanedJsonText.replace(/^```(json)?/, '').replace(/```$/, '').trim();
     }
 
-    let parsedEntries = [];
+    let parsedResult = { contradictions: [], suggestions: [] };
     try {
-      parsedEntries = JSON.parse(cleanedJsonText);
+      parsedResult = JSON.parse(cleanedJsonText);
     } catch (parseError) {
-      console.error('Failed to parse Gemini JSON response for extract-codex:', generatedText);
+      console.error('Failed to parse Gemini JSON response for consistency check:', generatedText);
       return NextResponse.json(
         { error: 'AI trả về định dạng không phải JSON hợp lệ. Vui lòng thử lại.' },
         { status: 502 }
       );
     }
 
-    if (!Array.isArray(parsedEntries)) {
-      parsedEntries = [parsedEntries];
-    }
-
-    return NextResponse.json({ entries: parsedEntries });
+    return NextResponse.json({
+      contradictions: Array.isArray(parsedResult.contradictions) ? parsedResult.contradictions : [],
+      suggestions: Array.isArray(parsedResult.suggestions) ? parsedResult.suggestions : [],
+    });
   } catch (error) {
-    console.error('Error in AI extract-codex route:', error);
-    return NextResponse.json({ error: 'Lỗi server khi gọi AI trích xuất Codex.' }, { status: 500 });
+    console.error('Error in AI consistency check route:', error);
+    return NextResponse.json({ error: 'Lỗi server khi gọi AI kiểm tra nhất quán.' }, { status: 500 });
   }
 }
+
