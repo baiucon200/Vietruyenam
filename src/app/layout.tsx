@@ -1,5 +1,11 @@
 import type { Metadata } from 'next';
+import { Lora } from 'next/font/google';
 import './globals.css';
+
+const lora = Lora({
+  subsets: ['vietnamese', 'latin'],
+  variable: '--font-lora',
+});
 
 export const metadata: Metadata = {
   title: 'Vietruyenam - Viết Truyện Dài Kỳ Nối Chuỗi',
@@ -13,7 +19,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="vi">
-      <body className="bg-slate-50 text-slate-900 min-h-screen flex flex-col font-sans">
+      <body className={`bg-slate-50 text-slate-900 min-h-screen flex flex-col font-sans ${lora.variable}`}>
         <header className="border-b border-slate-200 bg-white/80 backdrop-blur sticky top-0 z-50 px-6 py-4 flex items-center justify-between shadow-xs">
           <a href="/" className="text-xl font-bold tracking-tight text-amber-600 hover:text-amber-700 transition">
             📖 Vietruyenam

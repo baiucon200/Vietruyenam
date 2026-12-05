@@ -1719,7 +1719,10 @@ function Workspace() {
                                         value: content,
                                         onChange: (e)=>setContent(e.target.value),
                                         placeholder: "Viết nội dung chương...",
-                                        className: "w-full h-full bg-transparent text-slate-100 text-lg leading-loose focus:outline-none resize-none font-serif tracking-wide"
+                                        style: {
+                                            fontFamily: "var(--font-lora), 'Times New Roman', serif"
+                                        },
+                                        className: "w-full h-full bg-transparent text-slate-100 text-lg leading-loose focus:outline-none resize-none tracking-wide"
                                     }, void 0, false, {
                                         fileName: "[project]/src/app/series/[id]/page.tsx",
                                         lineNumber: 1109,

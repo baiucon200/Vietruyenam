@@ -1106,7 +1106,7 @@ export default function Workspace() {
                 </div>
               </div>
               <div className="flex-1 p-8 overflow-y-auto">
-                <textarea ref={editorTextAreaRef} value={content} onChange={e => setContent(e.target.value)} placeholder="Viết nội dung chương..." className="w-full h-full bg-transparent text-slate-100 text-lg leading-loose focus:outline-none resize-none font-serif tracking-wide" />
+                <textarea ref={editorTextAreaRef} value={content} onChange={e => setContent(e.target.value)} placeholder="Viết nội dung chương..." style={{ fontFamily: "var(--font-lora), 'Times New Roman', serif" }} className="w-full h-full bg-transparent text-slate-100 text-lg leading-loose focus:outline-none resize-none tracking-wide" />
               </div>
             </div>
           ) : (
