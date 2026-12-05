@@ -1,4 +1,6 @@
 ﻿'use client';
+import { useMemo } from 'react';
+
 import { useState, useEffect, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
@@ -36,6 +38,73 @@ export default function Workspace() {
   const [cAvatarUrl, setCAvatarUrl] = useState('');
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   // Codex Extraction AI State
+  // Quick Search State & Helpers
+  const [quickQuery, setQuickQuery] = useState('');
+  const [highlightCodexId, setHighlightCodexId] = useState<string | null>(null);
+
+  const removeVietnameseTonesAndLower = (str: string) => {
+    if (!str) return '';
+    return str
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[đĐ]/g, 'd');
+  };
+
+  const getSnippet = (text: string, query: string, length = 60) => {
+    if (!text) return '';
+    const cleanText = text.replace(/\s+/g, ' ');
+    const cleanTextLower = removeVietnameseTonesAndLower(cleanText);
+    const queryLower = removeVietnameseTonesAndLower(query);
+    const idx = cleanTextLower.indexOf(queryLower);
+    if (idx === -1) return cleanText.slice(0, length) + (cleanText.length > length ? '...' : '');
+
+    const start = Math.max(0, idx - Math.floor(length / 2));
+    const end = Math.min(cleanText.length, start + length);
+    let snippet = cleanText.slice(start, end);
+    if (start > 0) snippet = '...' + snippet;
+    if (end < cleanText.length) snippet = snippet + '...';
+    return snippet;
+  };
+
+  const searchResults = useMemo(() => {
+    if (!quickQuery.trim() || !s) return { codexResults: [], chapterResults: [] };
+    const q = removeVietnameseTonesAndLower(quickQuery.trim());
+
+    // 1. Lọc Codex (tối đa 6 kết quả)
+    const codexResults = (s.codexEntries || []).filter((c: any) => {
+      const name = removeVietnameseTonesAndLower(c.name || '');
+      const cat = removeVietnameseTonesAndLower(c.category || '');
+      const aliases = removeVietnameseTonesAndLower(c.aliases || '');
+      const desc = removeVietnameseTonesAndLower(c.description || '');
+      return name.includes(q) || cat.includes(q) || aliases.includes(q) || desc.includes(q);
+    }).slice(0, 6);
+
+    // 2. Lọc Chương (tối đa 8 chương)
+    const chapterResults: any[] = [];
+    if (s.books) {
+      for (const b of s.books) {
+        if (b.chapters) {
+          for (const ch of b.chapters) {
+            const chTitle = removeVietnameseTonesAndLower(ch.title || '');
+            const chContent = removeVietnameseTonesAndLower(ch.content || '');
+            if (chTitle.includes(q) || chContent.includes(q)) {
+              chapterResults.push({
+                bookTitle: b.title,
+                chapter: ch,
+                snippet: getSnippet(ch.content || '', quickQuery.trim(), 60),
+              });
+              if (chapterResults.length >= 8) break;
+            }
+          }
+        }
+        if (chapterResults.length >= 8) break;
+      }
+    }
+
+    return { codexResults, chapterResults };
+  }, [quickQuery, s]);
+
   const [isExtractingCodex, setIsExtractingCodex] = useState(false);
   const [extractedCodexSuggestions, setExtractedCodexSuggestions] = useState<any[]>([]);
 
@@ -994,61 +1063,131 @@ export default function Workspace() {
       <div className="flex-1 flex overflow-hidden">
         {/* Cột trái: Tập & Chương */}
         <div className="w-56 lg:w-1/5 shrink-0 bg-slate-900/60 border-r border-slate-800 p-4 overflow-y-auto space-y-4">
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Tập & Chương</span>
-          <form onSubmit={addB} className="flex gap-2">
-            <input type="text" placeholder="Thêm tập..." value={bTitle} onChange={e => setBTitle(e.target.value)} className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white" />
-            <button type="submit" className="bg-amber-500 text-slate-950 px-3 py-1.5 rounded-xl text-xs font-semibold">+</button>
-          </form>
-
-          <div className="space-y-4">
-            {s.books.map((b: any) => (
-              <div key={b.id} className="space-y-2 bg-slate-950/40 p-2.5 rounded-xl border border-slate-800">
-                <div className="flex justify-between items-center">
-                  <span className="text-xs font-bold text-amber-400 truncate">📖 {b.title}</span>
-                  <div className="flex items-center gap-1">
-                    <button
-                      onClick={() => handleAiSummarizeBook(b)}
-                      disabled={aiBookLoadingId === b.id}
-                      title="AI Gộp tóm tắt tập"
-                      className="text-[10px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-medium disabled:opacity-50"
-                    >
-                      {aiBookLoadingId === b.id ? '🤖 Đang gộp...' : '✨ AI Gộp tập'}
-                    </button>
-                    <button onClick={() => { setEditingBookId(b.id); setBookSummaryText(b.summary || ''); }} className="text-[10px] text-slate-400" title="Sửa tóm tắt tập">📝</button>
-                    <button onClick={() => setTargetB(targetB === b.id ? '' : b.id)} className="text-[10px] bg-slate-800 text-slate-300 px-1.5 rounded" title="Thêm chương">+ Chương</button>
-                    <button onClick={async () => { if(confirm('Xóa tập?')) { await fetch(`/api/books?id=${b.id}`, {method:'DELETE'}); load(); }}} className="text-[10px] text-red-400" title="Xóa tập">✕</button>
-                  </div>
-                </div>
-
-                {editingBookId === b.id && (
-                  <div className="space-y-2 pt-1">
-                    <textarea value={bookSummaryText} onChange={e => setBookSummaryText(e.target.value)} placeholder="Tóm tắt tập..." rows={2} className="w-full bg-slate-900 border border-slate-800 rounded p-1 text-xs text-white resize-none" />
-                    <div className="flex justify-end gap-2">
-                      <button onClick={() => setEditingBookId(null)} className="text-[10px] text-slate-400">Hủy</button>
-                      <button onClick={async () => { await fetch('/api/books', {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:b.id, summary:bookSummaryText})}); setEditingBookId(null); load(); }} className="bg-amber-500 text-slate-950 text-[10px] px-2 py-0.5 rounded font-semibold">Lưu</button>
-                    </div>
-                  </div>
-                )}
-                {b.summary && editingBookId !== b.id && <p className="text-[11px] text-slate-400 italic line-clamp-2">Tóm tắt: {b.summary}</p>}
-
-                {targetB === b.id && (
-                  <form onSubmit={(e) => addC(b.id, e)} className="flex gap-1 pt-1">
-                    <input type="text" placeholder="Tên chương..." value={cTitle} onChange={e => setCTitle(e.target.value)} className="flex-1 bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-white" />
-                    <button type="submit" className="bg-amber-500 text-slate-950 px-2 rounded text-xs font-semibold">Thêm</button>
-                  </form>
-                )}
-
-                <div className="pl-2 space-y-1 border-l border-slate-800 mt-2">
-                  {b.chapters.map((x: any) => (
-                    <div key={x.id} onClick={() => selectCh(x)} className={`group flex justify-between text-xs px-2.5 py-1.5 rounded-lg cursor-pointer ${activeCh?.id === x.id ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30' : 'text-slate-300 hover:bg-slate-800'}`}>
-                      <span className="truncate flex-1">{x.title}</span>
-                      <button onClick={async (e) => { e.stopPropagation(); if(confirm('Xóa chương?')) { await fetch(`/api/chapters?id=${x.id}`, {method:'DELETE'}); load(); }}} className="text-red-400 opacity-0 group-hover:opacity-100 px-1">✕</button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Tập & Chương</span>
           </div>
+
+          <div className="relative">
+            <input
+              type="text"
+              placeholder="🔍 Tìm nhanh (chương, nhân vật...)"
+              value={quickQuery}
+              onChange={(e) => setQuickQuery(e.target.value)}
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-3 pr-7 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+            />
+            {quickQuery && (
+              <button
+                onClick={() => setQuickQuery('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs font-bold"
+                title="Xóa nhanh"
+              >
+                ×
+              </button>
+            )}
+          </div>
+
+          {quickQuery.trim() ? (
+            <div className="space-y-4 pt-1">
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-bold text-amber-400 uppercase">📜 Codex ({searchResults.codexResults.length})</span>
+                {searchResults.codexResults.length === 0 ? (
+                  <div className="text-[11px] text-slate-500 italic py-1">Không tìm thấy mục Codex phù hợp.</div>
+                ) : (
+                  searchResults.codexResults.map((c: any) => (
+                    <div
+                      key={c.id}
+                      onClick={() => {
+                        setRightTab('codex');
+                        setHighlightCodexId(c.id);
+                      }}
+                      className="bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl p-2 cursor-pointer transition space-y-1"
+                    >
+                      <div className="flex justify-between items-center">
+                        <span className="text-[9px] uppercase font-bold bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded">{c.category}</span>
+                        <span className="text-[10px] text-slate-400 font-bold truncate max-w-[100px]">{c.name}</span>
+                      </div>
+                      {c.description && <p className="text-[11px] text-slate-300 line-clamp-2 leading-relaxed">{c.description}</p>}
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <div className="space-y-1.5 pt-2 border-t border-slate-800">
+                <span className="text-[11px] font-bold text-amber-400 uppercase">📖 Chương ({searchResults.chapterResults.length})</span>
+                {searchResults.chapterResults.length === 0 ? (
+                  <div className="text-[11px] text-slate-500 italic py-1">Không tìm thấy chương phù hợp.</div>
+                ) : (
+                  searchResults.chapterResults.map((res: any) => (
+                    <div
+                      key={res.chapter.id}
+                      onClick={() => selectCh(res.chapter)}
+                      className={`bg-slate-950 hover:bg-slate-800 border rounded-xl p-2.5 cursor-pointer transition space-y-1 ${activeCh?.id === res.chapter.id ? 'border-amber-500 bg-amber-500/10' : 'border-slate-800'}`}
+                    >
+                      <div className="text-[10px] font-bold text-amber-400 truncate">{res.bookTitle} &rsaquo; {res.chapter.title}</div>
+                      <p className="text-[11px] text-slate-300 font-serif italic line-clamp-2 leading-relaxed">&ldquo;{res.snippet}&rdquo;</p>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <form onSubmit={addB} className="flex gap-2">
+                <input type="text" placeholder="Thêm tập..." value={bTitle} onChange={e => setBTitle(e.target.value)} className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white" />
+                <button type="submit" className="bg-amber-500 text-slate-950 px-3 py-1.5 rounded-xl text-xs font-semibold">+</button>
+              </form>
+
+              <div className="space-y-4">
+                {s.books.map((b: any) => (
+                  <div key={b.id} className="space-y-2 bg-slate-950/40 p-2.5 rounded-xl border border-slate-800">
+                    <div className="flex justify-between items-center">
+                      <span className="text-xs font-bold text-amber-400 truncate">📖 {b.title}</span>
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => handleAiSummarizeBook(b)}
+                          disabled={aiBookLoadingId === b.id}
+                          title="AI Gộp tóm tắt tập"
+                          className="text-[10px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-medium disabled:opacity-50"
+                        >
+                          {aiBookLoadingId === b.id ? '🤖 Đang gộp...' : '✨ AI Gộp tập'}
+                        </button>
+                        <button onClick={() => { setEditingBookId(b.id); setBookSummaryText(b.summary || ''); }} className="text-[10px] text-slate-400" title="Sửa tóm tắt tập">📝</button>
+                        <button onClick={() => setTargetB(targetB === b.id ? '' : b.id)} className="text-[10px] bg-slate-800 text-slate-300 px-1.5 rounded" title="Thêm chương">+ Chương</button>
+                        <button onClick={async () => { if(confirm('Xóa tập?')) { await fetch(`/api/books?id=${b.id}`, {method:'DELETE'}); load(); }}} className="text-[10px] text-red-400" title="Xóa tập">✕</button>
+                      </div>
+                    </div>
+
+                    {editingBookId === b.id && (
+                      <div className="space-y-2 pt-1">
+                        <textarea value={bookSummaryText} onChange={e => setBookSummaryText(e.target.value)} placeholder="Tóm tắt tập..." rows={2} className="w-full bg-slate-900 border border-slate-800 rounded p-1 text-xs text-white resize-none" />
+                        <div className="flex justify-end gap-2">
+                          <button onClick={() => setEditingBookId(null)} className="text-[10px] text-slate-400">Hủy</button>
+                          <button onClick={async () => { await fetch('/api/books', {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:b.id, summary:bookSummaryText})}); setEditingBookId(null); load(); }} className="bg-amber-500 text-slate-950 text-[10px] px-2 py-0.5 rounded font-semibold">Lưu</button>
+                        </div>
+                      </div>
+                    )}
+                    {b.summary && editingBookId !== b.id && <p className="text-[11px] text-slate-400 italic line-clamp-2">Tóm tắt: {b.summary}</p>}
+
+                    {targetB === b.id && (
+                      <form onSubmit={(e) => addC(b.id, e)} className="flex gap-1 pt-1">
+                        <input type="text" placeholder="Tên chương..." value={cTitle} onChange={e => setCTitle(e.target.value)} className="flex-1 bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-white" />
+                        <button type="submit" className="bg-amber-500 text-slate-950 px-2 rounded text-xs font-semibold">Thêm</button>
+                      </form>
+                    )}
+
+                    <div className="pl-2 space-y-1 border-l border-slate-800 mt-2">
+                      {b.chapters.map((x: any) => (
+                        <div key={x.id} onClick={() => selectCh(x)} className={`group flex justify-between text-xs px-2.5 py-1.5 rounded-lg cursor-pointer ${activeCh?.id === x.id ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30' : 'text-slate-300 hover:bg-slate-800'}`}>
+                          <span className="truncate flex-1">{x.title}</span>
+                          <button onClick={async (e) => { e.stopPropagation(); if(confirm('Xóa chương?')) { await fetch(`/api/chapters?id=${x.id}`, {method:'DELETE'}); load(); }}} className="text-red-400 opacity-0 group-hover:opacity-100 px-1">✕</button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Cột giữa */}
