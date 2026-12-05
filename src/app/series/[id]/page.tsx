@@ -1036,10 +1036,10 @@ export default function Workspace() {
     setAiContinueResult('');
     alert('Đã chèn đoạn viết vào bản thảo! Hệ thống sẽ tự động lưu.');
   };
-  if (!s) return <div className="text-center py-20 text-slate-500">Đang tải...</div>;
+  if (!s) return <div className="text-center py-20 text-slate-500 font-sans">Đang tải...</div>;
 
   return (
-    <div className="h-screen overflow-hidden flex flex-col bg-slate-50 text-slate-900">
+    <div className="h-screen overflow-hidden flex flex-col bg-slate-50 text-slate-900 font-sans">
       {/* Top Bar with AI Settings Button */}
       <div className="bg-white border-b border-slate-200 px-6 py-3 flex justify-between items-center shrink-0 shadow-xs">
         <div className="flex items-center gap-3">
