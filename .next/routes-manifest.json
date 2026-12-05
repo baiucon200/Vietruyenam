@@ -1,0 +1,140 @@
+{
+  "version": 3,
+  "pages404": true,
+  "appType": "app",
+  "caseSensitive": false,
+  "basePath": "",
+  "redirects": [
+    {
+      "source": "/:path+/",
+      "destination": "/:path+",
+      "internal": true,
+      "priority": true,
+      "statusCode": 308,
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
+    }
+  ],
+  "headers": [],
+  "onMatchHeaders": [],
+  "rewrites": {
+    "beforeFiles": [],
+    "afterFiles": [],
+    "fallback": []
+  },
+  "dynamicRoutes": [
+    {
+      "page": "/api/series/[id]",
+      "regex": "^/api/series/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/series/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/series/[id]",
+      "regex": "^/series/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/series/(?<nxtPid>[^/]+?)(?:/)?$"
+    }
+  ],
+  "staticRoutes": [
+    {
+      "page": "/",
+      "regex": "^/(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/(?:/)?$"
+    },
+    {
+      "page": "/_global-error",
+      "regex": "^/_global\\-error(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_global\\-error(?:/)?$"
+    },
+    {
+      "page": "/_not-found",
+      "regex": "^/_not\\-found(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_not\\-found(?:/)?$"
+    },
+    {
+      "page": "/api/ai/comic-script",
+      "regex": "^/api/ai/comic\\-script(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ai/comic\\-script(?:/)?$"
+    },
+    {
+      "page": "/api/ai/continue",
+      "regex": "^/api/ai/continue(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ai/continue(?:/)?$"
+    },
+    {
+      "page": "/api/ai/extract-codex",
+      "regex": "^/api/ai/extract\\-codex(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ai/extract\\-codex(?:/)?$"
+    },
+    {
+      "page": "/api/ai/summarize",
+      "regex": "^/api/ai/summarize(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ai/summarize(?:/)?$"
+    },
+    {
+      "page": "/api/ai/translate",
+      "regex": "^/api/ai/translate(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ai/translate(?:/)?$"
+    },
+    {
+      "page": "/api/books",
+      "regex": "^/api/books(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/books(?:/)?$"
+    },
+    {
+      "page": "/api/chapters",
+      "regex": "^/api/chapters(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/chapters(?:/)?$"
+    },
+    {
+      "page": "/api/codex",
+      "regex": "^/api/codex(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/codex(?:/)?$"
+    },
+    {
+      "page": "/api/codex/upload",
+      "regex": "^/api/codex/upload(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/codex/upload(?:/)?$"
+    },
+    {
+      "page": "/api/series",
+      "regex": "^/api/series(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/series(?:/)?$"
+    }
+  ],
+  "dataRoutes": [],
+  "rsc": {
+    "header": "rsc",
+    "varyHeader": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+    "prefetchHeader": "next-router-prefetch",
+    "didPostponeHeader": "x-nextjs-postponed",
+    "contentTypeHeader": "text/x-component",
+    "suffix": ".rsc",
+    "prefetchSegmentHeader": "next-router-segment-prefetch",
+    "prefetchSegmentSuffix": ".segment.rsc",
+    "prefetchSegmentDirSuffix": ".segments",
+    "clientParamParsing": false,
+    "dynamicRSCPrerender": false
+  },
+  "rewriteHeaders": {
+    "pathHeader": "x-nextjs-rewritten-path",
+    "queryHeader": "x-nextjs-rewritten-query"
+  }
+}
