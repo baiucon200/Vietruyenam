@@ -16,6 +16,9 @@ export default function Workspace() {
   const [chapterSummary, setChapterSummary] = useState('');
   const [saveStatus, setSaveStatus] = useState<'Đã lưu' | 'Đang lưu...'>('Đã lưu');
   
+  const [isLeftOpen, setIsLeftOpen] = useState(true);
+  const [isRightOpen, setIsRightOpen] = useState(true);
+  
   const [rightTab, setRightTab] = useState<'codex' | 'summary' | 'continue' | 'comic'>('summary');
   const [comicScriptResult, setComicScriptResult] = useState('');
   const [isComicLoading, setIsComicLoading] = useState(false);
@@ -237,6 +240,20 @@ export default function Workspace() {
   const [isAiLoading, setIsAiLoading] = useState(false);
   const [aiBookLoadingId, setAiBookLoadingId] = useState<string | null>(null);
 
+  // Dropdown state for small screens in chapter toolbar
+  const [isToolsOpen, setIsToolsOpen] = useState(false);
+  const toolsDropdownRef = useRef<HTMLDivElement | null>(null);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (toolsDropdownRef.current && !toolsDropdownRef.current.contains(event.target as Node)) {
+        setIsToolsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
   // Translation State
   const [isTranslateModalOpen, setIsTranslateModalOpen] = useState(false);
   const [translateDirection, setTranslateDirection] = useState<'vi-to-en' | 'en-to-vi'>('vi-to-en');
@@ -910,12 +927,26 @@ export default function Workspace() {
     <div className="h-screen overflow-hidden flex flex-col bg-slate-50 text-slate-900">
       {/* Top Bar with AI Settings Button */}
       <div className="bg-white border-b border-slate-200 px-6 py-3 flex justify-between items-center shrink-0 shadow-xs">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <Link href="/" className="text-slate-600 hover:text-slate-900 text-sm font-medium">← Trang chủ</Link>
-          <h1 className="text-lg font-bold text-slate-900">📖 {s.title}</h1>
+          <button
+            onClick={() => setIsLeftOpen(!isLeftOpen)}
+            className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-300 font-medium transition flex items-center gap-1"
+            title="Thu gọn hoặc mở rộng cột trái (Tập & Chương)"
+          >
+            {isLeftOpen ? '◀ Cột trái' : '▶ Cột trái'}
+          </button>
+          <h1 className="text-lg font-bold text-slate-900 truncate max-w-xs sm:max-w-md">📖 {s.title}</h1>
         </div>
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setIsRightOpen(!isRightOpen)}
+            className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-300 font-medium transition flex items-center gap-1"
+            title="Thu gọn hoặc mở rộng cột phải (Tóm tắt / Viết tiếp / Codex)"
+          >
+            {isRightOpen ? 'Cột phải ▶' : '◀ Cột phải'}
+          </button>
+          <div className="hidden sm:flex items-center gap-2">
             <span className={`inline-block w-2.5 h-2.5 rounded-full ${apiKey.trim() ? 'bg-emerald-500' : 'bg-rose-500'}`}></span>
             <span className="text-xs text-slate-700 font-medium">
               {apiKey.trim() ? 'Đã lưu AI Key' : 'Chưa có AI Key'}
@@ -927,7 +958,6 @@ export default function Workspace() {
           >
             ⚙️ Cài đặt AI
           </button>
-          <div className="text-xs text-slate-500 font-medium">Vietruyenam Workspace</div>
         </div>
       </div>
 
@@ -1062,7 +1092,7 @@ export default function Workspace() {
 
       <div className="flex-1 min-h-0 flex overflow-hidden">
         {/* Cột trái: Tập & Chương */}
-        <div className="w-56 lg:w-1/5 shrink-0 bg-slate-900/60 border-r border-slate-800 p-4 overflow-y-auto space-y-4">
+        <div className={`${isLeftOpen ? 'w-40 sm:w-48 lg:w-1/5 shrink-0' : 'w-0 overflow-hidden p-0 border-0'} transition-all duration-200 bg-slate-900/60 border-r border-slate-800 p-4 overflow-y-auto space-y-4`}>
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Tập & Chương</span>
           </div>
@@ -1191,7 +1221,7 @@ export default function Workspace() {
         </div>
 
         {/* Cột giữa */}
-        <div className="flex-1 min-w-0 flex flex-col bg-slate-950 overflow-hidden">
+        <div className="flex-1 min-w-[240px] flex flex-col bg-slate-950 overflow-hidden">
           {activeCh ? (
             <div className="flex-1 flex flex-col h-full">
               <div className="border-b border-slate-800 px-4 lg:px-6 py-3 flex flex-wrap justify-between items-center gap-3 bg-slate-900/40 shrink-0">
@@ -1212,34 +1242,78 @@ export default function Workspace() {
                     className="hidden"
                     onChange={handleMultiFilesChange}
                   />
-                  <button
-                    onClick={() => fileInputRef.current?.click()}
-                    className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl font-medium transition flex items-center gap-1.5 shadow"
-                    title="Nhập nội dung từ file .txt hoặc .docx vào chương hiện tại"
-                  >
-                    📥 Nhập file (.txt / .docx)
-                  </button>
-                  <button
-                    onClick={() => multiFileInputRef.current?.click()}
-                    className="bg-amber-600 hover:bg-amber-500 text-white border border-amber-500 px-3 py-1.5 rounded-xl font-medium transition flex items-center gap-1.5 shadow"
-                    title="Nhập nhiều file .txt hoặc .docx tự tạo thành các Chương nối tiếp"
-                  >
-                    📚 Nhập nhiều file &rarr; Chương
-                  </button>
-                  <button
-                    onClick={handleNormalizeContent}
-                    className="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 px-3 py-1.5 rounded-xl font-medium transition flex items-center gap-1.5 shadow"
-                    title="Chuẩn hóa dấu tiếng Việt, dọn khoảng trắng thừa và sửa lỗi dính chữ"
-                  >
-                    🧹 Chuẩn hóa dấu
-                  </button>
-                  <button
-                    onClick={handleOpenTranslateModal}
-                    className="bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 px-3 py-1.5 rounded-xl font-medium transition flex items-center gap-1.5 shadow"
-                    title="Dịch nhanh văn bản giữa Tiếng Việt và Tiếng Anh sử dụng AI"
-                  >
-                    🌐 Việt ↔ Anh
-                  </button>
+
+                  {/* Desktop view: buttons shown directly on md and above */}
+                  <div className="hidden md:flex items-center gap-2">
+                    <button
+                      onClick={() => fileInputRef.current?.click()}
+                      className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl font-medium transition flex items-center gap-1.5 shadow"
+                      title="Nhập nội dung từ file .txt hoặc .docx vào chương hiện tại"
+                    >
+                      📥 Nhập file (.txt / .docx)
+                    </button>
+                    <button
+                      onClick={() => multiFileInputRef.current?.click()}
+                      className="bg-amber-600 hover:bg-amber-500 text-white border border-amber-500 px-3 py-1.5 rounded-xl font-medium transition flex items-center gap-1.5 shadow"
+                      title="Nhập nhiều file .txt hoặc .docx tự tạo thành các Chương nối tiếp"
+                    >
+                      📚 Nhập nhiều file &rarr; Chương
+                    </button>
+                    <button
+                      onClick={handleNormalizeContent}
+                      className="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 px-3 py-1.5 rounded-xl font-medium transition flex items-center gap-1.5 shadow"
+                      title="Chuẩn hóa dấu tiếng Việt, dọn khoảng trắng thừa và sửa lỗi dính chữ"
+                    >
+                      🧹 Chuẩn hóa dấu
+                    </button>
+                    <button
+                      onClick={handleOpenTranslateModal}
+                      className="bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 px-3 py-1.5 rounded-xl font-medium transition flex items-center gap-1.5 shadow"
+                      title="Dịch nhanh văn bản giữa Tiếng Việt và Tiếng Anh sử dụng AI"
+                    >
+                      🌐 Việt ↔ Anh
+                    </button>
+                  </div>
+
+                  {/* Mobile/Small view: dropdown on screens below md */}
+                  <div className="relative md:hidden" ref={toolsDropdownRef}>
+                    <button
+                      onClick={() => setIsToolsOpen(!isToolsOpen)}
+                      className="bg-amber-600 hover:bg-amber-500 text-white border border-amber-500 px-3 py-1.5 rounded-xl font-bold transition flex items-center gap-1.5 shadow"
+                      title="Công cụ thao tác chương"
+                    >
+                      Công cụ ▾
+                    </button>
+                    {isToolsOpen && (
+                      <div className="absolute right-0 mt-2 w-56 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-50 p-1.5 space-y-1">
+                        <button
+                          onClick={() => { setIsToolsOpen(false); fileInputRef.current?.click(); }}
+                          className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition flex items-center gap-2"
+                        >
+                          📥 Nhập file (.txt / .docx)
+                        </button>
+                        <button
+                          onClick={() => { setIsToolsOpen(false); multiFileInputRef.current?.click(); }}
+                          className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-amber-300 hover:bg-slate-800 hover:text-amber-200 transition flex items-center gap-2"
+                        >
+                          📚 Nhập nhiều file &rarr; Chương
+                        </button>
+                        <button
+                          onClick={() => { setIsToolsOpen(false); handleNormalizeContent(); }}
+                          className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-amber-300 hover:bg-slate-800 hover:text-amber-200 transition flex items-center gap-2"
+                        >
+                          🧹 Chuẩn hóa dấu
+                        </button>
+                        <button
+                          onClick={() => { setIsToolsOpen(false); handleOpenTranslateModal(); }}
+                          className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-sky-300 hover:bg-slate-800 hover:text-sky-200 transition flex items-center gap-2"
+                        >
+                          🌐 Việt ↔ Anh
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
                   <span className="text-slate-400">Số từ: <strong className="text-white">{wordCount}</strong></span>
                   <span className="bg-emerald-950 text-emerald-400 border border-emerald-800 px-2.5 py-1 rounded-full font-medium">{saveStatus}</span>
                 </div>
@@ -1254,7 +1328,7 @@ export default function Workspace() {
         </div>
 
         {/* Cột phải */}
-        <div className="w-72 xl:w-[30%] shrink-0 bg-slate-900/60 border-l border-slate-800 flex flex-col overflow-hidden">
+        <div className={`${isRightOpen ? 'w-52 sm:w-60 xl:w-[30%] shrink-0' : 'w-0 overflow-hidden p-0 border-0'} transition-all duration-200 bg-slate-900/60 border-l border-slate-800 flex flex-col overflow-hidden`}>
           <div className="flex border-b border-slate-800 bg-slate-950 shrink-0">
             <button onClick={() => setRightTab('summary')} className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${rightTab === 'summary' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>📑 Tóm Tắt</button>
             <button onClick={() => setRightTab('continue')} className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${rightTab === 'continue' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>✍️ Viết tiếp</button>
