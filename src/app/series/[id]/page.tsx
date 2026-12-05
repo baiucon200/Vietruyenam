@@ -838,7 +838,7 @@ export default function Workspace() {
   if (!s) return <div className="text-center py-20 text-slate-500">Đang tải...</div>;
 
   return (
-    <div className="flex-1 flex flex-col h-[calc(100vh-65px)] overflow-hidden bg-slate-50 text-slate-900">
+    <div className="flex-1 flex flex-col h-[calc(100vh-65px)] overflow-x-hidden overflow-y-hidden bg-slate-50 text-slate-900">
       {/* Top Bar with AI Settings Button */}
       <div className="bg-white border-b border-slate-200 px-6 py-3 flex justify-between items-center shrink-0 shadow-xs">
         <div className="flex items-center gap-4">
@@ -992,8 +992,8 @@ export default function Workspace() {
       )}
 
       <div className="flex-1 flex overflow-hidden">
-        {/* Cột trái 20%: Tập & Chương */}
-        <div className="w-1/5 min-w-[260px] bg-slate-900/60 border-r border-slate-800 p-4 overflow-y-auto space-y-4">
+        {/* Cột trái: Tập & Chương */}
+        <div className="w-56 lg:w-1/5 shrink-0 bg-slate-900/60 border-r border-slate-800 p-4 overflow-y-auto space-y-4">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Tập & Chương</span>
           <form onSubmit={addB} className="flex gap-2">
             <input type="text" placeholder="Thêm tập..." value={bTitle} onChange={e => setBTitle(e.target.value)} className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white" />
@@ -1051,13 +1051,13 @@ export default function Workspace() {
           </div>
         </div>
 
-        {/* Cột giữa 50% */}
-        <div className="w-1/2 flex flex-col bg-slate-950 overflow-hidden">
+        {/* Cột giữa */}
+        <div className="flex-1 min-w-0 flex flex-col bg-slate-950 overflow-hidden">
           {activeCh ? (
             <div className="flex-1 flex flex-col h-full">
-              <div className="border-b border-slate-800 px-6 py-3 flex justify-between items-center bg-slate-900/40 shrink-0">
-                <input type="text" value={title} onChange={e => setTitle(e.target.value)} className="bg-transparent text-lg font-bold text-white focus:outline-none flex-1 mr-4" />
-                <div className="flex items-center gap-3 text-xs">
+              <div className="border-b border-slate-800 px-4 lg:px-6 py-3 flex flex-wrap justify-between items-center gap-3 bg-slate-900/40 shrink-0">
+                <input type="text" value={title} onChange={e => setTitle(e.target.value)} className="bg-transparent text-lg font-bold text-white focus:outline-none flex-1 min-w-[180px] mr-2" />
+                <div className="flex flex-wrap items-center gap-2 text-xs">
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -1114,8 +1114,8 @@ export default function Workspace() {
           )}
         </div>
 
-        {/* Cột phải 30% */}
-        <div className="w-[30%] min-w-[320px] bg-slate-900/60 border-l border-slate-800 flex flex-col overflow-hidden">
+        {/* Cột phải */}
+        <div className="w-72 xl:w-[30%] shrink-0 bg-slate-900/60 border-l border-slate-800 flex flex-col overflow-hidden">
           <div className="flex border-b border-slate-800 bg-slate-950 shrink-0">
             <button onClick={() => setRightTab('summary')} className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${rightTab === 'summary' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>📑 Tóm Tắt</button>
             <button onClick={() => setRightTab('continue')} className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${rightTab === 'continue' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>✍️ Viết tiếp</button>
