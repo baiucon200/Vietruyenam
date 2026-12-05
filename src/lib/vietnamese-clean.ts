@@ -7,11 +7,9 @@ export function normalizeVietnameseText(raw: string): string {
   // 2. Gọi .normalize('NFC') để gộp dấu tiếng Việt tách rời về dạng chuẩn
   text = text.normalize('NFC');
 
-  // 2.1. Xử lý các dấu tiếng Việt / dấu tổ hợp (combining diacritical marks \u0300-\u036F 
-  // và các dấu modifier/spacing phổ biến) bị tách rời khỏi nguyên âm/phụ âm trước đó (do OCR hoặc gõ phím lỗi).
-  // Ví dụ: "a ́" hoặc "a \u0301" -> "á", hoặc các dấu sắc (\u0301), huyền (\u0300), hỏi (\u0309), ngã (\u0303), nặng (\u0323), v.v.
-  // Loại bỏ khoảng trắng thừa trước dấu tổ hợp bám theo sau ký tự chữ cái/nguyên âm.
-  text = text.replace(/([A-Za-zÀ-ỹĐđÊêÔôƠơƯưÁÀẢÃẠĂẮẰẲẴẶÂẤẦẨẪẬÉÈẺẼẸÊẾỀỂỄỆÍÌỈĨỊÓÒỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢÚÙỦŨỤƯỨỪỬỮỰÝỲỶỸỴ])\s+([\u0300-\u036F]+)/g, '$1$2');
+  // 2.1. Xử lý các dấu thanh/dấu tổ hợp tiếng Việt đứng liền ngay sau chữ cái/nguyên âm 
+  // (như ă kèm dấu tách rời không có khoảng trắng ở giữa hoặc có khoảng trắng) rồi gọi .normalize('NFC').
+  text = text.replace(/([A-Za-zÀ-ỹĐđÊêÔôƠơƯưÁÀẢÃẠĂẮẰẲẴẶÂẤẦẨẪẬÉÈẺẼẸÊẾỀỂỄỆÍÌỈĨỊÓÒỎÕỌÔỐỒỔỖỘƠỚỜỞỠỢÚÙỦŨỤƯỨỪỬỮỰÝỲỶỸỴ])\s*([\u0300-\u036F]+)/g, '$1$2');
   // Sau đó gọi lại .normalize('NFC') để các dấu vừa được kéo sát kịp thời gộp chuẩn vào ký tự gốc.
   text = text.normalize('NFC');
 

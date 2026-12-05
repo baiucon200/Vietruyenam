@@ -33,3 +33,4 @@
 {"timestamp":"00:08:27.454","source":"Server","level":"LOG","message":"prisma:query \"SELECT 1\""}
 {"timestamp":"00:08:27.467","source":"Server","level":"LOG","message":"prisma:query \"UPDATE `main`.`Chapter` SET `title` = ?, `content` = ?, `updatedAt` = ? WHERE (`main`.`Chapter`.`id` = ? AND 1=1) RETURNING `id` AS `id`, `bookId` AS `bookId`, `orderIndex` AS `orderIndex`, `title` AS `title`, `content` AS `content`, `summary` AS `summary`, `updatedAt` AS `updatedAt`\""}
 {"timestamp":"00:09:18.829","source":"Server","level":"LOG","message":"✓ Compiled in 153ms"}
+{"timestamp":"00:17:16.423","source":"Server","level":"LOG","message":"✓ Compiled in 51ms"}
