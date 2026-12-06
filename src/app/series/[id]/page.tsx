@@ -378,10 +378,12 @@ export default function Workspace() {
   const [translateSelRange, setTranslateSelRange] = useState<{ start: number; end: number } | null>(null);
 
   const timer = useRef<any>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const continueScrollRef = useRef<HTMLDivElement | null>(null);
+  const comicScrollRef = useRef<HTMLDivElement | null>(null);
+  const summaryScrollRef = useRef<HTMLTextAreaElement | null>(null);
   const codexAvatarInputRef = useRef<HTMLInputElement | null>(null);
   const editorTextAreaRef = useRef<HTMLTextAreaElement | null>(null);
-
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const multiFileInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleMultiFilesChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -730,6 +732,7 @@ export default function Workspace() {
     }
 
     setIsAiLoading(true);
+    setChapterSummary('');
     try {
       const codexNames = s?.codexEntries ? s.codexEntries.map((c: any) => c.name) : [];
       const res = await fetch('/api/ai/summarize', {
@@ -743,20 +746,37 @@ export default function Workspace() {
         }),
       });
 
-      const data = await res.json();
       if (!res.ok) {
+        const data = await res.json();
         alert(data.error || 'Lỗi khi gọi AI tóm tắt chương.');
+        setIsAiLoading(false);
         return;
       }
 
-      setChapterSummary(data.summary);
+      const reader = res.body?.getReader();
+      const decoder = new TextDecoder();
+      let accumulated = '';
+
+      if (reader) {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          accumulated += decoder.decode(value, { stream: true });
+          setChapterSummary(accumulated);
+          if (summaryScrollRef.current) {
+            summaryScrollRef.current.scrollTop = summaryScrollRef.current.scrollHeight;
+          }
+        }
+      }
+
+      const finalSummary = accumulated.trim();
+      setChapterSummary(finalSummary);
       await fetch('/api/chapters', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: activeCh.id, summary: data.summary }),
+        body: JSON.stringify({ id: activeCh.id, summary: finalSummary }),
       });
       load();
-      alert('AI đã tóm tắt và tự động lưu chương thành công!');
     } catch (err) {
       console.error(err);
       alert('Lỗi kết nối khi gọi AI tóm tắt.');
@@ -955,13 +975,30 @@ export default function Workspace() {
         }),
       });
 
-      const data = await res.json();
       if (!res.ok) {
+        const data = await res.json();
         alert(data.error || 'Lỗi khi gọi AI viết tiếp.');
+        setIsAiContinueLoading(false);
         return;
       }
 
-      setAiContinueResult(data.text);
+      const reader = res.body?.getReader();
+      const decoder = new TextDecoder();
+      let accumulated = '';
+
+      if (reader) {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          accumulated += decoder.decode(value, { stream: true });
+          setAiContinueResult(accumulated);
+          if (continueScrollRef.current) {
+            continueScrollRef.current.scrollTop = continueScrollRef.current.scrollHeight;
+          }
+        }
+      }
+
+      setAiContinueResult(accumulated.trim());
     } catch (err) {
       console.error(err);
       alert('Lỗi kết nối khi gọi AI viết tiếp.');
@@ -1012,13 +1049,30 @@ export default function Workspace() {
         }),
       });
 
-      const data = await res.json();
       if (!res.ok) {
+        const data = await res.json();
         alert(data.error || 'Lỗi khi gọi AI tạo phân cảnh truyện tranh.');
+        setIsComicLoading(false);
         return;
       }
 
-      setComicScriptResult(data.comicScript);
+      const reader = res.body?.getReader();
+      const decoder = new TextDecoder();
+      let accumulated = '';
+
+      if (reader) {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          accumulated += decoder.decode(value, { stream: true });
+          setComicScriptResult(accumulated);
+          if (comicScrollRef.current) {
+            comicScrollRef.current.scrollTop = comicScrollRef.current.scrollHeight;
+          }
+        }
+      }
+
+      setComicScriptResult(accumulated.trim());
     } catch (err) {
       console.error(err);
       alert('Lỗi kết nối khi gọi AI tạo phân cảnh truyện tranh.');
@@ -1496,8 +1550,8 @@ export default function Workspace() {
                       {isAiLoading ? '🤖 Đang tóm tắt...' : '✨ AI Tóm tắt chương này'}
                     </button>
                   </div>
-                  <textarea value={chapterSummary} onChange={e => setChapterSummary(e.target.value)} rows={6} className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-amber-500 resize-none leading-relaxed" />
-                  <button onClick={saveSum} className="w-full bg-amber-500 text-slate-950 font-semibold py-2 rounded-xl text-xs">💾 Lưu Tóm Tắt</button>
+                  <textarea ref={summaryScrollRef} value={chapterSummary} onChange={e => setChapterSummary(e.target.value)} rows={6} className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-amber-500 resize-none leading-relaxed" />
+                  <button onClick={saveSum} disabled={isAiLoading} className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold py-2 rounded-xl text-xs transition disabled:opacity-50">💾 Lưu Tóm Tắt</button>
                 </div>
               ) : <div className="text-center py-10 text-slate-500 text-xs">Chưa chọn chương</div>
             ) : rightTab === 'continue' ? (
@@ -1531,20 +1585,21 @@ export default function Workspace() {
                         <span className="text-xs font-bold text-amber-400">📖 Đoạn AI vừa viết:</span>
                         <span className="text-[10px] text-slate-400">{aiContinueResult.split(/\s+/).length} từ</span>
                       </div>
-                      <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 font-serif leading-relaxed max-h-60 overflow-y-auto whitespace-pre-wrap">
+                      <div ref={continueScrollRef} className="bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 font-serif leading-relaxed max-h-60 overflow-y-auto whitespace-pre-wrap">
                         {aiContinueResult}
                       </div>
                       <div className="flex gap-2">
                         <button
                           onClick={handleInsertAiContent}
-                          className="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-xl text-xs transition shadow"
+                          disabled={isAiContinueLoading}
+                          className="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-xl text-xs transition shadow disabled:opacity-50"
                         >
                           📥 Chèn vào bản thảo
                         </button>
                         <button
                           onClick={handleAiContinue}
                           disabled={isAiContinueLoading}
-                          className="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold py-2 rounded-xl text-xs transition border border-slate-700"
+                          className="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold py-2 rounded-xl text-xs transition border border-slate-700 disabled:opacity-50"
                         >
                           🔄 Viết lại
                         </button>
@@ -1577,12 +1632,13 @@ export default function Workspace() {
                             navigator.clipboard.writeText(comicScriptResult);
                             alert('Đã sao chép kịch bản truyện tranh vào clipboard!');
                           }}
-                          className="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2 py-1 rounded font-medium"
+                          disabled={isComicLoading}
+                          className="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2 py-1 rounded font-medium disabled:opacity-50"
                         >
                           📋 Sao chép
                         </button>
                       </div>
-                      <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 font-serif leading-relaxed max-h-80 overflow-y-auto whitespace-pre-wrap">
+                      <div ref={comicScrollRef} className="bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 font-serif leading-relaxed max-h-80 overflow-y-auto whitespace-pre-wrap">
                         {comicScriptResult}
                       </div>
                     </div>

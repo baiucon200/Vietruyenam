@@ -1,4 +1,7 @@
 {
+  "/api/ai/comic-script/route": "app/api/ai/comic-script/route.js",
+  "/api/ai/continue/route": "app/api/ai/continue/route.js",
+  "/api/ai/summarize/route": "app/api/ai/summarize/route.js",
   "/api/chapters/route": "app/api/chapters/route.js",
   "/api/series/[id]/route": "app/api/series/[id]/route.js",
   "/api/series/route": "app/api/series/route.js",
