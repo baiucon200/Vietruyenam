@@ -1,6 +1,11 @@
 import type { Metadata } from 'next';
 import { Lora } from 'next/font/google';
+import { cookies } from 'next/headers';
+import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
 import './globals.css';
+import ClientHeader from '@/components/ClientHeader';
 
 const lora = Lora({
   subsets: ['vietnamese', 'latin'],
@@ -10,29 +15,61 @@ const lora = Lora({
 export const metadata: Metadata = {
   title: 'Vietruyenam - Viết Truyện Dài Kỳ Nối Chuỗi',
   description: 'Ứng dụng web quản lý và viết truyện dài kỳ nối chuỗi tối giản, tiếng Việt thuần túy',
+  icons: {
+    icon: '/icon.svg',
+    shortcut: '/favicon.svg',
+    apple: '/icon.svg',
+  },
 };
 
-export default function RootLayout({
+const SESSION_COOKIE_NAME = 'vietruyenam_session';
+const SESSION_SECRET = process.env.SESSION_SECRET || 'vietruyenam_default_session_secret_change_me';
+
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  let user: { email: string; name: string; picture: string } | null = null;
+  try {
+    const cookieStore = await cookies();
+    const cookieVal = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+    if (cookieVal) {
+      const parsed = JSON.parse(Buffer.from(cookieVal, 'base64').toString('utf8'));
+      if (parsed.data && parsed.sig) {
+        const hmac = crypto.createHmac('sha256', SESSION_SECRET);
+        hmac.update(parsed.data);
+        const expectedSig = hmac.digest('hex');
+        if (expectedSig === parsed.sig) {
+          user = JSON.parse(parsed.data);
+        }
+      }
+    }
+  } catch (err) {
+    console.error('Session read error in layout:', err);
+  }
+
+  // Get version from package.json
+  let version = '1.0.0';
+  try {
+    const pkgPath = path.join(process.cwd(), 'package.json');
+    const pkgContent = fs.readFileSync(pkgPath, 'utf8');
+    const pkg = JSON.parse(pkgContent);
+    if (pkg.version) {
+      version = pkg.version;
+    }
+  } catch (e) {
+    console.error('Error reading package.json version:', e);
+  }
+
   return (
     <html lang="vi">
       <body className={`bg-slate-50 text-slate-900 min-h-screen flex flex-col font-sans ${lora.variable}`}>
-        <header className="border-b border-slate-200 bg-white/80 backdrop-blur sticky top-0 z-50 px-6 py-4 flex items-center justify-between shadow-xs">
-          <a href="/" className="text-xl font-bold tracking-tight text-amber-600 hover:text-amber-700 transition">
-            📖 Vietruyenam
-          </a>
-          <span className="text-xs text-slate-600 bg-slate-100 border border-slate-200 px-3 py-1 rounded-full font-medium">
-            Viết truyện dài kỳ nối chuỗi
-          </span>
-        </header>
+        <ClientHeader user={user} version={version} />
         <main className="flex-1 flex flex-col">{children}</main>
-        <footer className="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
-          Vietruyenam &copy; {new Date().getFullYear()} - Nền tảng viết truyện chuyên nghiệp
-        </footer>
       </body>
     </html>
   );
 }
+
+

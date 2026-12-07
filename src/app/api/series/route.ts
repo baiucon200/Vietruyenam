@@ -1,13 +1,28 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { getServerSession } from '@/lib/auth';
 
 export async function GET() {
   try {
+    const session = await getServerSession();
+    if (!session) {
+      return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 });
+    }
+
     const seriesList = await prisma.series.findMany({
-      orderBy: { createdAt: 'desc' },
+      where: { userId: session.userId },
+      orderBy: { updatedAt: 'desc' },
       include: {
         _count: {
           select: { books: true, codexEntries: true },
+        },
+        books: {
+          include: {
+            chapters: {
+              orderBy: { updatedAt: 'desc' },
+              take: 1,
+            },
+          },
         },
       },
     });
@@ -20,6 +35,11 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
+    const session = await getServerSession();
+    if (!session) {
+      return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 });
+    }
+
     const body = await request.json();
     const { title, description } = body;
 
@@ -29,6 +49,7 @@ export async function POST(request: Request) {
 
     const newSeries = await prisma.series.create({
       data: {
+        userId: session.userId,
         title,
         description,
       },
@@ -40,3 +61,4 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Lỗi khi tạo series' }, { status: 500 });
   }
 }
+

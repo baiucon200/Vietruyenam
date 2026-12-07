@@ -78,6 +78,66 @@ export default function Workspace() {
   const [quickQuery, setQuickQuery] = useState('');
   const [highlightCodexId, setHighlightCodexId] = useState<string | null>(null);
 
+  // Editor Font Size State (with localStorage persistence)
+  const [editorFontSize, setEditorFontSize] = useState<string>('18px');
+  
+  // Find & Replace Modal State
+  const [isFindReplaceOpen, setIsFindReplaceOpen] = useState(false);
+  const [findQuery, setFindQuery] = useState('');
+  const [replaceQuery, setReplaceQuery] = useState('');
+  const [findMatchCount, setFindMatchCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    const savedFontSize = localStorage.getItem('vietruyenam_editor_font_size');
+    if (savedFontSize) {
+      setEditorFontSize(savedFontSize);
+    }
+  }, []);
+
+  const handleUpdateFontSize = (size: string) => {
+    setEditorFontSize(size);
+    localStorage.setItem('vietruyenam_editor_font_size', size);
+  };
+
+  const handleFindMatches = () => {
+    if (!findQuery.trim() || !content) {
+      setFindMatchCount(0);
+      return;
+    }
+    const regex = new RegExp(findQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+    const matches = content.match(regex);
+    setFindMatchCount(matches ? matches.length : 0);
+  };
+
+  const handleReplaceNext = () => {
+    if (!findQuery.trim() || !content) return;
+    const idx = content.indexOf(findQuery);
+    if (idx === -1) {
+      alert('Không tìm thấy cụm từ cần thay thế trong chương.');
+      return;
+    }
+    const newContent = content.substring(0, idx) + replaceQuery + content.substring(idx + findQuery.length);
+    setContent(newContent);
+    alert('Đã thay thế 1 lần! Hệ thống sẽ tự động lưu.');
+    handleFindMatches();
+  };
+
+  const handleReplaceAll = () => {
+    if (!findQuery.trim() || !content) return;
+    const regex = new RegExp(findQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+    const matches = content.match(regex);
+    if (!matches || matches.length === 0) {
+      alert('Không tìm thấy cụm từ nào để thay thế trong chương.');
+      return;
+    }
+    if (confirm(`Bạn có chắc muốn thay thế tất cả ${matches.length} vị trí xuất hiện của "${findQuery}"?`)) {
+      const newContent = content.replace(regex, replaceQuery);
+      setContent(newContent);
+      alert(`Đã thay thế tất cả ${matches.length} vị trí! Hệ thống sẽ tự động lưu.`);
+      setFindMatchCount(0);
+    }
+  };
+
   const removeVietnameseTonesAndLower = (str: string) => {
     if (!str) return '';
     return str
@@ -1250,6 +1310,83 @@ export default function Workspace() {
           </div>
         </div>
       )}
+      {/* Find & Replace Modal */}
+      {isFindReplaceOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+            <div className="flex justify-between items-center">
+              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">🔍 Tìm & Thay Thế Nhanh</h3>
+              <button onClick={() => setIsFindReplaceOpen(false)} className="text-slate-500 hover:text-slate-900 text-sm">✕</button>
+            </div>
+
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-700">Tìm cụm từ:</label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={findQuery}
+                    onChange={(e) => {
+                      setFindQuery(e.target.value);
+                      setFindMatchCount(null);
+                    }}
+                    placeholder="Nhập từ cần tìm..."
+                    className="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-amber-600"
+                  />
+                  <button
+                    onClick={handleFindMatches}
+                    className="px-3 py-2 bg-slate-800 text-white rounded-xl text-xs font-semibold hover:bg-slate-700"
+                  >
+                    Kiểm tra
+                  </button>
+                </div>
+                {findMatchCount !== null && (
+                  <p className="text-[11px] text-amber-600 font-medium pt-1">
+                    {findMatchCount === 0 ? 'Không tìm thấy kết quả nào trong chương.' : `Tìm thấy ${findMatchCount} vị trí trong chương.`}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-slate-700">Thay thế bằng:</label>
+                <input
+                  type="text"
+                  value={replaceQuery}
+                  onChange={(e) => setReplaceQuery(e.target.value)}
+                  placeholder="Nhập cụm từ thay thế..."
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-amber-600"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-between items-center pt-3 border-t border-slate-100">
+              <button
+                onClick={() => setIsFindReplaceOpen(false)}
+                className="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-200"
+              >
+                Đóng
+              </button>
+              <div className="flex gap-2">
+                <button
+                  onClick={handleReplaceNext}
+                  disabled={!findQuery}
+                  className="px-3 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition shadow-xs disabled:opacity-50"
+                >
+                  Thay thế 1 lần
+                </button>
+                <button
+                  onClick={handleReplaceAll}
+                  disabled={!findQuery}
+                  className="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition shadow-xs disabled:opacity-50"
+                >
+                  Thay thế tất cả
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
 
       <div className="flex-1 min-h-0 flex overflow-hidden">
         {/* Cột trái: Tập & Chương */}
@@ -1454,13 +1591,30 @@ export default function Workspace() {
                         ✨ Xử lý văn bản ▾
                       </button>
                       {isGroup2Open && (
-                        <div className="absolute left-0 mt-2 min-w-52 whitespace-nowrap bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-30 p-1.5 space-y-1">
+                        <div className="absolute left-0 mt-2 min-w-56 whitespace-nowrap bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-30 p-2 space-y-2">
                           <button onClick={() => { setIsGroup2Open(false); handleNormalizeContent(); }} className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-amber-300 hover:bg-slate-800 transition flex items-center gap-2">
                             🧹 Chuẩn hóa dấu
+                          </button>
+                          <button onClick={() => { setIsGroup2Open(false); setIsFindReplaceOpen(true); }} className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-emerald-300 hover:bg-slate-800 transition flex items-center gap-2">
+                            🔍 Tìm & thay thế nhanh
                           </button>
                           <button onClick={() => { setIsGroup2Open(false); handleOpenTranslateModal(); }} className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-sky-300 hover:bg-slate-800 transition flex items-center gap-2">
                             🌐 Việt ↔ Anh
                           </button>
+                          <div className="pt-1.5 border-t border-slate-800 px-1">
+                            <span className="text-[11px] text-slate-400 font-medium block mb-1">Cỡ chữ & Giãn dòng:</span>
+                            <div className="grid grid-cols-4 gap-1">
+                              {['16px', '18px', '20px', '22px'].map((sz) => (
+                                <button
+                                  key={sz}
+                                  onClick={() => handleUpdateFontSize(sz)}
+                                  className={`px-2 py-1 text-[11px] font-bold rounded-lg border transition ${editorFontSize === sz ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'}`}
+                                >
+                                  {sz}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
                         </div>
                       )}
                     </div>
@@ -1502,7 +1656,18 @@ export default function Workspace() {
                 </div>
               </div>
               <div className="flex-1 p-8 min-h-0 flex overflow-hidden">
-                <textarea ref={editorTextAreaRef} value={content} onChange={e => setContent(e.target.value)} placeholder="Viết nội dung chương..." style={{ fontFamily: "var(--font-lora), 'Times New Roman', serif" }} className="w-full flex-1 min-h-0 overflow-y-auto bg-transparent text-slate-100 text-lg leading-loose focus:outline-none resize-none tracking-wide" />
+                <textarea
+                  ref={editorTextAreaRef}
+                  value={content}
+                  onChange={e => setContent(e.target.value)}
+                  placeholder="Viết nội dung chương..."
+                  style={{
+                    fontFamily: "var(--font-lora), 'Times New Roman', serif",
+                    fontSize: editorFontSize,
+                    lineHeight: editorFontSize === '16px' ? '1.7' : editorFontSize === '18px' ? '1.8' : editorFontSize === '20px' ? '1.9' : '2.0',
+                  }}
+                  className="w-full flex-1 min-h-0 overflow-y-auto bg-transparent text-slate-100 focus:outline-none resize-none tracking-wide"
+                />
               </div>
             </div>
           ) : (

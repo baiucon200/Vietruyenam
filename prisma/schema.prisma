@@ -9,9 +9,11 @@ generator client {
 
 model Series {
   id           String        @id @default(cuid())
+  userId       String        @default("default_user")
   title        String
   description  String?
   createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt @default(now())
   books        Book[]
   codexEntries CodexEntry[]
 }

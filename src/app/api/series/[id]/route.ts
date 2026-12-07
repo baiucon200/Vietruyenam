@@ -1,14 +1,20 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { getServerSession } from '@/lib/auth';
 
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const session = await getServerSession();
+    if (!session) {
+      return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 });
+    }
+
     const { id } = await params;
-    const series = await prisma.series.findUnique({
-      where: { id },
+    const series = await prisma.series.findFirst({
+      where: { id, userId: session.userId },
       include: {
         books: {
           orderBy: { orderIndex: 'asc' },
@@ -25,7 +31,7 @@ export async function GET(
     });
 
     if (!series) {
-      return NextResponse.json({ error: 'Không tìm thấy series' }, { status: 404 });
+      return NextResponse.json({ error: 'Không tìm thấy series hoặc không có quyền truy cập' }, { status: 404 });
     }
 
     return NextResponse.json(series);
@@ -40,7 +46,19 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const session = await getServerSession();
+    if (!session) {
+      return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 });
+    }
+
     const { id } = await params;
+    const existing = await prisma.series.findFirst({
+      where: { id, userId: session.userId },
+    });
+    if (!existing) {
+      return NextResponse.json({ error: 'Không tìm thấy series hoặc không có quyền' }, { status: 404 });
+    }
+
     const body = await request.json();
     const { title, description } = body;
 
@@ -61,7 +79,19 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const session = await getServerSession();
+    if (!session) {
+      return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 });
+    }
+
     const { id } = await params;
+    const existing = await prisma.series.findFirst({
+      where: { id, userId: session.userId },
+    });
+    if (!existing) {
+      return NextResponse.json({ error: 'Không tìm thấy series hoặc không có quyền' }, { status: 404 });
+    }
+
     await prisma.series.delete({
       where: { id },
     });
