@@ -163,6 +163,166 @@ export default function Workspace() {
     return snippet;
   };
 
+  // 3. Tự động tính toán backlinks cho mỗi mục Codex
+  const codexBacklinksMap = useMemo(() => {
+    if (!s || !s.codexEntries) return new Map<string, Array<{ bookTitle: string; chapter: any; snippet: string; matchCount: number }>>();
+
+    const map = new Map<string, Array<{ bookTitle: string; chapter: any; snippet: string; matchCount: number }>>();
+
+    for (const c of s.codexEntries) {
+      const results: Array<{ bookTitle: string; chapter: any; snippet: string; matchCount: number }> = [];
+      const namesToCheck = [c.name, ...(c.aliases ? c.aliases.split(',').map((a: string) => a.trim()).filter(Boolean) : [])];
+
+      if (s.books) {
+        for (const b of s.books) {
+          if (b.chapters) {
+            for (const ch of b.chapters) {
+              const chContent = ch.content || '';
+              if (!chContent) continue;
+
+              let totalMatchesInChapter = 0;
+              let bestSnippet = '';
+
+              for (const n of namesToCheck) {
+                if (!n || n.length < 2) continue;
+                const escaped = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const regex = new RegExp('(^|[^a-zA-Z0-9_\u00C0-\u1EF9])(' + escaped + ')([^a-zA-Z0-9_\u00C0-\u1EF9]|$)', 'gi');
+                
+                let match;
+                let chapterMatches = 0;
+                while ((match = regex.exec(chContent)) !== null) {
+                  chapterMatches++;
+                  if (!bestSnippet) {
+                    const idx = match.index + (match[1] ? match[1].length : 0);
+                    bestSnippet = getSnippetAroundIndex(chContent, idx, n.length, 60);
+                  }
+                }
+                totalMatchesInChapter += chapterMatches;
+              }
+
+              if (totalMatchesInChapter > 0) {
+                results.push({
+                  bookTitle: b.title,
+                  chapter: ch,
+                  snippet: bestSnippet || getSnippet(chContent, c.name, 60),
+                  matchCount: totalMatchesInChapter,
+                });
+              }
+            }
+          }
+        }
+      }
+
+      map.set(c.id, results);
+    }
+
+    return map;
+  }, [s]);
+
+  const getSnippetAroundIndex = (text: string, index: number, matchLength: number, length = 60) => {
+    if (!text) return '';
+    const start = Math.max(0, index - Math.floor(length / 2));
+    const end = Math.min(text.length, index + matchLength + Math.floor(length / 2));
+    let snippet = text.slice(start, end);
+    if (start > 0) snippet = '...' + snippet;
+    if (end < text.length) snippet = snippet + '...';
+    return snippet;
+  const handleContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const val = e.target.value;
+    setContent(val);
+
+    const textarea = editorTextAreaRef.current;
+    if (!textarea) return;
+    const cursor = textarea.selectionStart;
+
+    const textBeforeCursor = val.substring(0, cursor);
+    const lastOpenBracket = textBeforeCursor.lastIndexOf('[[');
+
+    if (lastOpenBracket !== -1) {
+      const between = textBeforeCursor.substring(lastOpenBracket + 2);
+      if (!between.includes('\n') && !between.includes(']]')) {
+        setIsCodexPopupOpen(true);
+        setCodexPopupQuery(between);
+        setCodexPopupPosition({ startPos: lastOpenBracket, keyword: between });
+        setCodexPopupIndex(0);
+        return;
+      }
+    }
+
+    setIsCodexPopupOpen(false);
+    setCodexPopupPosition(null);
+  };
+
+  const handleSelectCodexPopupItem = (c: any) => {
+    if (!codexPopupPosition || !editorTextAreaRef.current) return;
+    const textarea = editorTextAreaRef.current;
+    const startPos = codexPopupPosition.startPos;
+    const cursor = textarea.selectionStart;
+
+    const val = content;
+    const before = val.substring(0, startPos);
+    const after = val.substring(cursor);
+    const inserted = c.name;
+
+    const newContent = before + inserted + after;
+    setContent(newContent);
+    setIsCodexPopupOpen(false);
+    setCodexPopupPosition(null);
+
+    setTimeout(() => {
+      if (editorTextAreaRef.current) {
+        const newCursorPos = startPos + inserted.length;
+        editorTextAreaRef.current.focus();
+        editorTextAreaRef.current.setSelectionRange(newCursorPos, newCursorPos);
+      }
+    }, 0);
+  };
+
+  const handleContentKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (!isCodexPopupOpen || !s || !s.codexEntries) return;
+
+    const q = removeVietnameseTonesAndLower(codexPopupQuery);
+    const filtered = (s.codexEntries || []).filter((item: any) => {
+      const name = removeVietnameseTonesAndLower(item.name || '');
+      const cat = removeVietnameseTonesAndLower(item.category || '');
+      const aliases = removeVietnameseTonesAndLower(item.aliases || '');
+      return name.includes(q) || cat.includes(q) || aliases.includes(q);
+    });
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (filtered.length > 0) {
+        setCodexPopupIndex((prev) => (prev + 1) % filtered.length);
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (filtered.length > 0) {
+        setCodexPopupIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
+      }
+    } else if (e.key === 'Enter' || e.key === 'Tab') {
+      e.preventDefault();
+      if (filtered.length > 0) {
+        const target = filtered[codexPopupIndex] || filtered[0];
+        handleSelectCodexPopupItem(target);
+      }
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      setIsCodexPopupOpen(false);
+      setCodexPopupPosition(null);
+    }
+  };
+
+
+  };
+
+  const [isCodexPopupOpen, setIsCodexPopupOpen] = useState(false);
+  const [codexPopupQuery, setCodexPopupQuery] = useState('');
+  const [codexPopupIndex, setCodexPopupIndex] = useState(0);
+  const [codexPopupPosition, setCodexPopupPosition] = useState<{ startPos: number; keyword: string } | null>(null);
+  const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
+  const [selectedCodexForBacklinks, setSelectedCodexForBacklinks] = useState<any>(null);
+
+
   const searchResults = useMemo(() => {
     if (!quickQuery.trim() || !s) return { codexResults: [], chapterResults: [] };
     const q = removeVietnameseTonesAndLower(quickQuery.trim());
@@ -1541,6 +1701,16 @@ export default function Workspace() {
                     onChange={handleMultiFilesChange}
                   />
 
+                  {/* Nút Hướng dẫn sử dụng trực quan ? Mẹo dùng nhanh */}
+                  <button
+                    onClick={() => setIsGuideModalOpen(true)}
+                    className="bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 px-3 py-1.5 rounded-xl font-medium transition flex items-center gap-1.5 shadow whitespace-nowrap"
+                    title="Mẹo dùng nhanh & Hướng dẫn trực quan"
+                  >
+                    ❓ Mẹo dùng nhanh
+                  </button>
+
+
                   {/* Cụm 1 & Cụm 2 Dropdown/Option gọn nhẹ */}
                   <div className="flex items-center gap-2">
                     {/* Cụm 1: Nhập file */}
@@ -2086,9 +2256,194 @@ export default function Workspace() {
                         {c.pronounsRule && <div>💬 Xưng hô: <span className="text-slate-300">{c.pronounsRule}</span></div>}
                         {c.statusNote && <div>📌 Trạng thái: <span className="text-slate-300">{c.statusNote}</span></div>}
                       </div>
+                      {/* 2. Backlinks tự động: "Xuất hiện trong bản thảo (N chương)" */}
+                      {(() => {
+                        const links = codexBacklinksMap.get(c.id) || [];
+                        return (
+                          <div className="pt-2 mt-2 border-t border-slate-800/80">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedCodexForBacklinks({ entry: c, links })}
+                              className="w-full text-left bg-slate-900/60 hover:bg-slate-900 border border-slate-800 hover:border-amber-500/40 rounded-xl p-2 transition flex items-center justify-between text-xs group"
+                            >
+                              <span className="font-semibold text-amber-400/90 group-hover:text-amber-300 flex items-center gap-1.5">
+                                🔗 Xuất hiện trong bản thảo ({links.length} chương)
+                              </span>
+                              <span className="text-[10px] text-slate-400 group-hover:underline">Xem tất cả &rarr;</span>
+                            </button>
+                            {links.length > 0 && (
+                              <div className="mt-2 space-y-1.5 max-h-36 overflow-y-auto pr-1">
+                                {links.slice(0, 3).map((l, idx) => (
+                                  <div
+                                    key={idx}
+                                    onClick={() => {
+                                      selectCh(l.chapter);
+                                      setIsRightOpen(false);
+                                    }}
+                                    className="bg-slate-900 hover:bg-slate-855 border border-slate-800 hover:border-amber-500/30 rounded-lg p-2 text-xs cursor-pointer transition space-y-0.5"
+                                    title="Bấm để chuyển tới chương này"
+                                  >
+                                    <div className="text-[10px] font-bold text-amber-400/90 truncate">
+                                      {l.bookTitle} &rsaquo; {l.chapter.title}
+                                    </div>
+                                    <p className="text-[11px] text-slate-300 italic line-clamp-1">
+                                      &ldquo;{l.snippet}&rdquo;
+                                    </p>
+                                  </div>
+                                ))}
+                                {links.length > 3 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setSelectedCodexForBacklinks({ entry: c, links })}
+                                    className="w-full text-center text-[10px] text-slate-400 hover:text-amber-400 py-1"
+                                  >
+                                    + Xem thêm {links.length - 3} chương khác...
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
                     </div>
                   ))}
                 </div>
+      {/* 3 Modals / Dialogs phụ trợ: Hướng dẫn Mẹo dùng nhanh, Chi tiết Backlinks, v.v. */}
+      {/* 1. Modal Hướng dẫn sử dụng trực quan (Contextual Guide) */}
+      {isGuideModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5">
+            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+              <h2 className="text-base font-bold text-white flex items-center gap-2">
+                💡 Hướng dẫn sử dụng tính năng Codex Obsidian
+              </h2>
+              <button
+                onClick={() => setIsGuideModalOpen(false)}
+                className="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 rounded-lg bg-slate-800"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-4 text-xs text-slate-300 leading-relaxed max-h-[65vh] overflow-y-auto pr-1">
+              <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
+                <h3 className="font-bold text-amber-400 text-sm flex items-center gap-1.5">
+                  <span>1.</span> Gõ <code>[[</code> chèn nhanh nhân vật, địa danh
+                </h3>
+                <p>
+                  Trong lúc viết nội dung chương tại ô soạn thảo, bạn chỉ cần gõ <strong><code>[[</code></strong> kèm từ khóa (ví dụ: <code>[[Huy</code>), bảng gợi ý nhanh Obsidian Codex sẽ hiện ngay phía trên thanh công cụ.
+                </p>
+                <p className="text-slate-400">
+                  &bull; Dùng phím <strong>Mũi tên lên / xuống</strong> để chọn mục.<br />
+                  &bull; Bấm <strong>Enter</strong> hoặc <strong>Tab</strong> để tự động điền tên chuẩn.<br />
+                  &bull; Nếu chưa có, hệ thống có sẵn nút bấm tạo nhanh mục mới ngay trong popover.
+                </p>
+              </div>
+
+              <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
+                <h3 className="font-bold text-amber-400 text-sm flex items-center gap-1.5">
+                  <span>2.</span> Theo dõi mạch truyện qua Backlinks tự động
+                </h3>
+                <p>
+                  Mở tab <strong>Codex</strong> ở cột phải, dưới mỗi thẻ nhân vật/địa điểm sẽ có mục <strong>&ldquo;Xuất hiện trong bản thảo (N chương)&rdquo;</strong>.
+                </p>
+                <p className="text-slate-400">
+                  &bull; Hệ thống tự động quét toàn bộ các chương trong bộ truyện (không phân biệt hoa thường, chống dính từ ghép) và hiển thị trích đoạn ngữ cảnh.<br />
+                  &bull; Bấm vào bất kỳ dòng kết quả nào để nhảy thẳng sang chương đó đối chiếu ngay lập tức.
+                </p>
+              </div>
+
+              <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
+                <h3 className="font-bold text-amber-400 text-sm flex items-center gap-1.5">
+                  <span>3.</span> An toàn dữ liệu 2 lớp & Công cụ hỗ trợ
+                </h3>
+                <p>
+                  &bull; <strong>Tự động lưu nháp:</strong> Văn bản được lưu cục bộ và tự động đồng bộ khi bạn chỉnh sửa.<br />
+                  &bull; <strong>Tìm & thay thế nhanh:</strong> Hỗ trợ tìm cụm từ và thay thế hàng loạt trong chương (có đếm số vị trí).<br />
+                  &bull; <strong>Sao lưu / Lịch sử chụp:</strong> Quay lui hoặc trích xuất AI an toàn không lo mất dữ liệu.
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-slate-800 flex justify-end">
+              <button
+                onClick={() => setIsGuideModalOpen(false)}
+                className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5 py-2 rounded-xl text-xs transition shadow"
+              >
+                Đã hiểu, bắt đầu viết
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* 2. Modal Chi tiết Backlinks của 1 mục Codex */}
+      {selectedCodexForBacklinks && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4">
+            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
+              <div>
+                <span className="text-[10px] uppercase font-bold bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-full">
+                  {selectedCodexForBacklinks.entry.category}
+                </span>
+                <h2 className="text-base font-bold text-white mt-1 flex items-center gap-2">
+                  🔗 Tất cả Backlinks của &ldquo;{selectedCodexForBacklinks.entry.name}&rdquo; ({selectedCodexForBacklinks.links.length} chương)
+                </h2>
+              </div>
+              <button
+                onClick={() => setSelectedCodexForBacklinks(null)}
+                className="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 rounded-lg bg-slate-800"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-1">
+              {selectedCodexForBacklinks.links.length === 0 ? (
+                <div className="text-center py-10 text-slate-500 text-xs">
+                  Thực thể này chưa xuất hiện trong chương nào của bản thảo.
+                </div>
+              ) : (
+                selectedCodexForBacklinks.links.map((l: any, idx: number) => (
+                  <div
+                    key={idx}
+                    onClick={() => {
+                      selectCh(l.chapter);
+                      setSelectedCodexForBacklinks(null);
+                      setIsRightOpen(false);
+                    }}
+                    className="bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-amber-500/40 rounded-xl p-3 cursor-pointer transition space-y-1"
+                  >
+                    <div className="flex justify-between items-center text-xs">
+                      <span className="font-bold text-amber-400">
+                        {l.bookTitle} &rsaquo; {l.chapter.title}
+                      </span>
+                      <span className="text-[10px] text-slate-400 bg-slate-900 px-2 py-0.5 rounded">
+                        {l.matchCount} lần nhắc tới
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-300 italic">
+                      &ldquo;{l.snippet}&rdquo;
+                    </p>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div className="pt-2 border-t border-slate-800 flex justify-end">
+              <button
+                onClick={() => setSelectedCodexForBacklinks(null)}
+                className="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-4 py-2 rounded-xl text-xs transition"
+              >
+                Đóng
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+
+
               </div>
             )}
           </div>
