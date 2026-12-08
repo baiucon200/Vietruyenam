@@ -1,15 +1,12 @@
 import { NextResponse } from 'next/server';
+import { parseAiConfig, streamAiText } from '@/lib/ai-adapter';
 
 export async function POST(request: Request) {
   try {
-    const { sceneText, codexSummary, apiKey } = await request.json();
+    const { sceneText, codexSummary } = await request.json();
 
-    if (!apiKey || !apiKey.trim()) {
-      return NextResponse.json(
-        { error: 'Chưa cấu hình Gemini API Key. Vui lòng nhập API Key ở phần Cài đặt AI.' },
-        { status: 400 }
-      );
-    }
+    const { config, errorResponse } = parseAiConfig(request);
+    if (errorResponse) return errorResponse;
 
     if (!sceneText || !sceneText.trim()) {
       return NextResponse.json(
@@ -37,88 +34,11 @@ ${sceneText}
 
 Hãy tạo danh sách phân cảnh truyện tranh ngay lập tức:`;
 
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse&key=${apiKey.trim()}`;
-
-    const geminiRes = await fetch(geminiUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [{ text: systemPrompt }],
-          },
-        ],
-      }),
-    });
-
-    if (!geminiRes.ok) {
-      const errorData = await geminiRes.text();
-      console.error('Gemini API Error (Comic Script):', errorData);
-      return NextResponse.json(
-        { error: `Lỗi từ Gemini API: ${geminiRes.status} - ${geminiRes.statusText}` },
-        { status: 502 }
-      );
-    }
-
-    const encoder = new TextEncoder();
-    const decoder = new TextDecoder();
-
-    const stream = new ReadableStream({
-      async start(controller) {
-        const reader = geminiRes.body?.getReader();
-        if (!reader) {
-          controller.close();
-          return;
-        }
-
-        try {
-          let buffer = '';
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-
-            buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split('\n');
-            buffer = lines.pop() || '';
-
-            for (const line of lines) {
-              const trimmedLine = line.trim();
-              if (trimmedLine.startsWith('data:')) {
-                const jsonStr = trimmedLine.slice(5).trim();
-                if (jsonStr) {
-                  try {
-                    const parsed = JSON.parse(jsonStr);
-                    const chunkText = parsed?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (chunkText) {
-                      controller.enqueue(encoder.encode(chunkText));
-                    }
-                  } catch (e) {
-                    // Ignore JSON parse errors on partial chunks
-                  }
-                }
-              }
-            }
-          }
-        } catch (error) {
-          console.error('Streaming error in comic-script route:', error);
-          controller.error(error);
-        } finally {
-          controller.close();
-        }
-      },
-    });
-
-    return new Response(stream, {
-      headers: {
-        'Content-Type': 'text/plain; charset=utf-8',
-        'Transfer-Encoding': 'chunked',
-      },
-    });
+    return await streamAiText(config!, systemPrompt);
   } catch (error) {
     console.error('Error in AI comic-script route:', error);
     return NextResponse.json({ error: 'Lỗi server khi tạo phân cảnh truyện tranh.' }, { status: 500 });
   }
 }
+
 

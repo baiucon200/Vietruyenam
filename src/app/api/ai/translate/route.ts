@@ -1,15 +1,12 @@
 import { NextResponse } from 'next/server';
+import { parseAiConfig, generateAiText } from '@/lib/ai-adapter';
 
 export async function POST(request: Request) {
   try {
-    const { text, direction, glossaryNames, apiKey } = await request.json();
+    const { text, direction, glossaryNames } = await request.json();
 
-    if (!apiKey || !apiKey.trim()) {
-      return NextResponse.json(
-        { error: 'Chưa cấu hình Gemini API Key. Vui lòng nhập API Key ở phần Cài đặt AI.' },
-        { status: 400 }
-      );
-    }
+    const { config, errorResponse } = parseAiConfig(request);
+    if (errorResponse) return errorResponse;
 
     if (!text || !text.trim()) {
       return NextResponse.json(
@@ -39,37 +36,18 @@ ${text.trim()}
 
 Hãy dịch văn bản ngay lập tức:`;
 
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey.trim()}`;
+    const aiRes = await generateAiText(config!, systemPrompt);
+    const aiResJson = await aiRes.json();
 
-    const geminiRes = await fetch(geminiUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [{ text: systemPrompt }],
-          },
-        ],
-      }),
-    });
-
-    if (!geminiRes.ok) {
-      const errorData = await geminiRes.text();
-      console.error('Gemini API Error (Translate):', errorData);
-      return NextResponse.json(
-        { error: `Lỗi từ Gemini API: ${geminiRes.status} - ${geminiRes.statusText}` },
-        { status: 502 }
-      );
+    if (!aiRes.ok) {
+      return NextResponse.json(aiResJson, { status: aiRes.status });
     }
 
-    const geminiData = await geminiRes.json();
-    const generatedText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
+    const generatedText = aiResJson.text;
 
     if (!generatedText) {
       return NextResponse.json(
-        { error: 'Không nhận được kết quả dịch từ Gemini API.' },
+        { error: 'Không nhận được kết quả dịch từ AI API.' },
         { status: 502 }
       );
     }
@@ -80,3 +58,4 @@ Hãy dịch văn bản ngay lập tức:`;
     return NextResponse.json({ error: 'Lỗi server khi gọi dịch thuật AI.' }, { status: 500 });
   }
 }
+

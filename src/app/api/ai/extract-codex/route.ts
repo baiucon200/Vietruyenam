@@ -1,15 +1,12 @@
 import { NextResponse } from 'next/server';
+import { parseAiConfig, generateAiText } from '@/lib/ai-adapter';
 
 export async function POST(request: Request) {
   try {
-    const { chapterContent, chapterSummary, existingCodex, apiKey } = await request.json();
+    const { chapterContent, chapterSummary, existingCodex } = await request.json();
 
-    if (!apiKey || !apiKey.trim()) {
-      return NextResponse.json(
-        { error: 'Chưa cấu hình Gemini API Key. Vui lòng nhập API Key ở phần Cài đặt AI.' },
-        { status: 400 }
-      );
-    }
+    const { config, errorResponse } = parseAiConfig(request);
+    if (errorResponse) return errorResponse;
 
     if (!chapterContent || !chapterContent.trim()) {
       return NextResponse.json(
@@ -55,37 +52,18 @@ YÊU CẦU NGHIÊM NGẶT VỀ ĐỊNH DẠNG VÀ NỘI DUNG:
 
 Hãy trả về kết quả JSON kiểm tra tính nhất quán ngay lập tức:`;
 
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey.trim()}`;
+    const aiRes = await generateAiText(config!, prompt);
+    const aiResJson = await aiRes.json();
 
-    const geminiRes = await fetch(geminiUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [{ text: prompt }],
-          },
-        ],
-      }),
-    });
-
-    if (!geminiRes.ok) {
-      const errorData = await geminiRes.text();
-      console.error('Gemini API Error (Consistency Check):', errorData);
-      return NextResponse.json(
-        { error: `Lỗi từ Gemini API: ${geminiRes.status} - ${geminiRes.statusText}` },
-        { status: 502 }
-      );
+    if (!aiRes.ok) {
+      return NextResponse.json(aiResJson, { status: aiRes.status });
     }
 
-    const geminiData = await geminiRes.json();
-    const generatedText = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
+    const generatedText = aiResJson.text;
 
     if (!generatedText) {
       return NextResponse.json(
-        { error: 'Không nhận được kết quả phản hồi từ Gemini API.' },
+        { error: 'Không nhận được kết quả phản hồi từ AI API.' },
         { status: 502 }
       );
     }
@@ -99,7 +77,7 @@ Hãy trả về kết quả JSON kiểm tra tính nhất quán ngay lập tức:
     try {
       parsedResult = JSON.parse(cleanedJsonText);
     } catch (parseError) {
-      console.error('Failed to parse Gemini JSON response for consistency check:', generatedText);
+      console.error('Failed to parse AI JSON response for consistency check:', generatedText);
       return NextResponse.json(
         { error: 'AI trả về định dạng không phải JSON hợp lệ. Vui lòng thử lại.' },
         { status: 502 }
@@ -115,4 +93,5 @@ Hãy trả về kết quả JSON kiểm tra tính nhất quán ngay lập tức:
     return NextResponse.json({ error: 'Lỗi server khi gọi AI kiểm tra nhất quán.' }, { status: 500 });
   }
 }
+
 
