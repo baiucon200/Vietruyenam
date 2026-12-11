@@ -60,11 +60,15 @@ export async function PUT(
     }
 
     const body = await request.json();
-    const { title, description } = body;
+    const { title, description, isPublic } = body;
 
     const updated = await prisma.series.update({
       where: { id },
-      data: { title, description },
+      data: {
+        ...(title !== undefined && { title }),
+        ...(description !== undefined && { description }),
+        ...(isPublic !== undefined && { isPublic }),
+      },
     });
 
     return NextResponse.json(updated);

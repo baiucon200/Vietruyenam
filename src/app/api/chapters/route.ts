@@ -77,6 +77,11 @@ export async function PUT(request: Request) {
 
     const chapter = await prisma.chapter.update({
       where: { id },
+        ...(title !== undefined && { title }),
+        ...(content !== undefined && { content }),
+        ...(summary !== undefined && { summary }),
+        ...(orderIndex !== undefined && { orderIndex }),
+        ...(isPublic !== undefined && { isPublic }),
       data: {
         ...(title !== undefined && { title }),
         ...(content !== undefined && { content }),

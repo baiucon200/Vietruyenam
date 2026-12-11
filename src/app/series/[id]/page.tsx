@@ -8,6 +8,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import mammoth from 'mammoth';
 import { normalizeVietnameseText } from '@/lib/vietnamese-clean';
+import { SeriesPublicToggle, ChapterPublicToggle } from '@/components/workspace/PublicToggles';
 import { removeVietnameseTonesAndLower, getSnippet, getSnippetAroundIndex, computeCodexBacklinks, filterCodexSuggestions } from '@/lib/codexHelpers';
 import QuickGuideModal from '@/components/workspace/QuickGuideModal';
 import CodexDetailModal from '@/components/workspace/CodexDetailModal';
@@ -144,14 +145,7 @@ export default function Workspace() {
     }
   };
 
-  const removeVietnameseTonesAndLower = (str: string) => {
-    if (!str) return '';
-    return str
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[đĐ]/g, 'd');
-  };
+
 
   const getSnippet = (text: string, query: string, length = 60) => {
     if (!text) return '';
@@ -225,14 +219,7 @@ export default function Workspace() {
     return map;
   }, [s]);
 
-  const getSnippetAroundIndex = (text: string, index: number, matchLength: number, length = 60) => {
-    if (!text) return '';
-    const start = Math.max(0, index - Math.floor(length / 2));
-    const end = Math.min(text.length, index + matchLength + Math.floor(length / 2));
-    let snippet = text.slice(start, end);
-    if (start > 0) snippet = '...' + snippet;
-    if (end < text.length) snippet = snippet + '...';
-    return snippet;
+
   const handleContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const val = e.target.value;
     setContent(val);
@@ -1331,6 +1318,9 @@ export default function Workspace() {
             {isLeftOpen ? '◀ Cột trái' : '▶ Cột trái'}
           </button>
           <h1 className="text-lg font-bold text-slate-900 truncate max-w-xs sm:max-w-md">📖 {s.title}</h1>
+          <div className="hidden md:block">
+            <SeriesPublicToggle seriesId={id as string} isPublic={!!s.isPublic} onUpdate={load} />
+          </div>
         </div>
         <div className="flex items-center gap-3 whitespace-nowrap shrink-0">
           <div className="hidden sm:flex items-center gap-2">
@@ -1498,6 +1488,10 @@ export default function Workspace() {
                           <span className="truncate flex-1">{x.title}</span>
                           <button onClick={async (e) => { e.stopPropagation(); if(confirm('Xóa chương?')) { await fetch(`/api/chapters?id=${x.id}`, {method:'DELETE'}); load(); }}} className="text-red-400 opacity-0 group-hover:opacity-100 px-1">✕</button>
                         </div>
+                          <div className="flex items-center gap-1.5 shrink-0" onClick={e => e.stopPropagation()}>
+                            <ChapterPublicToggle chapterId={x.id} isPublic={!!x.isPublic} onUpdate={load} />
+                            <button onClick={async (e) => { e.stopPropagation(); if(confirm('Xóa chương?')) { await fetch(`/api/chapters?id=${x.id}`, {method:'DELETE'}); load(); }}} className="text-red-400 opacity-0 group-hover:opacity-100 px-1 hover:text-red-300">✕</button>
+                          </div>
                       ))}
                     </div>
                   </div>
@@ -1519,6 +1513,15 @@ export default function Workspace() {
                     type="file"
                     accept=".txt,.docx"
                     className="hidden"
+                <div className="border-b border-slate-800 px-4 lg:px-6 py-3 flex flex-wrap justify-between items-center gap-3 bg-slate-900/40 shrink-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-semibold text-amber-400">Đang chọn:</span>
+                    <span className="text-xs text-white font-bold truncate max-w-xs">{activeCh.title}</span>
+                  </div>
+                  <div className="md:hidden">
+                    <ChapterPublicToggle chapterId={activeCh.id} isPublic={!!activeCh.isPublic} onUpdate={load} />
+                  </div>
+                </div>
                     onChange={handleFileChange}
                   />
                   <input
