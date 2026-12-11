@@ -16,6 +16,12 @@ export interface CodexEntry {
   pronounsRule?: string;
   statusNote?: string;
   avatarUrl?: string;
+  anomalyCode?: string;
+  trueNature?: string;
+  publicClues?: string;
+  consequenceRule?: string;
+  anchorChapters?: string;
+  spoilerLevel?: string;
 }
 
 export interface CodexDetailData {
