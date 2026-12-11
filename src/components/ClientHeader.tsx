@@ -55,6 +55,9 @@ export default function ClientHeader({ user, version }: { user: any; version: st
     <header className="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-50 px-6 py-4 flex items-center justify-between shadow-xs">
       <a href="/" className="flex items-center gap-2.5 font-extrabold text-amber-600 text-2xl">Vietruyenam</a>
       <div className="flex items-center gap-3">
+        <a href="/ideas" className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+          🌱 Hạt giống ý tưởng
+        </a>
         {user ? <span>{user.name}</span> : <a href="/api/auth/login" className="bg-amber-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">Đăng nhập</a>}
         <div className="relative" ref={sRef}>
           <button onClick={() => setSOpen(!sOpen)} className="flex items-center gap-1.5 bg-slate-100 px-3 py-2 rounded-xl text-xs font-bold">
