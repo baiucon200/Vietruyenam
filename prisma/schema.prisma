@@ -52,5 +52,31 @@ model CodexEntry {
   avatarUrl    String?
 }
 
+model IdeaPost {
+  id          String          @id @default(cuid())
+  title       String
+  premise     String
+  stuckPoint  String
+  genre       String
+  status      String          @default("OPEN")
+  authorId    String          @default("default_user")
+  authorName  String          @default("Tác giả ẩn danh")
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  critiques   IdeaCritique[]
+}
+
+model IdeaCritique {
+  id          String    @id @default(cuid())
+  postId      String
+  post        IdeaPost  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  label       String
+  content     String
+  authorId    String    @default("default_user")
+  authorName  String    @default("Tác giả ẩn danh")
+  createdAt   DateTime  @default(now())
+}
+
+
 
 
