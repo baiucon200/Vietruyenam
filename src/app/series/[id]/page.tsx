@@ -6,6 +6,8 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import mammoth from 'mammoth';
 import { normalizeVietnameseText } from '@/lib/vietnamese-clean';
+import { removeVietnameseTonesAndLower, getSnippet, getSnippetAroundIndex, computeCodexBacklinks, filterCodexSuggestions } from '@/lib/codexHelpers';
+
 
 export default function Workspace() {
   const { id } = useParams();
