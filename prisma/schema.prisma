@@ -40,16 +40,26 @@ model Chapter {
 }
 
 model CodexEntry {
-  id           String   @id @default(cuid())
-  seriesId     String
-  series       Series   @relation(fields: [seriesId], references: [id], onDelete: Cascade)
-  category     String   // CHARACTER | LOCATION | ITEM | RULE
-  name         String
-  aliases      String?
-  description  String?
-  pronounsRule String?
-  statusNote   String?
-  avatarUrl    String?
+  id            String   @id @default(cuid())
+  seriesId      String
+  series        Series   @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  category      String   // CHARACTER | LOCATION | ITEM | RULE
+  name          String
+  aliases       String?
+  description   String?
+  pronounsRule  String?
+  statusNote    String?
+  avatarUrl     String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt @default(now())
+
+  // Sổ lưu dị thường fields
+  anomalyCode     String?
+  trueNature      String?
+  publicClues     String?
+  consequenceRule String?
+  anchorChapters  String?
+  spoilerLevel    String   @default("AUTHOR_ONLY")
 }
 
 model IdeaPost {
