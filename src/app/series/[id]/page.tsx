@@ -7,6 +7,8 @@ import Link from 'next/link';
 import mammoth from 'mammoth';
 import { normalizeVietnameseText } from '@/lib/vietnamese-clean';
 import { removeVietnameseTonesAndLower, getSnippet, getSnippetAroundIndex, computeCodexBacklinks, filterCodexSuggestions } from '@/lib/codexHelpers';
+import QuickGuideModal from '@/components/workspace/QuickGuideModal';
+import CodexDetailModal from '@/components/workspace/CodexDetailModal';
 
 
 export default function Workspace() {
@@ -2312,136 +2314,19 @@ export default function Workspace() {
                 </div>
       {/* 3 Modals / Dialogs phụ trợ: Hướng dẫn Mẹo dùng nhanh, Chi tiết Backlinks, v.v. */}
       {/* 1. Modal Hướng dẫn sử dụng trực quan (Contextual Guide) */}
-      {isGuideModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
-                💡 Hướng dẫn sử dụng tính năng Codex Obsidian
-              </h2>
-              <button
-                onClick={() => setIsGuideModalOpen(false)}
-                className="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 rounded-lg bg-slate-800"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="space-y-4 text-xs text-slate-300 leading-relaxed max-h-[65vh] overflow-y-auto pr-1">
-              <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
-                <h3 className="font-bold text-amber-400 text-sm flex items-center gap-1.5">
-                  <span>1.</span> Gõ <code>[[</code> chèn nhanh nhân vật, địa danh
-                </h3>
-                <p>
-                  Trong lúc viết nội dung chương tại ô soạn thảo, bạn chỉ cần gõ <strong><code>[[</code></strong> kèm từ khóa (ví dụ: <code>[[Huy</code>), bảng gợi ý nhanh Obsidian Codex sẽ hiện ngay phía trên thanh công cụ.
-                </p>
-                <p className="text-slate-400">
-                  &bull; Dùng phím <strong>Mũi tên lên / xuống</strong> để chọn mục.<br />
-                  &bull; Bấm <strong>Enter</strong> hoặc <strong>Tab</strong> để tự động điền tên chuẩn.<br />
-                  &bull; Nếu chưa có, hệ thống có sẵn nút bấm tạo nhanh mục mới ngay trong popover.
-                </p>
-              </div>
-
-              <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
-                <h3 className="font-bold text-amber-400 text-sm flex items-center gap-1.5">
-                  <span>2.</span> Theo dõi mạch truyện qua Backlinks tự động
-                </h3>
-                <p>
-                  Mở tab <strong>Codex</strong> ở cột phải, dưới mỗi thẻ nhân vật/địa điểm sẽ có mục <strong>&ldquo;Xuất hiện trong bản thảo (N chương)&rdquo;</strong>.
-                </p>
-                <p className="text-slate-400">
-                  &bull; Hệ thống tự động quét toàn bộ các chương trong bộ truyện (không phân biệt hoa thường, chống dính từ ghép) và hiển thị trích đoạn ngữ cảnh.<br />
-                  &bull; Bấm vào bất kỳ dòng kết quả nào để nhảy thẳng sang chương đó đối chiếu ngay lập tức.
-                </p>
-              </div>
-
-              <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-1.5">
-                <h3 className="font-bold text-amber-400 text-sm flex items-center gap-1.5">
-                  <span>3.</span> An toàn dữ liệu 2 lớp & Công cụ hỗ trợ
-                </h3>
-                <p>
-                  &bull; <strong>Tự động lưu nháp:</strong> Văn bản được lưu cục bộ và tự động đồng bộ khi bạn chỉnh sửa.<br />
-                  &bull; <strong>Tìm & thay thế nhanh:</strong> Hỗ trợ tìm cụm từ và thay thế hàng loạt trong chương (có đếm số vị trí).<br />
-                  &bull; <strong>Sao lưu / Lịch sử chụp:</strong> Quay lui hoặc trích xuất AI an toàn không lo mất dữ liệu.
-                </p>
-              </div>
-            </div>
-
-            <div className="pt-2 border-t border-slate-800 flex justify-end">
-              <button
-                onClick={() => setIsGuideModalOpen(false)}
-                className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5 py-2 rounded-xl text-xs transition shadow"
-              >
-                Đã hiểu, bắt đầu viết
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <QuickGuideModal
+        isOpen={isGuideModalOpen}
+        onClose={() => setIsGuideModalOpen(false)}
+      />
       {/* 2. Modal Chi tiết Backlinks của 1 mục Codex */}
-      {selectedCodexForBacklinks && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-              <div>
-                <span className="text-[10px] uppercase font-bold bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-full">
-                  {selectedCodexForBacklinks.entry.category}
-                </span>
-                <h2 className="text-base font-bold text-white mt-1 flex items-center gap-2">
-                  🔗 Tất cả Backlinks của &ldquo;{selectedCodexForBacklinks.entry.name}&rdquo; ({selectedCodexForBacklinks.links.length} chương)
-                </h2>
-              </div>
-              <button
-                onClick={() => setSelectedCodexForBacklinks(null)}
-                className="text-slate-400 hover:text-white text-sm font-bold px-2 py-1 rounded-lg bg-slate-800"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-1">
-              {selectedCodexForBacklinks.links.length === 0 ? (
-                <div className="text-center py-10 text-slate-500 text-xs">
-                  Thực thể này chưa xuất hiện trong chương nào của bản thảo.
-                </div>
-              ) : (
-                selectedCodexForBacklinks.links.map((l: any, idx: number) => (
-                  <div
-                    key={idx}
-                    onClick={() => {
-                      selectCh(l.chapter);
-                      setSelectedCodexForBacklinks(null);
-                      setIsRightOpen(false);
-                    }}
-                    className="bg-slate-950 hover:bg-slate-850 border border-slate-800 hover:border-amber-500/40 rounded-xl p-3 cursor-pointer transition space-y-1"
-                  >
-                    <div className="flex justify-between items-center text-xs">
-                      <span className="font-bold text-amber-400">
-                        {l.bookTitle} &rsaquo; {l.chapter.title}
-                      </span>
-                      <span className="text-[10px] text-slate-400 bg-slate-900 px-2 py-0.5 rounded">
-                        {l.matchCount} lần nhắc tới
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-300 italic">
-                      &ldquo;{l.snippet}&rdquo;
-                    </p>
-                  </div>
-                ))
-              )}
-            </div>
-
-            <div className="pt-2 border-t border-slate-800 flex justify-end">
-              <button
-                onClick={() => setSelectedCodexForBacklinks(null)}
-                className="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold px-4 py-2 rounded-xl text-xs transition"
-              >
-                Đóng
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <CodexDetailModal
+        selectedCodex={selectedCodexForBacklinks}
+        onClose={() => setSelectedCodexForBacklinks(null)}
+        onSelectChapter={(ch) => {
+          selectCh(ch);
+          setIsRightOpen(false);
+        }}
+      />
 
 
 
