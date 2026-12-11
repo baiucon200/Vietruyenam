@@ -1,9 +1,15 @@
 import { NextResponse } from 'next/server';
 import { writeFile, mkdir } from 'fs/promises';
 import path from 'path';
+import { getServerSession } from '@/lib/auth';
 
 export async function POST(request: Request) {
   try {
+    const session = await getServerSession();
+    if (!session) {
+      return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 });
+    }
+
     const formData = await request.formData();
     const file = formData.get('file') as File;
 
@@ -38,3 +44,4 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Lỗi server khi tải lên ảnh đại diện.' }, { status: 500 });
   }
 }
+
