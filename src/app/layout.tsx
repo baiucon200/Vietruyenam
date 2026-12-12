@@ -16,9 +16,9 @@ export const metadata: Metadata = {
   title: 'Vietruyenam - Viết Truyện Dài Kỳ Nối Chuỗi',
   description: 'Ứng dụng web quản lý và viết truyện dài kỳ nối chuỗi tối giản, tiếng Việt thuần túy',
   icons: {
-    icon: '/icon.svg',
-    shortcut: '/favicon.svg',
-    apple: '/icon.svg',
+    icon: '/images/logo-vietruyenam.png',
+    shortcut: '/images/logo-vietruyenam.png',
+    apple: '/images/logo-vietruyenam.png',
   },
 };
 
