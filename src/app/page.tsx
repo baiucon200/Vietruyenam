@@ -35,6 +35,24 @@ export default function HomePage() {
   };
 
   useEffect(() => { load(); }, []);
+  useEffect(() => {
+    const checkOnboarding = async () => {
+      try {
+        const res = await fetch('/api/onboarding');
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.onboardingCompleted === false) {
+            router.push('/onboarding');
+            return;
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    };
+    checkOnboarding();
+  }, [router]);
+
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
