@@ -18,10 +18,16 @@ export function SeriesPublicToggle({ seriesId, isPublic, onUpdate }: SeriesPubli
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ isPublic: !isPublic }),
       });
+      const data = await res.json();
       if (res.ok) {
         onUpdate();
+      } else if (res.status === 403 || data.code === 'PRO_REQUIRED') {
+        const upgradeUrl = data.upgradeUrl || '/upgrade';
+        const errorMsg = data.error || 'Tính năng công khai bộ truyện yêu cầu tài khoản PRO.';
+        if (confirm(`${errorMsg}\n\nBạn có muốn chuyển đến trang Nâng cấp PRO ngay không?`)) {
+          window.location.href = upgradeUrl;
+        }
       } else {
-        const data = await res.json();
         alert(data.error || 'Lỗi khi cập nhật trạng thái công khai');
       }
     } catch (err) {
@@ -79,10 +85,16 @@ export function ChapterPublicToggle({ chapterId, isPublic, onUpdate }: ChapterPu
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: chapterId, isPublic: !isPublic }),
       });
+      const data = await res.json();
       if (res.ok) {
         onUpdate();
+      } else if (res.status === 403 || data.code === 'PRO_REQUIRED') {
+        const upgradeUrl = data.upgradeUrl || '/upgrade';
+        const errorMsg = data.error || 'Tính năng yêu cầu tài khoản PRO.';
+        if (confirm(`${errorMsg}\n\nBạn có muốn chuyển đến trang Nâng cấp PRO ngay không?`)) {
+          window.location.href = upgradeUrl;
+        }
       } else {
-        const data = await res.json();
         alert(data.error || 'Lỗi khi cập nhật trạng thái chương');
       }
     } catch (err) {
