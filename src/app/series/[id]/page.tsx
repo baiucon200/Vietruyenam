@@ -305,9 +305,6 @@ export default function Workspace() {
     }
   };
 
-
-  };
-
   const [isCodexPopupOpen, setIsCodexPopupOpen] = useState(false);
   const [codexPopupQuery, setCodexPopupQuery] = useState('');
   const [codexPopupIndex, setCodexPopupIndex] = useState(0);
@@ -1303,6 +1300,7 @@ export default function Workspace() {
     setAiContinueResult('');
     alert('Đã chèn đoạn viết vào bản thảo! Hệ thống sẽ tự động lưu.');
   };
+
   if (!s) return <div className="text-center py-20 text-slate-500 font-sans">Đang tải...</div>;
 
   return (
@@ -1486,12 +1484,11 @@ export default function Workspace() {
                       {b.chapters.map((x: any) => (
                         <div key={x.id} onClick={() => selectCh(x)} className={`group flex justify-between text-xs px-2.5 py-1.5 rounded-lg cursor-pointer ${activeCh?.id === x.id ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30' : 'text-slate-300 hover:bg-slate-800'}`}>
                           <span className="truncate flex-1">{x.title}</span>
-                          <button onClick={async (e) => { e.stopPropagation(); if(confirm('Xóa chương?')) { await fetch(`/api/chapters?id=${x.id}`, {method:'DELETE'}); load(); }}} className="text-red-400 opacity-0 group-hover:opacity-100 px-1">✕</button>
-                        </div>
                           <div className="flex items-center gap-1.5 shrink-0" onClick={e => e.stopPropagation()}>
                             <ChapterPublicToggle chapterId={x.id} isPublic={!!x.isPublic} onUpdate={load} />
                             <button onClick={async (e) => { e.stopPropagation(); if(confirm('Xóa chương?')) { await fetch(`/api/chapters?id=${x.id}`, {method:'DELETE'}); load(); }}} className="text-red-400 opacity-0 group-hover:opacity-100 px-1 hover:text-red-300">✕</button>
                           </div>
+                        </div>
                       ))}
                     </div>
                   </div>
@@ -1513,15 +1510,6 @@ export default function Workspace() {
                     type="file"
                     accept=".txt,.docx"
                     className="hidden"
-                <div className="border-b border-slate-800 px-4 lg:px-6 py-3 flex flex-wrap justify-between items-center gap-3 bg-slate-900/40 shrink-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-amber-400">Đang chọn:</span>
-                    <span className="text-xs text-white font-bold truncate max-w-xs">{activeCh.title}</span>
-                  </div>
-                  <div className="md:hidden">
-                    <ChapterPublicToggle chapterId={activeCh.id} isPublic={!!activeCh.isPublic} onUpdate={load} />
-                  </div>
-                </div>
                     onChange={handleFileChange}
                   />
                   <input

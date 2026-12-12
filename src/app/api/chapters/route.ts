@@ -65,7 +65,7 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 });
     }
 
-    const { id, title, content, summary, orderIndex } = await request.json();
+    const { id, title, content, summary, orderIndex, isPublic } = await request.json();
     if (!id) {
       return NextResponse.json({ error: 'Thiếu ID chương' }, { status: 400 });
     }
@@ -77,16 +77,12 @@ export async function PUT(request: Request) {
 
     const chapter = await prisma.chapter.update({
       where: { id },
-        ...(title !== undefined && { title }),
-        ...(content !== undefined && { content }),
-        ...(summary !== undefined && { summary }),
-        ...(orderIndex !== undefined && { orderIndex }),
-        ...(isPublic !== undefined && { isPublic }),
       data: {
         ...(title !== undefined && { title }),
         ...(content !== undefined && { content }),
         ...(summary !== undefined && { summary }),
         ...(orderIndex !== undefined && { orderIndex }),
+        ...(isPublic !== undefined && { isPublic }),
       },
     });
 
