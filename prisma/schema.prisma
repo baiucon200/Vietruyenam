@@ -148,6 +148,21 @@ model ReaderNote {
   createdAt     DateTime  @default(now())
 }
 
+model DailyWritingStat {
+  id             String   @id @default(cuid())
+  userId         String
+  date           String   // định dạng "YYYY-MM-DD"
+  activeMinutes  Int      @default(0)
+  wordsWritten   Int      @default(0)
+  uploadCount    Int      @default(0)
+  aiUsageCount   Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([userId, date])
+  @@index([userId, date])
+}
+
 
 
 
