@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from '@/lib/auth';
+import { PLANS, isProActive, PlanType } from '@/lib/plans';
 
 export async function GET(
   request: Request,
@@ -61,6 +62,24 @@ export async function PUT(
 
     const body = await request.json();
     const { title, description, isPublic } = body;
+
+    // Nếu thay đổi isPublic thành true, kiểm tra quyền PRO (tính năng công khai bộ truyện yêu cầu PRO)
+    if (isPublic === true && !existing.isPublic) {
+      const userPlan = await prisma.userPlan.findUnique({
+        where: { userId: session.userId },
+      });
+      const isPro = isProActive(userPlan?.plan, userPlan?.proExpiresAt);
+      if (!isPro) {
+        return NextResponse.json(
+          {
+            error: 'Tính năng công khai bộ truyện yêu cầu tài khoản PRO. Vui lòng nâng cấp tại /upgrade để tiếp tục.',
+            code: 'PRO_REQUIRED',
+            upgradeUrl: '/upgrade',
+          },
+          { status: 403 }
+        );
+      }
+    }
 
     const updated = await prisma.series.update({
       where: { id },
