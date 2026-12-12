@@ -10,7 +10,6 @@ import mammoth from 'mammoth';
 import { normalizeVietnameseText } from '@/lib/vietnamese-clean';
 import { SeriesPublicToggle, ChapterPublicToggle } from '@/components/workspace/PublicToggles';
 import { removeVietnameseTonesAndLower, getSnippet, getSnippetAroundIndex, computeCodexBacklinks, filterCodexSuggestions } from '@/lib/codexHelpers';
-import QuickGuideModal from '@/components/workspace/QuickGuideModal';
 import CodexDetailModal from '@/components/workspace/CodexDetailModal';
 
 
@@ -1372,6 +1371,57 @@ export default function Workspace() {
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Tập & Chương</span>
           </div>
 
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".txt,.docx"
+            className="hidden"
+            onChange={handleFileChange}
+          />
+          <input
+            ref={multiFileInputRef}
+            type="file"
+            accept=".txt,.docx"
+            multiple
+            className="hidden"
+            onChange={handleMultiFilesChange}
+          />
+
+          {/* Cụm 1: Nhập file */}
+          <div className="relative" ref={group1Ref}>
+            <button
+              onClick={() => {
+                const nextState = !isGroup1Open;
+                setIsGroup1Open(nextState);
+                if (nextState) {
+                  setIsGroup2Open(false);
+                  setIsRightMenuOpen(false);
+                }
+              }}
+              className="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-2 rounded-xl font-medium transition flex items-center justify-between shadow text-xs"
+              title="Cụm nhập file (.txt / .docx)"
+            >
+              <span className="flex items-center gap-1.5">📥 Nhập file / Nhiều file</span>
+              <span>▾</span>
+            </button>
+            {isGroup1Open && (
+              <div className="absolute left-0 mt-2 w-full bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-30 p-1.5 space-y-1">
+                <button
+                  onClick={() => { setIsGroup1Open(false); fileInputRef.current?.click(); }}
+                  className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition flex items-center gap-2"
+                >
+                  📥 Nhập file vào chương (.txt / .docx)
+                </button>
+                <button
+                  onClick={() => { setIsGroup1Open(false); multiFileInputRef.current?.click(); }}
+                  className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-amber-300 hover:bg-slate-800 hover:text-amber-200 transition flex items-center gap-2"
+                >
+                  📚 Nhập nhiều file &rarr; Tập & Chương
+                </button>
+              </div>
+            )}
+          </div>
+
           <div className="relative">
             <input
               type="text"
@@ -1505,69 +1555,7 @@ export default function Workspace() {
               <div className="border-b border-slate-800 px-4 lg:px-6 py-3 flex flex-wrap justify-between items-center gap-3 bg-slate-900/40 shrink-0">
                 <input type="text" value={title} onChange={e => setTitle(e.target.value)} className="bg-transparent text-lg font-bold text-white focus:outline-none flex-1 min-w-[180px] mr-2" />
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".txt,.docx"
-                    className="hidden"
-                    onChange={handleFileChange}
-                  />
-                  <input
-                    ref={multiFileInputRef}
-                    type="file"
-                    accept=".txt,.docx"
-                    multiple
-                    className="hidden"
-                    onChange={handleMultiFilesChange}
-                  />
-
-                  {/* Nút Hướng dẫn sử dụng trực quan ? Mẹo dùng nhanh */}
-                  <button
-                    onClick={() => setIsGuideModalOpen(true)}
-                    className="bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 px-3 py-1.5 rounded-xl font-medium transition flex items-center gap-1.5 shadow whitespace-nowrap"
-                    title="Mẹo dùng nhanh & Hướng dẫn trực quan"
-                  >
-                    ❓ Mẹo dùng nhanh
-                  </button>
-
-
-                  {/* Cụm 1 & Cụm 2 Dropdown/Option gọn nhẹ */}
-                  <div className="flex items-center gap-2">
-                    {/* Cụm 1: Nhập file */}
-                    <div className="relative" ref={group1Ref}>
-                      <button
-                        onClick={() => {
-                          const nextState = !isGroup1Open;
-                          setIsGroup1Open(nextState);
-                          if (nextState) {
-                            setIsGroup2Open(false);
-                            setIsRightMenuOpen(false);
-                          }
-                        }}
-                        className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl font-medium transition flex items-center gap-1.5 shadow whitespace-nowrap"
-                        title="Cụm nhập file (.txt / .docx)"
-                      >
-                        📥 Nhập file ▾
-                      </button>
-                      {isGroup1Open && (
-                        <div className="absolute left-0 mt-2 min-w-56 whitespace-nowrap bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-30 p-1.5 space-y-1">
-                          <button
-                            onClick={() => { setIsGroup1Open(false); fileInputRef.current?.click(); }}
-                            className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition flex items-center gap-2 whitespace-nowrap"
-                          >
-                            📥 Nhập file (.txt / .docx)
-                          </button>
-                          <button
-                            onClick={() => { setIsGroup1Open(false); multiFileInputRef.current?.click(); }}
-                            className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-amber-300 hover:bg-slate-800 hover:text-amber-200 transition flex items-center gap-2 whitespace-nowrap"
-                          >
-                            📚 Nhập nhiều file &rarr; Chương
-                          </button>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Cụm 2: Xử lý văn bản */}
+                  {/* Cụm 2: Xử lý văn bản */}
                     <div className="relative" ref={group2Ref}>
                       <button
                         onClick={() => {
@@ -1639,7 +1627,6 @@ export default function Workspace() {
                         </div>
                       )}
                     </div>
-                  </div>
 
                   <span className="text-slate-400">Số từ: <strong className="text-white">{wordCount}</strong></span>
                   <span className="bg-emerald-950 text-emerald-400 border border-emerald-800 px-2.5 py-1 rounded-full font-medium">{saveStatus}</span>
@@ -2128,13 +2115,8 @@ export default function Workspace() {
                     </div>
                   ))}
                 </div>
-      {/* 3 Modals / Dialogs phụ trợ: Hướng dẫn Mẹo dùng nhanh, Chi tiết Backlinks, v.v. */}
-      {/* 1. Modal Hướng dẫn sử dụng trực quan (Contextual Guide) */}
-      <QuickGuideModal
-        isOpen={isGuideModalOpen}
-        onClose={() => setIsGuideModalOpen(false)}
-      />
-      {/* 2. Modal Chi tiết Backlinks của 1 mục Codex */}
+      {/* 2 Modals / Dialogs phụ trợ: Chi tiết Backlinks, v.v. */}
+      {/* 1. Modal Chi tiết Backlinks của 1 mục Codex */}
       <CodexDetailModal
         selectedCodex={selectedCodexForBacklinks}
         onClose={() => setSelectedCodexForBacklinks(null)}

@@ -1,11 +1,13 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import { getAiConfig, saveAiConfig, getAiUsage, resetAiUsage, AiConfig, AiUsage } from '@/lib/aiClient';
+import QuickGuideModal from '@/components/workspace/QuickGuideModal';
 
 export default function ClientHeader({ user, version }: { user: any; version: string }) {
   const [sOpen, setSOpen] = useState(false);
   const [fsz, setFsz] = useState('18px');
   const [avatarError, setAvatarError] = useState(false);
+  const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
   const [aiConfig, setAiConfigState] = useState<AiConfig>({
     provider: 'gemini',
     geminiKey: '',
@@ -61,6 +63,13 @@ export default function ClientHeader({ user, version }: { user: any; version: st
         <a href="/ideas" className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl font-bold transition flex items-center gap-1 shrink-0">
           🌱 <span className="hidden md:inline">Hạt giống ý tưởng</span><span className="md:hidden">Ý tưởng</span>
         </a>
+        <button
+          onClick={() => setIsGuideModalOpen(true)}
+          className="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl font-bold transition flex items-center gap-1 shrink-0 whitespace-nowrap"
+          title="Mẹo dùng nhanh & Hướng dẫn trực quan"
+        >
+          ❓ <span className="hidden md:inline">Mẹo dùng nhanh</span><span className="md:hidden">Mẹo</span>
+        </button>
         <a href="/upgrade" className="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl font-bold transition flex items-center gap-1 shrink-0">
           👑 <span className="hidden sm:inline">Nâng cấp PRO</span><span className="sm:hidden">PRO</span>
         </a>
@@ -97,6 +106,10 @@ export default function ClientHeader({ user, version }: { user: any; version: st
           )}
         </div>
       </div>
+      <QuickGuideModal
+        isOpen={isGuideModalOpen}
+        onClose={() => setIsGuideModalOpen(false)}
+      />
     </header>
   );
 }

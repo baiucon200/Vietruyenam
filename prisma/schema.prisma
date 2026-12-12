@@ -40,6 +40,7 @@ model Series {
   books        Book[]
   codexEntries CodexEntry[]
   activities   WritingActivity[]
+  readerNotes  ReaderNote[]
 }
 
 model Book {
@@ -67,6 +68,7 @@ model Chapter {
   createdAt  DateTime          @default(now())
   updatedAt  DateTime          @updatedAt @default(now())
   activities WritingActivity[]
+  readerNotes ReaderNote[]
 }
 
 model WritingActivity {
@@ -131,6 +133,21 @@ model IdeaCritique {
   authorName  String    @default("Tác giả ẩn danh")
   createdAt   DateTime  @default(now())
 }
+
+model ReaderNote {
+  id            String    @id @default(cuid())
+  seriesId      String
+  series        Series    @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  chapterId     String?
+  chapter       Chapter?  @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  chapterTitle  String?
+  type          String    // "THEORY" | "TYPO" | "HYPE"
+  senderName    String    @default("Độc giả ẩn danh")
+  content       String
+  status        String    @default("NEW") // "NEW" | "DONE"
+  createdAt     DateTime  @default(now())
+}
+
 
 
 
