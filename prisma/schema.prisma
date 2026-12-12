@@ -17,37 +17,58 @@ model UserPlan {
 }
 
 model Series {
-  id           String        @id @default(cuid())
-  userId       String        @default("default_user")
+  id           String           @id @default(cuid())
+  userId       String           @default("default_user")
   title        String
   description  String?
-  isPublic     Boolean       @default(false)
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt @default(now())
+  isPublic     Boolean          @default(false)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt @default(now())
   books        Book[]
   codexEntries CodexEntry[]
+  activities   WritingActivity[]
 }
 
 model Book {
-  id         String    @id @default(cuid())
+  id         String            @id @default(cuid())
   seriesId   String
-  series     Series    @relation(fields: [seriesId], references: [id], onDelete: Cascade)
-  orderIndex Int       @default(0)
+  series     Series            @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  orderIndex Int               @default(0)
   title      String
   summary    String?
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt @default(now())
   chapters   Chapter[]
+  activities WritingActivity[]
 }
 
 model Chapter {
-  id         String   @id @default(cuid())
+  id         String            @id @default(cuid())
   bookId     String
-  book       Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
-  orderIndex Int      @default(0)
+  book       Book              @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  orderIndex Int               @default(0)
   title      String
   content    String?
   summary    String?
-  isPublic   Boolean  @default(false)
-  updatedAt  DateTime @updatedAt
+  isPublic   Boolean           @default(false)
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt @default(now())
+  activities WritingActivity[]
+}
+
+model WritingActivity {
+  id        String   @id @default(cuid())
+  userId    String   @default("default_user")
+  seriesId  String?
+  series    Series?  @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  bookId    String?
+  book      Book?    @relation(fields: [bookId], references: [id], onDelete: SetNull)
+  chapterId String?
+  chapter   Chapter? @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  kind      String   // "SERIES" | "VOLUME" | "CHAPTER"
+  action    String   // "CREATED" | "SAVED"
+  label     String
+  createdAt DateTime @default(now())
 }
 
 model CodexEntry {
@@ -97,6 +118,7 @@ model IdeaCritique {
   authorName  String    @default("Tác giả ẩn danh")
   createdAt   DateTime  @default(now())
 }
+
 
 
 
