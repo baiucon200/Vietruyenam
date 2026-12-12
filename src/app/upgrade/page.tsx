@@ -80,7 +80,7 @@ function PlanComparisonTable() {
 }
 function VietQRCard({ loadingQr, qrInfo, copied, handleCopy }: { loadingQr: boolean; qrInfo: VietQRInfo | null; copied: boolean; handleCopy: () => void }) {
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col justify-between">
+    <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col justify-between">
       <div>
         <h2 className="text-base font-bold text-slate-900 mb-1">💳 Thanh Toán VietQR</h2>
         <p className="text-xs text-slate-500 mb-3">Quét mã QR bằng app ngân hàng hoặc MoMo</p>
@@ -89,7 +89,7 @@ function VietQRCard({ loadingQr, qrInfo, copied, handleCopy }: { loadingQr: bool
         ) : qrInfo ? (
           <div className="space-y-3">
             <div className="flex justify-center bg-slate-50 p-2 rounded-xl border border-slate-200">
-              <img src={qrInfo.qrUrl} alt="VietQR Thanh Toán" className="w-48 h-48 object-contain rounded-lg" />
+              <img src={qrInfo.qrUrl} alt="VietQR Thanh Toán" className="w-40 h-40 sm:w-48 sm:h-48 object-contain rounded-lg" />
             </div>
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1.5">
               <div className="flex justify-between border-b border-slate-200 pb-1">
@@ -111,12 +111,12 @@ function VietQRCard({ loadingQr, qrInfo, copied, handleCopy }: { loadingQr: bool
               <div className="pt-1">
                 <span className="text-slate-500 block mb-1">Nội dung chuyển khoản:</span>
                 <div className="flex items-center gap-2">
-                  <code className="bg-amber-100 text-amber-900 font-mono font-bold px-2 py-1 rounded flex-1 text-center text-xs border border-amber-300">
+                  <code className="bg-amber-100 text-amber-900 font-mono font-bold px-2 py-1 rounded flex-1 text-center text-xs border border-amber-300 truncate">
                     {qrInfo.transferContent}
                   </code>
                   <button
                     onClick={handleCopy}
-                    className="bg-slate-800 hover:bg-slate-900 text-white px-3 py-1 rounded text-xs font-bold transition shrink-0"
+                    className="bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition shrink-0"
                   >
                     {copied ? '✓ Đã chép' : '📋 Chép'}
                   </button>
@@ -194,7 +194,7 @@ export default function UpgradePage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-10 w-full text-slate-900">
+    <div className="max-w-5xl mx-auto px-3 sm:px-4 py-6 sm:py-10 w-full overflow-x-hidden text-slate-900">
       <PlanHeader />
 
       {message && (
@@ -211,7 +211,7 @@ export default function UpgradePage() {
       )}
 
       {/* Trạng thái gói hiện tại */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 mb-8 shadow-xs">
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 mb-6 sm:mb-8 shadow-xs">
         <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Trạng thái gói hiện tại</h2>
         {loadingPlan ? (
           <div className="text-slate-500 text-sm">Đang tải thông tin gói...</div>
@@ -219,7 +219,7 @@ export default function UpgradePage() {
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex items-center gap-3">
-                <span className="text-2xl font-extrabold text-slate-900">
+                <span className="text-xl sm:text-2xl font-extrabold text-slate-900">
                   {planStatus.isPro ? PLANS.PRO.displayName : PLANS.FREE.displayName}
                 </span>
                 <span
@@ -256,12 +256,12 @@ export default function UpgradePage() {
       <div className="grid md:grid-cols-2 gap-6">
         <VietQRCard loadingQr={loadingQr} qrInfo={qrInfo} copied={copied} handleCopy={handleCopy} />
 
-        <div className="bg-slate-900 text-white rounded-2xl p-5 shadow-xs flex flex-col justify-between">
+        <div className="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col justify-between">
           <div className="space-y-3">
             <span className="bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2.5 py-1 rounded-full text-xs font-semibold inline-block">
               ⚡ Kích hoạt Nhanh / Demo
             </span>
-            <h2 className="text-lg font-bold">Xác Nhận & Kích Hoạt Gói PRO</h2>
+            <h2 className="text-base sm:text-lg font-bold">Xác Nhận & Kích Hoạt Gói PRO</h2>
             <p className="text-xs text-slate-300 leading-relaxed">
               Bấm nút bên dưới để thử nghiệm hoặc kích hoạt đối soát tự động gói PRO (+30 ngày) ngay lập tức trên giao diện.
             </p>

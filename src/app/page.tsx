@@ -79,18 +79,18 @@ export default function HomePage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-12 w-full text-slate-900">
-      <div className="text-center mb-12">
-        <h1 className="text-4xl font-extrabold text-slate-900 mb-3 tracking-tight">
+    <div className="max-w-6xl mx-auto px-3 sm:px-4 py-6 sm:py-12 w-full overflow-x-hidden text-slate-900">
+      <div className="text-center mb-8 sm:mb-12">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-2 sm:mb-3 tracking-tight">
           Kho Tàng <span className="text-amber-600">Vietruyenam</span>
         </h1>
-        <p className="text-slate-600 text-sm max-w-lg mx-auto leading-relaxed">
+        <p className="text-slate-600 text-xs sm:text-sm max-w-lg mx-auto leading-relaxed px-2">
           Viết truyện dài kỳ nối chuỗi tối giản, quản lý cốt truyện, chương sách và bách khoa nhân vật.
         </p>
       </div>
 
-      <div className="grid md:grid-cols-3 gap-8 items-start">
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm">
+      <div className="grid md:grid-cols-3 gap-6 sm:gap-8 items-start">
+        <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-sm">
           <h2 className="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">✨ Tạo Series Mới</h2>
           {error && <div className="mb-4 bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-xl text-xs">{error}</div>}
           <form onSubmit={create} className="space-y-4">
@@ -124,21 +124,21 @@ export default function HomePage() {
           </form>
         </div>
 
-        <div className="md:col-span-2 space-y-5">
+        <div className="md:col-span-2 space-y-4 sm:space-y-5">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-slate-900">📚 Danh Sách Series ({list.length})</h2>
           </div>
           {loading ? (
             <div className="text-center py-12 text-slate-500 text-sm">Đang tải...</div>
           ) : list.length === 0 ? (
-            <div className="bg-white border border-slate-200/80 rounded-2xl p-12 text-center text-slate-500 text-sm shadow-sm">
+            <div className="bg-white border border-slate-200/80 rounded-2xl p-8 sm:p-12 text-center text-slate-500 text-sm shadow-sm">
               Chưa có series nào. Hãy tạo bộ truyện đầu tiên!
             </div>
           ) : (
             <div className="grid gap-4">
               {list.map(s => (
-                <div key={s.id} className="bg-white border border-slate-200/80 rounded-2xl p-5 flex items-center justify-between gap-4 shadow-sm hover:border-slate-300 transition">
-                  <div className="min-w-0 flex-1">
+                <div key={s.id} className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 shadow-sm hover:border-slate-300 transition">
+                  <div className="min-w-0 flex-1 w-full">
                     <Link href={`/series/${s.id}`} className="text-base font-bold text-slate-900 hover:text-amber-600 truncate block">
                       {s.title}
                     </Link>
@@ -148,10 +148,10 @@ export default function HomePage() {
                       <span>📜 {s._count.codexEntries} Codex</span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2.5 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
                     <Link
                       href={`/series/${s.id}`}
-                      className="bg-amber-600 hover:bg-amber-500 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1.5"
+                      className="bg-amber-600 hover:bg-amber-500 text-white px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1.5"
                     >
                       📖 Mở
                     </Link>

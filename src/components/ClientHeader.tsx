@@ -52,23 +52,28 @@ export default function ClientHeader({ user, version }: { user: any; version: st
   };
   const hasConfigured = aiConfig.provider === 'openai' ? !!aiConfig.openaiKey.trim() && !!aiConfig.openaiModel.trim() : !!aiConfig.geminiKey.trim();
   return (
-    <header className="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-50 px-6 py-4 flex items-center justify-between shadow-xs">
-      <a href="/" className="flex items-center gap-2.5 font-extrabold text-amber-600 text-2xl">Vietruyenam</a>
-      <div className="flex items-center gap-3">
-        <a href="/ideas" className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
-          🌱 Hạt giống ý tưởng
+    <header className="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-50 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between shadow-xs">
+      <a href="/" className="flex items-center gap-2 font-extrabold text-amber-600 text-xl sm:text-2xl shrink-0">Vietruyenam</a>
+      <div className="flex items-center gap-1.5 sm:gap-3 text-xs">
+        <a href="/ideas" className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl font-bold transition flex items-center gap-1 shrink-0">
+          🌱 <span className="hidden md:inline">Hạt giống ý tưởng</span><span className="md:hidden">Ý tưởng</span>
         </a>
-        <a href="/upgrade" className="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5">
-          👑 Nâng cấp PRO
+        <a href="/upgrade" className="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl font-bold transition flex items-center gap-1 shrink-0">
+          👑 <span className="hidden sm:inline">Nâng cấp PRO</span><span className="sm:hidden">PRO</span>
         </a>
-        {user ? <span>{user.name}</span> : <a href="/api/auth/login" className="bg-amber-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold">Đăng nhập</a>}
-        <div className="relative" ref={sRef}>
-          <button onClick={() => setSOpen(!sOpen)} className="flex items-center gap-1.5 bg-slate-100 px-3 py-2 rounded-xl text-xs font-bold">
-            <span className={`w-2 h-2 rounded-full ${hasConfigured ? 'bg-emerald-500' : 'bg-rose-500'}`}></span>
-            ⚙️ Cài đặt AI
+        {user ? (
+          <span className="truncate max-w-[90px] sm:max-w-[140px] font-semibold text-slate-700">{user.name}</span>
+        ) : (
+          <a href="/api/auth/login" className="bg-amber-600 hover:bg-amber-500 text-white px-2.5 sm:px-3 py-1.5 rounded-xl font-bold shrink-0">Đăng nhập</a>
+        )}
+        <div className="relative shrink-0" ref={sRef}>
+          <button onClick={() => setSOpen(!sOpen)} className="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl font-bold">
+            <span className={`w-2 h-2 rounded-full shrink-0 ${hasConfigured ? 'bg-emerald-500' : 'bg-rose-500'}`}></span>
+            <span className="hidden sm:inline">⚙️ Cài đặt AI</span>
+            <span className="sm:hidden">⚙️</span>
           </button>
           {sOpen && (
-            <div className="absolute right-0 mt-2 w-80 bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-2xl z-50 text-xs">
+            <div className="absolute right-0 mt-2 w-72 sm:w-80 bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-2xl z-50 text-xs">
               <div className="flex justify-between items-center font-bold"><span>Cài đặt AI</span><button onClick={() => setSOpen(false)}>✕</button></div>
               <select value={aiConfig.provider} onChange={e => setAiConfigState({...aiConfig, provider: e.target.value as any})} className="w-full bg-slate-50 border p-2 rounded-xl">
                 <option value="gemini">Gemini (Mặc định)</option>
