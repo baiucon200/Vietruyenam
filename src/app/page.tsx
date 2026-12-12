@@ -79,9 +79,9 @@ export default function HomePage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-10 w-full text-slate-900">
-      <div className="text-center mb-10">
-        <h1 className="text-4xl font-extrabold text-slate-900 mb-3">
+    <div className="max-w-6xl mx-auto px-4 py-12 w-full text-slate-900">
+      <div className="text-center mb-12">
+        <h1 className="text-4xl font-extrabold text-slate-900 mb-3 tracking-tight">
           Kho Tàng <span className="text-amber-600">Vietruyenam</span>
         </h1>
         <p className="text-slate-600 text-sm max-w-lg mx-auto leading-relaxed">
@@ -89,67 +89,69 @@ export default function HomePage() {
         </p>
       </div>
 
-      <div className="grid md:grid-cols-3 gap-8">
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs">
-          <h2 className="text-lg font-semibold text-slate-900 mb-4 flex items-center gap-2">✨ Tạo Series Mới</h2>
+      <div className="grid md:grid-cols-3 gap-8 items-start">
+        <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm">
+          <h2 className="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">✨ Tạo Series Mới</h2>
           {error && <div className="mb-4 bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-xl text-xs">{error}</div>}
           <form onSubmit={create} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Tên Series *</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Tên Series *</label>
               <input
                 type="text"
                 value={title}
                 onChange={e => setTitle(e.target.value)}
                 placeholder="VD: Phong Vân Truyện"
-                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-amber-600"
+                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-600 focus:ring-1 focus:ring-amber-600 transition"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Mô tả ngắn</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Mô tả ngắn</label>
               <textarea
                 value={description}
                 onChange={e => setDescription(e.target.value)}
                 placeholder="Bối cảnh cốt truyện..."
-                rows={3}
-                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none focus:border-amber-600 resize-none"
+                rows={4}
+                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-600 focus:ring-1 focus:ring-amber-600 resize-none transition"
               />
             </div>
             <button
               type="submit"
               disabled={submitting}
-              className="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-2.5 rounded-xl text-sm transition shadow-xs disabled:opacity-50"
+              className="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 rounded-xl text-sm transition shadow-sm disabled:opacity-50 flex items-center justify-center gap-1.5"
             >
               {submitting ? 'Đang tạo...' : 'Tạo & Vào Workspace →'}
             </button>
           </form>
         </div>
 
-        <div className="md:col-span-2 space-y-4">
-          <h2 className="text-lg font-semibold text-slate-900">📚 Danh Sách Series ({list.length})</h2>
+        <div className="md:col-span-2 space-y-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-bold text-slate-900">📚 Danh Sách Series ({list.length})</h2>
+          </div>
           {loading ? (
             <div className="text-center py-12 text-slate-500 text-sm">Đang tải...</div>
           ) : list.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center text-slate-500 text-sm shadow-xs">
+            <div className="bg-white border border-slate-200/80 rounded-2xl p-12 text-center text-slate-500 text-sm shadow-sm">
               Chưa có series nào. Hãy tạo bộ truyện đầu tiên!
             </div>
           ) : (
             <div className="grid gap-4">
               {list.map(s => (
-                <div key={s.id} className="bg-white border border-slate-200 rounded-2xl p-5 flex items-center justify-between gap-4 shadow-xs hover:border-slate-300 transition">
+                <div key={s.id} className="bg-white border border-slate-200/80 rounded-2xl p-5 flex items-center justify-between gap-4 shadow-sm hover:border-slate-300 transition">
                   <div className="min-w-0 flex-1">
-                    <Link href={`/series/${s.id}`} className="text-lg font-bold text-slate-900 hover:text-amber-600 truncate block">
+                    <Link href={`/series/${s.id}`} className="text-base font-bold text-slate-900 hover:text-amber-600 truncate block">
                       {s.title}
                     </Link>
-                    {s.description && <p className="text-sm text-slate-600 mt-1 line-clamp-1">{s.description}</p>}
-                    <div className="flex gap-4 text-xs text-slate-500 mt-2 font-medium">
+                    {s.description && <p className="text-xs text-slate-600 mt-1 line-clamp-1 leading-relaxed">{s.description}</p>}
+                    <div className="flex gap-4 text-xs text-slate-500 mt-2.5 font-medium">
                       <span>📖 {s._count.books} Sách</span>
                       <span>📜 {s._count.codexEntries} Codex</span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 shrink-0">
+                  <div className="flex items-center gap-2.5 shrink-0">
                     <Link
                       href={`/series/${s.id}`}
-                      className="bg-amber-600 hover:bg-amber-500 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5"
+                      className="bg-amber-600 hover:bg-amber-500 text-white px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1.5"
                     >
                       📖 Mở
                     </Link>
