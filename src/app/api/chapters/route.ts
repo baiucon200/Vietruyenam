@@ -41,6 +41,10 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Không tìm thấy sách hoặc không có quyền truy cập' }, { status: 404 });
     }
 
+    const book = await prisma.book.findUnique({
+      where: { id: bookId },
+    });
+
     const chapter = await prisma.chapter.create({
       data: {
         bookId,
@@ -50,6 +54,22 @@ export async function POST(request: Request) {
         orderIndex: orderIndex ?? 0,
       },
     });
+
+    try {
+      await prisma.writingActivity.create({
+        data: {
+          userId: session.userId,
+          seriesId: book?.seriesId,
+          bookId: bookId,
+          chapterId: chapter.id,
+          kind: 'CHAPTER',
+          action: 'CREATED',
+          label: chapter.title,
+        },
+      });
+    } catch (logErr) {
+      console.error('Error logging activity:', logErr);
+    }
 
     return NextResponse.json(chapter, { status: 201 });
   } catch (error) {
@@ -75,6 +95,11 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: 'Không tìm thấy chương hoặc không có quyền truy cập' }, { status: 404 });
     }
 
+    const chapterRecord = await prisma.chapter.findUnique({
+      where: { id },
+      include: { book: true },
+    });
+
     const chapter = await prisma.chapter.update({
       where: { id },
       data: {
@@ -85,6 +110,22 @@ export async function PUT(request: Request) {
         ...(isPublic !== undefined && { isPublic }),
       },
     });
+
+    try {
+      await prisma.writingActivity.create({
+        data: {
+          userId: session.userId,
+          seriesId: chapterRecord?.book?.seriesId,
+          bookId: chapterRecord?.bookId,
+          chapterId: chapter.id,
+          kind: 'CHAPTER',
+          action: 'SAVED',
+          label: chapter.title,
+        },
+      });
+    } catch (logErr) {
+      console.error('Error logging activity:', logErr);
+    }
 
     return NextResponse.json(chapter);
   } catch (error) {

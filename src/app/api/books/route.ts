@@ -66,6 +66,21 @@ export async function POST(request: Request) {
       },
     });
 
+    try {
+      await prisma.writingActivity.create({
+        data: {
+          userId: session.userId,
+          seriesId: book.seriesId,
+          bookId: book.id,
+          kind: 'VOLUME',
+          action: 'CREATED',
+          label: book.title,
+        },
+      });
+    } catch (logErr) {
+      console.error('Error logging activity:', logErr);
+    }
+
     return NextResponse.json(book, { status: 201 });
   } catch (error) {
     console.error('Error creating book:', error);

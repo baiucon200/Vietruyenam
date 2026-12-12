@@ -78,6 +78,20 @@ export async function POST(request: Request) {
       },
     });
 
+    try {
+      await prisma.writingActivity.create({
+        data: {
+          userId: session.userId,
+          seriesId: newSeries.id,
+          kind: 'SERIES',
+          action: 'CREATED',
+          label: newSeries.title,
+        },
+      });
+    } catch (logErr) {
+      console.error('Error logging activity:', logErr);
+    }
+
     return NextResponse.json(newSeries, { status: 201 });
   } catch (error) {
     console.error('Error creating series:', error);
