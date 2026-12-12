@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from '@/lib/auth';
+import { PLANS, isProActive, PlanType } from '@/lib/plans';
 
 export async function GET() {
   try {
@@ -40,6 +41,28 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 });
     }
 
+    const userPlan = await prisma.userPlan.findUnique({
+      where: { userId: session.userId },
+    });
+
+    const isPro = isProActive(userPlan?.plan, userPlan?.proExpiresAt);
+    const planType: PlanType = isPro ? 'PRO' : 'FREE';
+    const planDetails = PLANS[planType];
+
+    const currentSeriesCount = await prisma.series.count({
+      where: { userId: session.userId },
+    });
+
+    if (currentSeriesCount >= planDetails.maxSeries) {
+      return NextResponse.json(
+        {
+          error: `Bạn đã đạt giới hạn số bộ truyện (${currentSeriesCount}/${planDetails.maxSeries}) của gói ${planType}. Vui lòng nâng cấp tại /upgrade để tiếp tục tạo bộ truyện mới.`,
+          upgradeUrl: '/upgrade',
+        },
+        { status: 403 }
+      );
+    }
+
     const body = await request.json();
     const { title, description } = body;
 
@@ -61,4 +84,5 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Lỗi khi tạo series' }, { status: 500 });
   }
 }
+
 
