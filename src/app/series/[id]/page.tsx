@@ -93,6 +93,21 @@ export default function Workspace() {
   const [replaceQuery, setReplaceQuery] = useState('');
   const [findMatchCount, setFindMatchCount] = useState<number | null>(null);
 
+  // Helper to send stat updates safely and silently
+  const trackStat = async (payload: { wordsAdded?: number; uploadCountDelta?: number; aiUsageDelta?: number }) => {
+    try {
+      await fetch('/api/stats/daily', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+    } catch {
+      // bỏ qua êm ái khi lỗi mạng
+    }
+  };
+
+  const lastSavedWordCountRef = useRef<number>(0);
+
   useEffect(() => {
     const savedFontSize = localStorage.getItem('vietruyenam_editor_font_size');
     if (savedFontSize) {
@@ -397,6 +412,7 @@ export default function Workspace() {
         contradictions: data.contradictions || [],
         suggestions: data.suggestions || [],
       });
+      trackStat({ aiUsageDelta: 1 });
 
       if ((!data.contradictions || data.contradictions.length === 0) && (!data.suggestions || data.suggestions.length === 0)) {
         alert('AI rà soát thấy chương hoàn toàn nhất quán với Codex và không phát hiện điểm mâu thuẫn hay mục mới nào.');
@@ -484,6 +500,7 @@ export default function Workspace() {
       }
 
       setExtractedCodexSuggestions(data.entries || []);
+      trackStat({ aiUsageDelta: 1 });
       if (!data.entries || data.entries.length === 0) {
         alert('AI không tìm thấy mục Codex mới nào phù hợp trong chương này.');
       }
@@ -705,6 +722,7 @@ export default function Workspace() {
     alert(`Đã tạo ${createdCount} chương mới, bỏ qua ${skippedCount} file rỗng/lỗi`);
 
     if (createdCount > 0) {
+      trackStat({ uploadCountDelta: 1 });
       await load();
       if (firstCreatedChapter) {
         selectCh(firstCreatedChapter);
@@ -762,6 +780,7 @@ export default function Workspace() {
       }
 
       setContent(applyText);
+      trackStat({ uploadCountDelta: 1 });
       alert('Đã nhập file thành công! Hệ thống sẽ tự động lưu.');
     } catch (err) {
       console.error(err);
@@ -843,6 +862,7 @@ export default function Workspace() {
       }
 
       setTranslateResultText(data.text);
+      trackStat({ aiUsageDelta: 1 });
     } catch (err) {
       console.error(err);
       alert('Lỗi kết nối khi gọi AI dịch thuật.');
@@ -900,12 +920,20 @@ export default function Workspace() {
     setSaveStatus('Đang lưu...');
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(async () => {
-      await fetch('/api/chapters', {
+      const res = await fetch('/api/chapters', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: activeCh.id, title, content }),
       });
-      setSaveStatus('Đã lưu');
+      if (res.ok) {
+        setSaveStatus('Đã lưu');
+        const currentWordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
+        const deltaWords = currentWordCount - lastSavedWordCountRef.current;
+        if (deltaWords > 0) {
+          trackStat({ wordsAdded: deltaWords });
+          lastSavedWordCountRef.current = currentWordCount;
+        }
+      }
     }, 1500);
     return () => { if (timer.current) clearTimeout(timer.current); };
   }, [title, content]);
@@ -913,8 +941,10 @@ export default function Workspace() {
   const selectCh = (ch: any) => {
     setActiveCh(ch);
     setTitle(ch.title);
-    setContent(ch.content || '');
+    const chContent = ch.content || '';
+    setContent(chContent);
     setChapterSummary(ch.summary || '');
+    lastSavedWordCountRef.current = chContent.trim() ? chContent.trim().split(/\s+/).length : 0;
   };
 
   const saveSum = async () => {
@@ -986,6 +1016,7 @@ export default function Workspace() {
         body: JSON.stringify({ id: activeCh.id, summary: finalSummary }),
       });
       load();
+      trackStat({ aiUsageDelta: 1 });
     } catch (err) {
       console.error(err);
       alert('Lỗi kết nối khi gọi AI tóm tắt.');
@@ -1037,6 +1068,7 @@ export default function Workspace() {
       });
 
       load();
+      trackStat({ aiUsageDelta: 1 });
       alert('AI đã gộp và cập nhật tóm tắt tập thành công!');
     } catch (err) {
       console.error(err);
@@ -1208,6 +1240,7 @@ export default function Workspace() {
       }
 
       setAiContinueResult(accumulated.trim());
+      trackStat({ aiUsageDelta: 1 });
     } catch (err) {
       console.error(err);
       alert('Lỗi kết nối khi gọi AI viết tiếp.');
@@ -1282,6 +1315,7 @@ export default function Workspace() {
       }
 
       setComicScriptResult(accumulated.trim());
+      trackStat({ aiUsageDelta: 1 });
     } catch (err) {
       console.error(err);
       alert('Lỗi kết nối khi gọi AI tạo phân cảnh truyện tranh.');
