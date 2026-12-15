@@ -11,6 +11,7 @@ import { normalizeVietnameseText } from '@/lib/vietnamese-clean';
 import { SeriesPublicToggle, ChapterPublicToggle } from '@/components/workspace/PublicToggles';
 import { removeVietnameseTonesAndLower, getSnippet, getSnippetAroundIndex, computeCodexBacklinks, filterCodexSuggestions } from '@/lib/codexHelpers';
 import CodexDetailModal from '@/components/workspace/CodexDetailModal';
+import CodexTimelineBox from '@/components/workspace/CodexTimelineBox';
 
 
 export default function Workspace() {
@@ -176,6 +177,21 @@ export default function Workspace() {
     if (end < cleanText.length) snippet = snippet + '...';
     return snippet;
   };
+
+  // Flatten all chapters for Codex timeline chapter selector
+  const seriesChaptersList = useMemo(() => {
+    if (!s || !s.books) return [];
+    const list: Array<{ id: string; title: string; bookTitle: string }> = [];
+    for (const b of s.books) {
+      if (b.chapters) {
+        for (const ch of b.chapters) {
+          list.push({ id: ch.id, title: ch.title, bookTitle: b.title });
+        }
+      }
+    }
+    return list;
+  }, [s]);
+
 
   // 3. Tự động tính toán backlinks cho mỗi mục Codex
   const codexBacklinksMap = useMemo(() => {
@@ -2097,6 +2113,9 @@ export default function Workspace() {
                         {c.pronounsRule && <div>💬 Xưng hô: <span className="text-slate-300">{c.pronounsRule}</span></div>}
                         {c.statusNote && <div>📌 Trạng thái: <span className="text-slate-300">{c.statusNote}</span></div>}
                       </div>
+                      {/* Mốc biến cố theo chương (Dòng thời gian tối giản) */}
+                      <CodexTimelineBox codexEntryId={c.id} seriesChapters={seriesChaptersList} />
+
                       {/* 2. Backlinks tự động: "Xuất hiện trong bản thảo (N chương)" */}
                       {(() => {
                         const links = codexBacklinksMap.get(c.id) || [];
