@@ -50,7 +50,7 @@ export default function Workspace() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleToggleRightTab = (tab: 'summary' | 'continue' | 'comic' | 'codex') => {
+  const handleToggleRightTab = (tab: 'summary' | 'continue' | 'comic' | 'codex' | 'plot-threads') => {
     if (isRightOpen && rightTab === tab) {
       setIsRightOpen(false);
     } else {
@@ -59,7 +59,7 @@ export default function Workspace() {
     }
   };
   
-  const [rightTab, setRightTab] = useState<'codex' | 'summary' | 'continue' | 'comic'>('summary');
+  const [rightTab, setRightTab] = useState<'codex' | 'summary' | 'continue' | 'comic' | 'plot-threads'>('summary');
   const [comicScriptResult, setComicScriptResult] = useState('');
   const [isComicLoading, setIsComicLoading] = useState(false);
   const [aiInstruction, setAiInstruction] = useState('');
@@ -178,7 +178,159 @@ export default function Workspace() {
     return snippet;
   };
 
-  // Flatten all chapters for Codex timeline chapter selector
+  // Plot Threads State & Handlers
+  const [plotThreads, setPlotThreads] = useState<any[]>([]);
+  const [newThreadTitle, setNewThreadTitle] = useState('');
+  const [newThreadChapterLabel, setNewThreadChapterLabel] = useState('');
+  const [plotThreadFilter, setPlotThreadFilter] = useState<'ALL' | 'OPEN' | 'PLANTED' | 'RESOLVED'>('ALL');
+  const [isPlotThreadSubmitting, setIsPlotThreadSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (s && s.plotThreads) {
+      setPlotThreads(s.plotThreads);
+    }
+  }, [s]);
+
+  const handleCreatePlotThread = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newThreadTitle.trim() || !id) return;
+    setIsPlotThreadSubmitting(true);
+    try {
+      const res = await fetch(`/api/series/${id}/plot-threads`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: newThreadTitle,
+          chapterLabel: newThreadChapterLabel || (activeCh ? activeCh.title : ''),
+          status: 'OPEN',
+        }),
+      });
+      if (res.ok) {
+        const created = await res.json();
+        setPlotThreads([created, ...plotThreads]);
+        setNewThreadTitle('');
+        setNewThreadChapterLabel('');
+      } else {
+        const err = await res.json();
+        alert(err.error || 'Lỗi khi tạo tình tiết');
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Lỗi kết nối khi tạo tình tiết');
+    } finally {
+      setIsPlotThreadSubmitting(false);
+    }
+  };
+
+  const handleUpdatePlotThreadStatus = async (threadId: string, status: string) => {
+    if (!id) return;
+    try {
+      const res = await fetch(`/api/series/${id}/plot-threads`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ threadId, status }),
+      });
+      if (res.ok) {
+        const updated = await res.json();
+        setPlotThreads(plotThreads.map(t => t.id === threadId ? updated : t));
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleDeletePlotThread = async (threadId: string) => {
+    if (!id || !confirm('Bạn có chắc muốn xóa tình tiết này khỏi sổ nợ?')) return;
+    try {
+      const res = await fetch(`/api/series/${id}/plot-threads?threadId=${threadId}`, {
+        method: 'DELETE',
+      });
+      if (res.ok) {
+        setPlotThreads(plotThreads.filter(t => t.id !== threadId));
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  // 4. Quét nhân vật vắng mặt (tối giản bằng code thường, không dùng AI)
+  const absentCharacters = useMemo(() => {
+    if (!s || !s.codexEntries || !s.books) return [];
+    
+    // Lấy tất cả nhân vật từ Codex (category === 'CHARACTER')
+    const characters = s.codexEntries.filter((c: any) => c.category === 'CHARACTER');
+    if (characters.length === 0) return [];
+
+    // Flatten tất cả các chương theo thứ tự từ trước ra sau
+    const allChapters: Array<{ id: string; title: string; content: string; index: number }> = [];
+    let idx = 1;
+    for (const b of s.books) {
+      if (b.chapters) {
+        for (const ch of b.chapters) {
+          allChapters.push({
+            id: ch.id,
+            title: ch.title,
+            content: ch.content || '',
+            index: idx++,
+          });
+        }
+      }
+    }
+
+    if (allChapters.length === 0) return [];
+
+    const totalChaptersCount = allChapters.length;
+    const result: Array<{ name: string; avatarUrl: string; absentCount: number; lastChapterTitle: string }> = [];
+
+    for (const char of characters) {
+      const namesToCheck = [char.name, ...(char.aliases ? char.aliases.split(',').map((a: string) => a.trim()).filter(Boolean) : [])];
+      
+      let lastSeenIndex = -1;
+      let lastChapterTitle = '';
+
+      // Quét từ chương mới nhất ngược về trước
+      for (let i = allChapters.length - 1; i >= 0; i--) {
+        const ch = allChapters[i];
+        const textToCheck = removeVietnameseTonesAndLower(`${ch.title} ${ch.content}`);
+        
+        let found = false;
+        for (const n of namesToCheck) {
+          const cleanN = removeVietnameseTonesAndLower(n);
+          if (cleanN && textToCheck.includes(cleanN)) {
+            found = true;
+            break;
+          }
+        }
+
+        if (found) {
+          lastSeenIndex = ch.index;
+          lastChapterTitle = ch.title;
+          break;
+        }
+      }
+
+      let absentCount = 0;
+      if (lastSeenIndex === -1) {
+        // Chưa từng xuất hiện chương nào -> vắng mặt từ đầu (tổng số chương)
+        absentCount = totalChaptersCount;
+        lastChapterTitle = 'Chưa xuất hiện';
+      } else {
+        absentCount = totalChaptersCount - lastSeenIndex;
+      }
+
+      if (absentCount >= 5) {
+        result.push({
+          name: char.name,
+          avatarUrl: char.avatarUrl || '',
+          absentCount,
+          lastChapterTitle,
+        });
+      }
+    }
+
+    // Sắp xếp giảm dần theo số chương vắng mặt
+    return result.sort((a, b) => b.absentCount - a.absentCount);
+  }, [s]);
   const seriesChaptersList = useMemo(() => {
     if (!s || !s.books) return [];
     const list: Array<{ id: string; title: string; bookTitle: string }> = [];
@@ -1674,6 +1826,9 @@ export default function Workspace() {
                           <button onClick={() => { setIsRightMenuOpen(false); handleToggleRightTab('codex'); }} className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition flex items-center gap-2 ${isRightOpen && rightTab === 'codex' ? 'bg-amber-500/20 text-amber-300' : 'text-slate-200 hover:bg-slate-800'}`}>
                             📜 Codex ({s?.codexEntries?.length || 0})
                           </button>
+                          <button onClick={() => { setIsRightMenuOpen(false); handleToggleRightTab('plot-threads'); }} className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition flex items-center gap-2 ${isRightOpen && rightTab === 'plot-threads' ? 'bg-amber-500/20 text-amber-300' : 'text-slate-200 hover:bg-slate-800'}`}>
+                            🪡 Sổ Nợ Tình Tiết ({plotThreads.filter(t => t.status === 'OPEN').length})
+                          </button>
                         </div>
                       )}
                     </div>
@@ -1717,7 +1872,8 @@ export default function Workspace() {
               <button onClick={() => setRightTab('summary')} className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${rightTab === 'summary' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>📑 Tóm Tắt</button>
               <button onClick={() => setRightTab('continue')} className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${rightTab === 'continue' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>✍️ Viết tiếp</button>
               <button onClick={() => setRightTab('comic')} className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${rightTab === 'comic' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>🎨 Truyện tranh</button>
-              <button onClick={() => setRightTab('codex')} className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${rightTab === 'codex' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>📜 Codex ({s.codexEntries.length})</button>
+              <button onClick={() => setRightTab('codex')} className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${rightTab === 'codex' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>📜 Codex ({s?.codexEntries?.length || 0})</button>
+              <button onClick={() => setRightTab('plot-threads')} className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${rightTab === 'plot-threads' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>🪡 Sổ Nợ</button>
             </div>
             <button
               onClick={() => setIsRightOpen(false)}
@@ -1746,7 +1902,7 @@ export default function Workspace() {
                   <button onClick={saveSum} disabled={isAiLoading} className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold py-2 rounded-xl text-xs transition disabled:opacity-50">💾 Lưu Tóm Tắt</button>
                 </div>
               ) : <div className="text-center py-10 text-slate-500 text-xs">Chưa chọn chương</div>
-            ) : rightTab === 'continue' ? (
+            ) : rightTab === 'plot-threads' ? (
               activeCh ? (
                 <div className="space-y-4 bg-slate-950 border border-slate-800 rounded-2xl p-4 shadow">
                   <h3 className="text-sm font-bold text-white flex items-center gap-2">✍️ AI Viết tiếp mạch truyện</h3>

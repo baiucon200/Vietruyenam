@@ -28,6 +28,9 @@ export async function GET(
         codexEntries: {
           orderBy: { name: 'asc' },
         },
+        plotThreads: {
+          orderBy: { createdAt: 'desc' },
+        },
       },
     });
 

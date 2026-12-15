@@ -41,6 +41,17 @@ model Series {
   codexEntries CodexEntry[]
   activities   WritingActivity[]
   readerNotes  ReaderNote[]
+  plotThreads  PlotThread[]
+}
+
+model PlotThread {
+  id           String   @id @default(cuid())
+  seriesId     String
+  series       Series   @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  title        String   // nội dung tình tiết/lời hứa ngắn
+  status       String   @default("OPEN") // "OPEN" | "PLANTED" | "RESOLVED"
+  chapterLabel String?  // optional — nhãn chương gài
+  createdAt    DateTime @default(now())
 }
 
 model Book {
