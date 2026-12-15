@@ -90,6 +90,7 @@ export default function Workspace() {
   
   // Find & Replace Modal State
   const [isFindReplaceOpen, setIsFindReplaceOpen] = useState(false);
+  const [dismissedImportHint, setDismissedImportHint] = useState(false);
   const [findQuery, setFindQuery] = useState('');
   const [replaceQuery, setReplaceQuery] = useState('');
   const [findMatchCount, setFindMatchCount] = useState<number | null>(null);
@@ -1595,21 +1596,56 @@ export default function Workspace() {
 
           {/* Cụm 1: Nhập file */}
           <div className="relative" ref={group1Ref}>
-            <button
-              onClick={() => {
-                const nextState = !isGroup1Open;
-                setIsGroup1Open(nextState);
-                if (nextState) {
-                  setIsGroup2Open(false);
-                  setIsRightMenuOpen(false);
-                }
-              }}
-              className="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-2 rounded-xl font-medium transition flex items-center justify-between shadow text-xs"
-              title="Cụm nhập file (.txt / .docx)"
-            >
-              <span className="flex items-center gap-1.5">📥 Nhập file / Nhiều file</span>
-              <span>▾</span>
-            </button>
+            {(() => {
+              const totalBooks = s?.books?.length || 0;
+              const totalChapters = s?.books?.reduce((acc: number, b: any) => acc + (b.chapters?.length || 0), 0) || 0;
+              const isSingleChapterEmpty = totalBooks === 1 && totalChapters === 1 && (!content || !content.trim());
+              const showHint = isSingleChapterEmpty && !dismissedImportHint && !isGroup1Open;
+
+              return (
+                <>
+                  <button
+                    onClick={() => {
+                      const nextState = !isGroup1Open;
+                      setIsGroup1Open(nextState);
+                      if (nextState) {
+                        setDismissedImportHint(true);
+                        setIsGroup2Open(false);
+                        setIsRightMenuOpen(false);
+                      }
+                    }}
+                    className={`w-full bg-slate-800 hover:bg-slate-700 text-slate-200 border px-3 py-2 rounded-xl font-medium transition flex items-center justify-between shadow text-xs ${
+                      showHint ? 'border-amber-500 ring-2 ring-amber-500/40 animate-pulse' : 'border-slate-700'
+                    }`}
+                    title="Cụm nhập file (.txt / .docx)"
+                  >
+                    <span className="flex items-center gap-1.5">📥 Nhập file / Nhiều file</span>
+                    <span>▾</span>
+                  </button>
+
+                  {showHint && (
+                    <div className="absolute left-0 top-full mt-2 w-64 bg-slate-900 border border-amber-500/60 rounded-xl shadow-2xl z-40 p-3 text-xs text-slate-200 space-y-2 animate-fadeIn">
+                      <div className="absolute -top-1.5 left-6 w-3 h-3 bg-slate-900 border-t border-l border-amber-500/60 rotate-45"></div>
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="leading-snug font-medium text-amber-200">
+                          ↖ Đã có bản thảo sẵn? Nhập hàng loạt file tại đây
+                        </p>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDismissedImportHint(true);
+                          }}
+                          className="text-slate-400 hover:text-white font-bold px-1 text-sm shrink-0"
+                          title="Đóng gợi ý"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </>
+              );
+            })()}
             {isGroup1Open && (
               <div className="absolute left-0 mt-2 w-full bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-30 p-1.5 space-y-1">
                 <button
