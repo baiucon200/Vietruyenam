@@ -1511,20 +1511,10 @@ export default function Workspace() {
 
   return (
     <div className="h-screen overflow-hidden flex flex-col bg-slate-50 text-slate-900 font-sans">
-      {/* Top Bar with AI Settings Button */}
-      <div className="bg-white border-b border-slate-200 px-6 py-3 flex justify-between items-center shrink-0 shadow-xs">
+      {/* Top Header */}
+      <div className="bg-white border-b border-slate-200 px-6 py-2.5 flex justify-between items-center shrink-0 shadow-xs">
         <div className="flex items-center gap-3">
-          <button
-            onClick={() => setIsLeftOpen(!isLeftOpen)}
-            className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-300 font-medium transition flex items-center gap-1"
-            title="Thu gọn hoặc mở rộng cột trái (Tập & Chương)"
-          >
-            {isLeftOpen ? '◀ Cột trái' : '▶ Cột trái'}
-          </button>
-          <h1 className="text-lg font-bold text-slate-900 truncate max-w-xs sm:max-w-md">📖 {s.title}</h1>
-          <div className="hidden md:block">
-            <SeriesPublicToggle seriesId={id as string} isPublic={!!s.isPublic} onUpdate={load} />
-          </div>
+          <h1 className="text-base font-bold text-slate-900 truncate max-w-sm sm:max-w-md">📖 {s.title}</h1>
         </div>
         <div className="flex items-center gap-3 whitespace-nowrap shrink-0">
           <div className="hidden sm:flex items-center gap-2">
@@ -1573,9 +1563,25 @@ export default function Workspace() {
       />
    <div className="flex-1 min-h-0 flex overflow-hidden">
         {/* Cột trái: Tập & Chương */}
-        <div className={`${isLeftOpen ? 'w-40 sm:w-48 lg:w-1/5 shrink-0' : 'w-0 overflow-hidden p-0 border-0'} transition-all duration-200 bg-slate-900/60 border-r border-slate-800 p-4 overflow-y-auto space-y-4`}>
+        <div className={`${isLeftOpen ? 'w-48 sm:w-56 lg:w-1/5 shrink-0' : 'w-0 overflow-hidden p-0 border-0'} transition-all duration-200 bg-slate-900/90 border-r border-slate-800 p-4 overflow-y-auto space-y-4`}>
+          <div className="flex items-center justify-between pb-2 border-b border-slate-800">
+            <div className="flex items-center gap-2 truncate">
+              <span className="text-xs font-bold text-amber-400 truncate">📖 {s.title}</span>
+            </div>
+            <div className="shrink-0">
+              <SeriesPublicToggle seriesId={id as string} isPublic={!!s.isPublic} onUpdate={load} />
+            </div>
+          </div>
+
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Tập & Chương</span>
+            <button
+              onClick={() => setIsLeftOpen(false)}
+              className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-0.5 rounded border border-slate-700 transition"
+              title="Ẩn cột trái"
+            >
+              ◀ Thu gọn
+            </button>
           </div>
 
           <input
@@ -1795,7 +1801,18 @@ export default function Workspace() {
           {activeCh ? (
             <div className="flex-1 flex flex-col h-full">
               <div className="border-b border-slate-800 px-4 lg:px-6 py-3 flex flex-wrap justify-between items-center gap-3 bg-slate-900/40 shrink-0">
-                <input type="text" value={title} onChange={e => setTitle(e.target.value)} className="bg-transparent text-lg font-bold text-white focus:outline-none flex-1 min-w-[180px] mr-2" />
+                <div className="flex items-center gap-2 flex-1 min-w-[200px] mr-2">
+                  {!isLeftOpen && (
+                    <button
+                      onClick={() => setIsLeftOpen(true)}
+                      className="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1 rounded-lg border border-slate-700 transition flex items-center gap-1 shrink-0"
+                      title="Mở cột trái"
+                    >
+                      ☰ Mở cột trái
+                    </button>
+                  )}
+                  <input type="text" value={title} onChange={e => setTitle(e.target.value)} className="bg-transparent text-lg font-bold text-white focus:outline-none flex-1 min-w-[140px]" />
+                </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   {/* Cụm 2: Xử lý văn bản */}
                     <div className="relative" ref={group2Ref}>
