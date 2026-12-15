@@ -1061,11 +1061,15 @@ export default function Workspace() {
     const res = await fetch(`/api/series/${id}`);
     const data = await res.json();
     setS(data);
-    if (data.books?.[0]?.chapters?.[0] && !activeCh) {
-      setActiveCh(data.books[0].chapters[0]);
-      setTitle(data.books[0].chapters[0].title);
-      setContent(data.books[0].chapters[0].content || '');
-      setChapterSummary(data.books[0].chapters[0].summary || '');
+    if (!activeCh && data.books && data.books.length > 0) {
+      const firstBookWithChapter = data.books.find((b: any) => b.chapters && b.chapters.length > 0);
+      if (firstBookWithChapter && firstBookWithChapter.chapters[0]) {
+        const firstCh = firstBookWithChapter.chapters[0];
+        setActiveCh(firstCh);
+        setTitle(firstCh.title);
+        setContent(firstCh.content || '');
+        setChapterSummary(firstCh.summary || '');
+      }
     }
   };
 

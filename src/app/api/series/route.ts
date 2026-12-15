@@ -75,6 +75,26 @@ export async function POST(request: Request) {
         userId: session.userId,
         title,
         description,
+        books: {
+          create: {
+            title: 'Tập 1',
+            orderIndex: 0,
+            chapters: {
+              create: {
+                title: 'Chương 1',
+                orderIndex: 0,
+                content: '',
+              },
+            },
+          },
+        },
+      },
+      include: {
+        books: {
+          include: {
+            chapters: true,
+          },
+        },
       },
     });
 
