@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { getWeeklyChallenge, WRITING_CHALLENGES, WritingChallenge } from '@/lib/writingChallenges';
 
 interface SeriesItem {
   id: string;
@@ -24,6 +25,27 @@ export default function HomePage() {
   // Delete Confirmation State
   const [deletingSeries, setDeletingSeries] = useState<SeriesItem | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+
+  // Weekly Challenge State
+  const [currentChallenge, setCurrentChallenge] = useState<WritingChallenge>(getWeeklyChallenge());
+  const [copiedChallenge, setCopiedChallenge] = useState(false);
+
+  const handleRotateChallenge = () => {
+    const currentIndex = WRITING_CHALLENGES.findIndex(c => c.id === currentChallenge.id);
+    const nextIndex = (currentIndex + 1) % WRITING_CHALLENGES.length;
+    setCurrentChallenge(WRITING_CHALLENGES[nextIndex]);
+  };
+
+  const handleCopyChallenge = async () => {
+    try {
+      const text = `✨ THỬ THÁCH GÓC NHÌN TUẦN NÀY [${currentChallenge.tag}] - ${currentChallenge.title}\n${currentChallenge.constraint}`;
+      await navigator.clipboard.writeText(text);
+      setCopiedChallenge(true);
+      setTimeout(() => setCopiedChallenge(false), 2000);
+    } catch (e) {
+      console.error(e);
+    }
+  };
 
   const load = async () => {
     try {
@@ -108,38 +130,80 @@ export default function HomePage() {
       </div>
 
       <div className="grid md:grid-cols-3 gap-6 sm:gap-8 items-start">
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-sm">
-          <h2 className="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">✨ Tạo Series Mới</h2>
-          {error && <div className="mb-4 bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-xl text-xs">{error}</div>}
-          <form onSubmit={create} className="space-y-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Tên Series *</label>
-              <input
-                type="text"
-                value={title}
-                onChange={e => setTitle(e.target.value)}
-                placeholder="VD: Phong Vân Truyện"
-                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-600 focus:ring-1 focus:ring-amber-600 transition"
-              />
+        <div className="space-y-6">
+          {/* Thẻ Thử thách Góc Nhìn tuần này tối giản */}
+          <div className="bg-gradient-to-br from-amber-50/80 via-white to-amber-50/40 border border-amber-200/80 rounded-2xl p-4 sm:p-5 shadow-sm relative overflow-hidden">
+            <div className="absolute top-0 right-0 transform translate-x-2 -translate-y-2 opacity-10 text-6xl select-none pointer-events-none">
+              🎯
             </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Mô tả ngắn</label>
-              <textarea
-                value={description}
-                onChange={e => setDescription(e.target.value)}
-                placeholder="Bối cảnh cốt truyện..."
-                rows={4}
-                className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-600 focus:ring-1 focus:ring-amber-600 resize-none transition"
-              />
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-xs font-bold text-amber-800 tracking-wide uppercase flex items-center gap-1.5">
+                <span>✨</span> Thử Thách Tuần Này
+              </h3>
+              <span className="bg-amber-100 text-amber-800 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-amber-200">
+                {currentChallenge.tag}
+              </span>
             </div>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 rounded-xl text-sm transition shadow-sm disabled:opacity-50 flex items-center justify-center gap-1.5"
-            >
-              {submitting ? 'Đang tạo...' : 'Tạo & Vào Workspace →'}
-            </button>
-          </form>
+
+            <div className="mb-3">
+              <h4 className="text-sm font-bold text-slate-900 mb-1">
+                {currentChallenge.title}
+              </h4>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                {currentChallenge.constraint}
+              </p>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-amber-100 text-xs">
+              <button
+                onClick={handleRotateChallenge}
+                className="text-amber-700 hover:text-amber-900 font-semibold transition flex items-center gap-1 text-[11px]"
+                title="Đổi ý tưởng thử thách khác"
+              >
+                🔄 Đổi ý tưởng khác
+              </button>
+              <button
+                onClick={handleCopyChallenge}
+                className="bg-white hover:bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-1 rounded-lg font-medium transition text-[11px] shadow-sm flex items-center gap-1"
+              >
+                {copiedChallenge ? '✓ Đã chép' : '📋 Sao chép'}
+              </button>
+            </div>
+          </div>
+
+          <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-sm">
+            <h2 className="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">✨ Tạo Series Mới</h2>
+            {error && <div className="mb-4 bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-xl text-xs">{error}</div>}
+            <form onSubmit={create} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Tên Series *</label>
+                <input
+                  type="text"
+                  value={title}
+                  onChange={e => setTitle(e.target.value)}
+                  placeholder="VD: Phong Vân Truyện"
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-600 focus:ring-1 focus:ring-amber-600 transition"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Mô tả ngắn</label>
+                <textarea
+                  value={description}
+                  onChange={e => setDescription(e.target.value)}
+                  placeholder="Bối cảnh cốt truyện..."
+                  rows={4}
+                  className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-amber-600 focus:ring-1 focus:ring-amber-600 resize-none transition"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 rounded-xl text-sm transition shadow-sm disabled:opacity-50 flex items-center justify-center gap-1.5"
+              >
+                {submitting ? 'Đang tạo...' : 'Tạo & Vào Workspace →'}
+              </button>
+            </form>
+          </div>
         </div>
 
         <div className="md:col-span-2 space-y-4 sm:space-y-5">
