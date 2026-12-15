@@ -5,8 +5,7 @@ import QuickGuideModal from '@/components/workspace/QuickGuideModal';
 import AchievementsPanel from '@/components/AchievementsPanel';
 
 export default function ClientHeader({ user, version }: { user: any; version: string }) {
-  const [sOpen, setSOpen] = useState(false);
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [isAchievementsOpen, setIsAchievementsOpen] = useState(false);
   const [statsData, setStatsData] = useState<any>(null);
   const [statsLoading, setStatsLoading] = useState(false);
@@ -25,8 +24,7 @@ export default function ClientHeader({ user, version }: { user: any; version: st
     calls: 0,
     estimatedChars: 0,
   });
-  const sRef = useRef<HTMLDivElement>(null);
-  const userMenuRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -62,20 +60,17 @@ export default function ClientHeader({ user, version }: { user: any; version: st
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (sRef.current && !sRef.current.contains(event.target as Node)) {
-        setSOpen(false);
-      }
-      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
-        setUserMenuOpen(false);
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleToggleUserMenu = async () => {
-    const nextOpen = !userMenuOpen;
-    setUserMenuOpen(nextOpen);
+  const handleToggleMenu = async () => {
+    const nextOpen = !menuOpen;
+    setMenuOpen(nextOpen);
     if (nextOpen && user) {
       setStatsLoading(true);
       try {
@@ -98,7 +93,7 @@ export default function ClientHeader({ user, version }: { user: any; version: st
       return;
     }
     saveAiConfig(aiConfig);
-    setSOpen(false);
+    setMenuOpen(false);
     alert('Đã lưu cấu hình AI!');
   };
 
@@ -137,86 +132,154 @@ export default function ClientHeader({ user, version }: { user: any; version: st
         <a href="/upgrade" className="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl font-bold transition flex items-center gap-1 shrink-0">
           👑 <span className="hidden sm:inline">Nâng cấp PRO</span><span className="sm:hidden">PRO</span>
         </a>
-        {user ? (
-          <div className="relative shrink-0" ref={userMenuRef}>
-            <button
-              onClick={handleToggleUserMenu}
-              className="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-xl font-semibold text-slate-700 transition"
-            >
-              <div className="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-xs">
-                {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
-              </div>
-              <span className="truncate max-w-[90px] sm:max-w-[140px]">{user.name}</span>
-            </button>
-            {userMenuOpen && (
-              <div className="absolute right-0 mt-2 w-72 sm:w-80 bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-2xl z-50 text-xs text-slate-800">
-                <div className="flex justify-between items-center font-bold border-b pb-2">
-                  <span>Tài khoản & Thói quen</span>
-                  <button onClick={() => setUserMenuOpen(false)}>✕</button>
+        {/* Khối thống nhất Nút Tài khoản & Cài đặt AI */}
+        <div className="relative shrink-0" ref={menuRef}>
+          <button
+            onClick={handleToggleMenu}
+            className="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 px-2.5 sm:px-3 py-1.5 rounded-xl font-semibold text-slate-700 transition border border-slate-200/80 shadow-2xs"
+            title="Tài khoản & Cài đặt AI"
+          >
+            <div className="relative flex items-center">
+              {user ? (
+                <div className="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-xs">
+                  {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
                 </div>
-                <div className="space-y-1">
-                  <div className="font-semibold text-slate-900">{user.name}</div>
-                  <div className="text-slate-500 truncate">{user.email || ''}</div>
-                </div>
-                {statsLoading && <div className="text-slate-400 py-2 text-center">Đang tải thống kê thói quen...</div>}
-                {statsData && !statsLoading && (
-                  <div className="bg-amber-50/70 border border-amber-200/60 p-3 rounded-xl space-y-2">
-                    <div className="font-bold text-amber-900 flex items-center justify-between">
-                      <span>⚡ Thói quen hôm nay</span>
-                      <span className="bg-amber-200/70 px-2 py-0.5 rounded-full text-[11px] text-amber-900 font-extrabold">Streak: {statsData.streak} ngày</span>
-                    </div>
-                    {(statsData.today?.wordsWritten || 0) > 0 && (
-                      <div className="text-slate-700 bg-white/90 p-2 rounded-lg border border-amber-100 text-[11px] leading-relaxed italic">
-                        💡 {getSuggestionByStyle(statsData.authorStyle)}
-                      </div>
-                    )}
-                  </div>
-                )}
-                <div className="pt-1 flex flex-col gap-2">
-                  <button
-                    onClick={() => {
-                      setUserMenuOpen(false);
-                      setIsAchievementsOpen(true);
-                    }}
-                    className="w-full text-left px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-xl font-bold transition flex items-center justify-between"
-                  >
-                    <span>🏆 Thành tích cá nhân</span>
-                    <span className="text-xs text-amber-600 font-extrabold">&rarr;</span>
-                  </button>
-                  <a href="/api/auth/logout" className="w-full text-center bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 rounded-xl font-bold transition">
-                    Đăng xuất
-                  </a>
-                </div>
-              </div>
-            )}
-          </div>
-        ) : (
-          <a href="/api/auth/login" className="bg-amber-600 hover:bg-amber-500 text-white px-2.5 sm:px-3 py-1.5 rounded-xl font-bold shrink-0">Đăng nhập</a>
-        )}
-        <div className="relative shrink-0" ref={sRef}>
-          <button onClick={() => setSOpen(!sOpen)} className="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl font-bold">
-            <span className={`w-2 h-2 rounded-full shrink-0 ${hasConfigured ? 'bg-emerald-500' : 'bg-rose-500'}`}></span>
-            <span className="hidden sm:inline">⚙️ Cài đặt AI</span>
-            <span className="sm:hidden">⚙️</span>
-          </button>
-          {sOpen && (
-            <div className="absolute right-0 mt-2 w-72 sm:w-80 bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-2xl z-50 text-xs">
-              <div className="flex justify-between items-center font-bold"><span>Cài đặt AI</span><button onClick={() => setSOpen(false)}>✕</button></div>
-              <select value={aiConfig.provider} onChange={e => setAiConfigState({...aiConfig, provider: e.target.value as any})} className="w-full bg-slate-50 border p-2 rounded-xl">
-                <option value="gemini">Gemini (Mặc định)</option>
-                <option value="openai">OpenAI-compatible</option>
-              </select>
-              {aiConfig.provider === 'gemini' ? (
-                <input type="password" placeholder="Gemini Key" value={aiConfig.geminiKey} onChange={e => setAiConfigState({...aiConfig, geminiKey: e.target.value})} className="w-full bg-slate-50 border p-2 rounded-xl" />
               ) : (
-                <div className="space-y-2">
-                  <input type="text" placeholder="Base URL" value={aiConfig.openaiBaseUrl} onChange={e => setAiConfigState({...aiConfig, openaiBaseUrl: e.target.value})} className="w-full bg-slate-50 border p-2 rounded-xl" />
-                  <input type="password" placeholder="API Key" value={aiConfig.openaiKey} onChange={e => setAiConfigState({...aiConfig, openaiKey: e.target.value})} className="w-full bg-slate-50 border p-2 rounded-xl" />
-                  <input type="text" placeholder="Model Name" value={aiConfig.openaiModel} onChange={e => setAiConfigState({...aiConfig, openaiModel: e.target.value})} className="w-full bg-slate-50 border p-2 rounded-xl" />
+                <div className="w-6 h-6 rounded-full bg-slate-300 text-slate-700 flex items-center justify-center font-bold text-xs">
+                  👤
                 </div>
               )}
-              <div className="bg-amber-50 p-2 rounded-xl text-amber-900">Hôm nay: {aiUsage.calls} lượt &middot; ~{Math.round(aiUsage.estimatedChars/1000)}k ký tự</div>
-              <button onClick={handleSaveConfig} className="w-full bg-amber-600 text-white py-2 rounded-xl font-bold">Lưu</button>
+              <span className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ring-2 ring-white ${hasConfigured ? 'bg-emerald-500' : 'bg-rose-500'}`} title={hasConfigured ? 'AI đã cấu hình' : 'AI chưa cấu hình'}></span>
+            </div>
+            <span className="truncate max-w-[90px] sm:max-w-[130px] font-bold">
+              {user ? user.name : 'Tài khoản & AI'}
+            </span>
+            <span className="text-slate-400 text-[10px]">&or;</span>
+          </button>
+          {menuOpen && (
+            <div className="absolute right-0 mt-2 w-76 sm:w-84 bg-white border border-slate-200 rounded-2xl p-4 space-y-4 shadow-2xl z-50 text-xs text-slate-800">
+              <div className="flex justify-between items-center font-bold border-b pb-2.5">
+                <span className="text-sm text-slate-900">Tài khoản & Cài đặt AI</span>
+                <button onClick={() => setMenuOpen(false)} className="w-6 h-6 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">✕</button>
+              </div>
+
+              {/* Phần thông tin tài khoản */}
+              {user ? (
+                <div className="space-y-2 bg-slate-50/80 p-3 rounded-xl border border-slate-100">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="font-bold text-slate-900 text-sm">{user.name}</div>
+                      <div className="text-slate-500 truncate text-[11px]">{user.email || ''}</div>
+                    </div>
+                    <a href="/api/auth/logout" className="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2.5 py-1 rounded-lg font-bold text-[11px] transition">
+                      Đăng xuất
+                    </a>
+                  </div>
+                </div>
+              ) : (
+                <div className="bg-amber-50/80 border border-amber-200/60 p-3 rounded-xl flex items-center justify-between">
+                  <div>
+                    <div className="font-bold text-amber-900">Khách / Chưa đăng nhập</div>
+                    <div className="text-[11px] text-amber-700">Đăng nhập để đồng bộ thói quen và streak</div>
+                  </div>
+                  <a href="/api/auth/login" className="bg-amber-600 hover:bg-amber-500 text-white px-3 py-1.5 rounded-xl font-bold shrink-0">
+                    Đăng nhập
+                  </a>
+                </div>
+              )}
+
+              {/* Thống kê thói quen (nếu có user) */}
+              {user && (
+                <>
+                  {statsLoading && <div className="text-slate-400 py-1 text-center">Đang tải thống kê...</div>}
+                  {statsData && !statsLoading && (
+                    <div className="bg-amber-50/70 border border-amber-200/60 p-3 rounded-xl space-y-2">
+                      <div className="font-bold text-amber-900 flex items-center justify-between">
+                        <span>⚡ Thói quen hôm nay</span>
+                        <span className="bg-amber-200/70 px-2 py-0.5 rounded-full text-[11px] text-amber-900 font-extrabold">Streak: {statsData.streak} ngày</span>
+                      </div>
+                      {(statsData.today?.wordsWritten || 0) > 0 && (
+                        <div className="text-slate-700 bg-white/90 p-2 rounded-lg border border-amber-100 text-[11px] leading-relaxed italic">
+                          💡 {getSuggestionByStyle(statsData.authorStyle)}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  <button
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setIsAchievementsOpen(true);
+                    }}
+                    className="w-full text-left px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-xl font-bold transition flex items-center justify-between border border-amber-200/60"
+                  >
+                    <span>🏆 Thành tích cá nhân & Thống kê</span>
+                    <span className="text-xs text-amber-600 font-extrabold">&rarr;</span>
+                  </button>
+                </>
+              )}
+              {/* Phần Cài đặt AI */}
+              <div className="border-t pt-3 space-y-2.5">
+                <div className="font-bold text-slate-900 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 font-bold">
+                    <span className={`w-2 h-2 rounded-full inline-block ${hasConfigured ? 'bg-emerald-500' : 'bg-rose-500'}`}></span>
+                    ⚙️ Cấu hình AI (Gemini / OpenAI)
+                  </span>
+                </div>
+                <select
+                  value={aiConfig.provider}
+                  onChange={e => setAiConfigState({...aiConfig, provider: e.target.value as any})}
+                  className="w-full bg-slate-50 border border-slate-200 p-2 rounded-xl text-xs font-semibold"
+                >
+                  <option value="gemini">Gemini (Mặc định)</option>
+                  <option value="openai">OpenAI-compatible</option>
+                </select>
+
+                {aiConfig.provider === 'gemini' ? (
+                  <input
+                    type="password"
+                    placeholder="Nhập Gemini API Key"
+                    value={aiConfig.geminiKey}
+                    onChange={e => setAiConfigState({...aiConfig, geminiKey: e.target.value})}
+                    className="w-full bg-slate-50 border border-slate-200 p-2 rounded-xl text-xs"
+                  />
+                ) : (
+                  <div className="space-y-2">
+                    <input
+                      type="text"
+                      placeholder="Base URL (vd: https://api.openai.com/v1)"
+                      value={aiConfig.openaiBaseUrl}
+                      onChange={e => setAiConfigState({...aiConfig, openaiBaseUrl: e.target.value})}
+                      className="w-full bg-slate-50 border border-slate-200 p-2 rounded-xl text-xs"
+                    />
+                    <input
+                      type="password"
+                      placeholder="API Key"
+                      value={aiConfig.openaiKey}
+                      onChange={e => setAiConfigState({...aiConfig, openaiKey: e.target.value})}
+                      className="w-full bg-slate-50 border border-slate-200 p-2 rounded-xl text-xs"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Model Name (vd: gpt-4o)"
+                      value={aiConfig.openaiModel}
+                      onChange={e => setAiConfigState({...aiConfig, openaiModel: e.target.value})}
+                      className="w-full bg-slate-50 border border-slate-200 p-2 rounded-xl text-xs"
+                    />
+                  </div>
+                )}
+
+                <div className="bg-amber-50/80 border border-amber-200/50 p-2 rounded-xl text-amber-900 text-[11px] flex justify-between items-center">
+                  <span>Hôm nay: {aiUsage.calls} lượt</span>
+                  <span>~{Math.round(aiUsage.estimatedChars/1000)}k ký tự</span>
+                </div>
+
+                <button
+                  onClick={handleSaveConfig}
+                  className="w-full bg-amber-600 hover:bg-amber-500 text-white py-2 rounded-xl font-bold transition shadow-xs"
+                >
+                  Lưu cấu hình AI
+                </button>
+              </div>
             </div>
           )}
         </div>

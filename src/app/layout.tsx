@@ -67,6 +67,18 @@ export default async function RootLayout({
       <body className={`bg-slate-50 text-slate-900 min-h-screen flex flex-col font-sans ${lora.variable}`}>
         <ClientHeader user={user} version={version} />
         <main className="flex-1 flex flex-col">{children}</main>
+        <footer className="border-t border-slate-200 bg-white py-4 px-4 text-center text-xs text-slate-500 shrink-0">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 font-bold text-amber-700">
+              <img src="/images/logo-vietruyenam.png" alt="Vietruyenam" className="w-4 h-4 rounded object-cover" />
+              <span>Vietruyenam</span>
+              <span className="text-slate-400 font-normal">&mdash; Ứng dụng viết truyện dài kỳ nối chuỗi</span>
+            </div>
+            <div className="text-slate-400">
+              &copy; {new Date().getFullYear()} Vietruyenam. Bản quyền thuộc về tác giả.
+            </div>
+          </div>
+        </footer>
       </body>
     </html>
   );
