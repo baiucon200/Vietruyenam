@@ -111,7 +111,6 @@ export async function getUserAchievements(userId: string): Promise<AchievementIt
     });
 
     // Số CodexTimelineNote thuộc các mục Codex trong series của user
-    // Tìm các codexEntryId thuộc các series này trước hoặc đếm trực tiếp qua relation
     const codexEntries = await prisma.codexEntry.findMany({
       where: { seriesId: { in: seriesIds } },
       select: { id: true },
@@ -133,6 +132,15 @@ export async function getUserAchievements(userId: string): Promise<AchievementIt
       },
     });
   }
+
+  // Tổng số chữ đã viết từ DailyWritingStat của user
+  const totalWordsStat = await prisma.dailyWritingStat.aggregate({
+    where: { userId },
+    _sum: {
+      wordsWritten: true,
+    },
+  });
+  const totalWordsWritten = totalWordsStat._sum.wordsWritten || 0;
 
   // Danh sách 5 huy hiệu yêu cầu
   const achievements: AchievementItem[] = [
@@ -173,13 +181,13 @@ export async function getUserAchievements(userId: string): Promise<AchievementIt
       unlocked: codexTimelineNotesCount >= 10,
     },
     {
-      id: 'reader-notes-10',
-      title: 'Được độc giả nhớ tên',
-      description: 'Nhận tổng cộng 10 góp ý/thư độc giả gửi qua Hòm thư Đòi Chương.',
-      icon: '💌',
-      current: readerNotesCount,
-      target: 10,
-      unlocked: readerNotesCount >= 10,
+      id: 'words-written-10000',
+      title: 'Bút lực thâm hậu',
+      description: 'Tích lũy viết tổng cộng 10.000 chữ trên hệ thống.',
+      icon: '✍️',
+      current: totalWordsWritten,
+      target: 10000,
+      unlocked: totalWordsWritten >= 10000,
     },
   ];
 

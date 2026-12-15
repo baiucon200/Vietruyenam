@@ -165,17 +165,11 @@ export default function ClientHeader({ user, version }: { user: any; version: st
                       <span>⚡ Thói quen hôm nay</span>
                       <span className="bg-amber-200/70 px-2 py-0.5 rounded-full text-[11px] text-amber-900 font-extrabold">Streak: {statsData.streak} ngày</span>
                     </div>
-                    <div className="grid grid-cols-2 gap-2 text-amber-950 font-medium pt-1">
-                      <div className="bg-white/80 p-2 rounded-lg border border-amber-100">
-                        ⏱️ Online: <span className="font-bold text-amber-700">{statsData.today?.activeMinutes || 0} phút</span>
+                    {(statsData.today?.wordsWritten || 0) > 0 && (
+                      <div className="text-slate-700 bg-white/90 p-2 rounded-lg border border-amber-100 text-[11px] leading-relaxed italic">
+                        💡 {getSuggestionByStyle(statsData.authorStyle)}
                       </div>
-                      <div className="bg-white/80 p-2 rounded-lg border border-amber-100">
-                        ✍️ Viết: <span className="font-bold text-amber-700">{statsData.today?.wordsWritten || 0} chữ</span>
-                      </div>
-                    </div>
-                    <div className="text-slate-700 bg-white/90 p-2 rounded-lg border border-amber-100 text-[11px] leading-relaxed italic">
-                      💡 {getSuggestionByStyle(statsData.authorStyle)}
-                    </div>
+                    )}
                   </div>
                 )}
                 <div className="pt-1 flex flex-col gap-2">
