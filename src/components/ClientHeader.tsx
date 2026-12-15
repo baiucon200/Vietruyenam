@@ -2,10 +2,12 @@
 import { useState, useEffect, useRef } from 'react';
 import { getAiConfig, saveAiConfig, getAiUsage, resetAiUsage, AiConfig, AiUsage } from '@/lib/aiClient';
 import QuickGuideModal from '@/components/workspace/QuickGuideModal';
+import AchievementsPanel from '@/components/AchievementsPanel';
 
 export default function ClientHeader({ user, version }: { user: any; version: string }) {
   const [sOpen, setSOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [isAchievementsOpen, setIsAchievementsOpen] = useState(false);
   const [statsData, setStatsData] = useState<any>(null);
   const [statsLoading, setStatsLoading] = useState(false);
   const [fsz, setFsz] = useState('18px');
@@ -176,7 +178,17 @@ export default function ClientHeader({ user, version }: { user: any; version: st
                     </div>
                   </div>
                 )}
-                <div className="pt-1 flex gap-2">
+                <div className="pt-1 flex flex-col gap-2">
+                  <button
+                    onClick={() => {
+                      setUserMenuOpen(false);
+                      setIsAchievementsOpen(true);
+                    }}
+                    className="w-full text-left px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-xl font-bold transition flex items-center justify-between"
+                  >
+                    <span>🏆 Thành tích cá nhân</span>
+                    <span className="text-xs text-amber-600 font-extrabold">&rarr;</span>
+                  </button>
                   <a href="/api/auth/logout" className="w-full text-center bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 rounded-xl font-bold transition">
                     Đăng xuất
                   </a>
@@ -218,6 +230,10 @@ export default function ClientHeader({ user, version }: { user: any; version: st
       <QuickGuideModal
         isOpen={isGuideModalOpen}
         onClose={() => setIsGuideModalOpen(false)}
+      />
+      <AchievementsPanel
+        isOpen={isAchievementsOpen}
+        onClose={() => setIsAchievementsOpen(false)}
       />
     </header>
   );
