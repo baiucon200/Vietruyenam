@@ -50,7 +50,6 @@ export async function GET(
             publicClues: true,
             anchorChapters: true,
             spoilerLevel: true,
-            // TUYỆT ĐỐI không trả trueNature hay consequenceRule
           },
         },
       },
@@ -60,10 +59,17 @@ export async function GET(
       return NextResponse.json({ error: 'Không tìm thấy bộ truyện hoặc bộ truyện không công khai' }, { status: 404 });
     }
 
+    // Fetch author profile if available
+    const userProfile = await prisma.userProfile.findUnique({
+      where: { userId: series.userId },
+    });
+    const authorName = userProfile?.displayName || series.userId || 'Tác giả';
+
     const safeSeries = {
       id: series.id,
       title: series.title,
       description: series.description,
+      authorName,
       createdAt: series.createdAt,
       updatedAt: series.updatedAt,
       books: series.books
@@ -99,4 +105,5 @@ export async function GET(
     return NextResponse.json({ error: 'Lỗi khi tải bộ truyện công khai' }, { status: 500 });
   }
 }
+
 

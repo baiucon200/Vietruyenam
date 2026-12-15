@@ -107,6 +107,18 @@ model CodexEntry {
   consequenceRule String?
   anchorChapters  String?
   spoilerLevel    String   @default("AUTHOR_ONLY")
+
+  timelineNotes   CodexTimelineNote[]
+}
+
+model CodexTimelineNote {
+  id           String     @id @default(cuid())
+  codexEntryId String
+  codexEntry   CodexEntry @relation(fields: [codexEntryId], references: [id], onDelete: Cascade)
+  chapterId    String?
+  chapterLabel String
+  note         String
+  createdAt    DateTime   @default(now())
 }
 
 model IdeaPost {
