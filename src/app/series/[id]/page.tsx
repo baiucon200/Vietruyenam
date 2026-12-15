@@ -21,7 +21,7 @@ export default function Workspace() {
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [chapterSummary, setChapterSummary] = useState('');
-  const [saveStatus, setSaveStatus] = useState<'Đã lưu' | 'Đang lưu...'>('Đã lưu');
+  const [saveStatus, setSaveStatus] = useState<string>('Đã lưu');
   
   const [isLeftOpen, setIsLeftOpen] = useState(true);
   const [isRightOpen, setIsRightOpen] = useState(false);
@@ -91,6 +91,25 @@ export default function Workspace() {
   // Find & Replace Modal State
   const [isFindReplaceOpen, setIsFindReplaceOpen] = useState(false);
   const [dismissedImportHint, setDismissedImportHint] = useState(false);
+  // Toast notification state for draft restoration & sync
+  const [draftToast, setDraftToast] = useState<string | null>(null);
+  const draftDebounceTimer = useRef<any>(null);
+
+  // Helper to save draft to localStorage immediately / with debounce
+  const persistDraftToLocal = (chId: string, currentTitle: string, currentContent: string, syncedState: boolean) => {
+    if (!chId) return;
+    try {
+      const draftObj = {
+        title: currentTitle,
+        content: currentContent,
+        updatedAt: Date.now(),
+        synced: syncedState,
+      };
+      localStorage.setItem(`vietruyenam_draft_${chId}`, JSON.stringify(draftObj));
+    } catch (e) {
+      console.error('Failed to save draft to localStorage', e);
+    }
+  };
   const [findQuery, setFindQuery] = useState('');
   const [replaceQuery, setReplaceQuery] = useState('');
   const [findMatchCount, setFindMatchCount] = useState<number | null>(null);
@@ -1088,28 +1107,115 @@ export default function Workspace() {
     setIsAiModalOpen(false);
   };
 
+  // 1. Lưu đệm cục bộ ngay khi gõ (onChange của nội dung/tiêu đề chương) với debounce ~300ms
   useEffect(() => {
-    if (!activeCh) return;
+    if (!activeCh || !activeCh.id) return;
+    
+    // Ghi ngay trạng thái `synced: false` vào localStorage khi gõ
+    persistDraftToLocal(activeCh.id, title, content, false);
+
+    if (draftDebounceTimer.current) clearTimeout(draftDebounceTimer.current);
+    draftDebounceTimer.current = setTimeout(() => {
+      persistDraftToLocal(activeCh.id, title, content, false);
+    }, 300);
+
+    return () => {
+      if (draftDebounceTimer.current) clearTimeout(draftDebounceTimer.current);
+    };
+  }, [title, content, activeCh?.id]);
+
+  // 2 & 3. Gọi API lưu chương & Xử lý rớt mạng / đồng bộ
+  const performSaveChapter = async (chId: string, chTitle: string, chContent: string) => {
+    if (!chId) return;
     setSaveStatus('Đang lưu...');
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(async () => {
+    try {
       const res = await fetch('/api/chapters', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: activeCh.id, title, content }),
+        body: JSON.stringify({ id: chId, title: chTitle, content: chContent }),
       });
       if (res.ok) {
         setSaveStatus('Đã lưu');
-        const currentWordCount = content.trim() ? content.trim().split(/\s+/).length : 0;
+        // Thành công: cập nhật synced: true (hoặc xóa key draft)
+        persistDraftToLocal(chId, chTitle, chContent, true);
+        // Hoặc xóa hẳn key draft nếu muốn: localStorage.removeItem(`vietruyenam_draft_${chId}`);
+
+        const currentWordCount = chContent.trim() ? chContent.trim().split(/\s+/).length : 0;
         const deltaWords = currentWordCount - lastSavedWordCountRef.current;
         if (deltaWords > 0) {
           trackStat({ wordsAdded: deltaWords });
           lastSavedWordCountRef.current = currentWordCount;
         }
+      } else {
+        throw new Error('API save failed');
       }
+    } catch (err) {
+      // API lưu thất bại (do rớt mạng hoặc lỗi mạng): chuyển huy hiệu sang màu vàng/cam
+      setSaveStatus('Mất mạng • Đã lưu tạm trên máy');
+      persistDraftToLocal(chId, chTitle, chContent, false);
+    }
+  };
+
+  useEffect(() => {
+    if (!activeCh || !activeCh.id) return;
+    setSaveStatus('Đang lưu...');
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      performSaveChapter(activeCh.id, title, content);
     }, 1500);
     return () => { if (timer.current) clearTimeout(timer.current); };
   }, [title, content]);
+
+  // 3. Khôi phục & Tự đồng bộ khi có mạng lại
+  const checkAndRestoreDraft = (ch: any) => {
+    if (!ch || !ch.id) return;
+    try {
+      const rawDraft = localStorage.getItem(`vietruyenam_draft_${ch.id}`);
+      if (!rawDraft) return;
+
+      const draft = JSON.parse(rawDraft);
+      if (draft && draft.synced === false) {
+        const isDifferent = draft.content !== (ch.content || '') || draft.title !== (ch.title || '');
+        if (isDifferent) {
+          // Khôi phục nội dung vào editor
+          setTitle(draft.title || ch.title || '');
+          setContent(draft.content || ch.content || '');
+          setDraftToast('Đã khôi phục bản nháp chưa đồng bộ trên máy');
+          setTimeout(() => setDraftToast(null), 5000);
+
+          // Kích hoạt lưu lại lên server ngay lập tức
+          performSaveChapter(ch.id, draft.title || ch.title || '', draft.content || ch.content || '');
+        }
+      }
+    } catch (e) {
+      console.error('Error checking local draft:', e);
+    }
+  };
+
+  // Lắng nghe sự kiện online để tự động retry đồng bộ khi mạng phục hồi
+  useEffect(() => {
+    const handleOnlineEvent = () => {
+      if (!activeCh || !activeCh.id) return;
+      try {
+        const rawDraft = localStorage.getItem(`vietruyenam_draft_${activeCh.id}`);
+        if (rawDraft) {
+          const draft = JSON.parse(rawDraft);
+          if (draft && draft.synced === false) {
+            setDraftToast('Mạng đã khôi phục • Đang tự động đồng bộ bản nháp...');
+            setTimeout(() => setDraftToast(null), 4000);
+            performSaveChapter(activeCh.id, draft.title, draft.content);
+          }
+        }
+      } catch (e) {
+        console.error('Error on online sync:', e);
+      }
+    };
+
+    window.addEventListener('online', handleOnlineEvent);
+    return () => {
+      window.removeEventListener('online', handleOnlineEvent);
+    };
+  }, [activeCh]);
 
   const selectCh = (ch: any) => {
     setActiveCh(ch);
@@ -1118,6 +1224,9 @@ export default function Workspace() {
     setContent(chContent);
     setChapterSummary(ch.summary || '');
     lastSavedWordCountRef.current = chContent.trim() ? chContent.trim().split(/\s+/).length : 0;
+
+    // Kiểm tra và khôi phục bản nháp chưa đồng bộ
+    checkAndRestoreDraft(ch);
   };
 
   const saveSum = async () => {
@@ -1891,10 +2000,21 @@ export default function Workspace() {
                     </div>
 
                   <span className="text-slate-400">Số từ: <strong className="text-white">{wordCount}</strong></span>
-                  <span className="bg-emerald-950 text-emerald-400 border border-emerald-800 px-2.5 py-1 rounded-full font-medium">{saveStatus}</span>
+                  <span className={`border px-2.5 py-1 rounded-full font-medium ${
+                    saveStatus.includes('Mất mạng') 
+                      ? 'bg-amber-950 text-amber-300 border-amber-600 animate-pulse' 
+                      : 'bg-emerald-950 text-emerald-400 border-emerald-800'
+                  }`}>
+                    {saveStatus}
+                  </span>
                 </div>
               </div>
-              <div className="flex-1 p-8 min-h-0 flex overflow-hidden">
+              <div className="flex-1 p-8 min-h-0 flex flex-col overflow-hidden relative">
+                {draftToast && (
+                  <div className="absolute top-4 right-8 z-50 bg-amber-600 text-white px-4 py-2 rounded-xl shadow-xl font-medium text-sm flex items-center gap-2 animate-bounce">
+                    ⚠️ {draftToast}
+                  </div>
+                )}
                 <textarea
                   ref={editorTextAreaRef}
                   value={content}
