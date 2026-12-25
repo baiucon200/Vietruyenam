@@ -42,6 +42,7 @@ model Series {
   activities   WritingActivity[]
   readerNotes  ReaderNote[]
   plotThreads  PlotThread[]
+  anchorEvents AnchorEvent[]
 }
 
 model PlotThread {
@@ -80,6 +81,13 @@ model Chapter {
   updatedAt  DateTime          @updatedAt @default(now())
   activities WritingActivity[]
   readerNotes ReaderNote[]
+  authorId       String       @default("default_user")
+  entryType      String       @default("CANON_CORE") // "CANON_CORE" | "SPINOFF" | "FAN_ACT" | "DOSSIER"
+  perspective    String?      // "OMNISCIENT" | "WITNESS" | "RUMOR" | "REDACTED"
+  reliability    String       @default("CONFIRMED") // "CONFIRMED" | "DISPUTED" | "UNVERIFIED"
+  anchorEventId  String?
+  anchorEvent    AnchorEvent? @relation("ChapterAnchorEvent", fields: [anchorEventId], references: [id], onDelete: SetNull)
+  anchoredEvents AnchorEvent[]
 }
 
 model WritingActivity {
@@ -187,6 +195,23 @@ model DailyWritingStat {
   @@index([userId, date])
 }
 
+model AnchorEvent {
+  id          String    @id @default(cuid())
+  seriesId    String
+  series      Series    @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  chapterId   String?
+  chapter     Chapter?  @relation(fields: [chapterId], references: [id], onDelete: SetNull)
+  code        String?   // vd: "ANC-01"
+  title       String
+  summary     String?
+  orderIndex  Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt @default(now())
+  branches    Chapter[] @relation("ChapterAnchorEvent")
+
+  @@index([seriesId, orderIndex])
+  @@index([chapterId])
+}
 
 
 
