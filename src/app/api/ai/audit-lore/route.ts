@@ -1,6 +1,15 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { parseAiConfig, generateAiText } from '@/lib/ai-adapter';
+import { getServerSession } from '@/lib/auth';
+
+async function checkSeriesAccess(seriesId: string, userId: string) {
+  const series = await prisma.series.findFirst({
+    where: { id: seriesId, userId },
+    select: { id: true },
+  });
+  return !!series;
+}
 
 interface AuditIssue {
   severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -58,6 +67,11 @@ function extractJsonPayload(rawText: string): {
 
 export async function POST(request: Request) {
   try {
+    const session = await getServerSession();
+    if (!session?.userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const body = await request.json().catch(() => ({}));
     const {
       seriesId,
@@ -69,6 +83,10 @@ export async function POST(request: Request) {
 
     if (!seriesId || typeof seriesId !== 'string') {
       return NextResponse.json({ error: 'Thiếu seriesId.' }, { status: 400 });
+    }
+
+    if (!(await checkSeriesAccess(seriesId, session.userId))) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
 
     if (!draftText || typeof draftText !== 'string' || !draftText.trim()) {
