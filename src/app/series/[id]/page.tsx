@@ -15,6 +15,7 @@ import CodexTimelineBox from '@/components/workspace/CodexTimelineBox';
 import AnchorAuditBox from '@/components/workspace/AnchorAuditBox';
 import ConsistencyCheckPanel from '@/components/workspace/ConsistencyCheckPanel';
 import { buildAiHeaders } from '@/lib/aiClient';
+import { useAutoSaveDraft } from '@/hooks/useAutoSaveDraft';
 
 export default function Workspace() {
   const { id } = useParams();
@@ -928,127 +929,18 @@ export default function Workspace() {
     setIsAiModalOpen(false);
   };
 
-  // 1. Lưu đệm cục bộ ngay khi gõ (onChange của nội dung/tiêu đề chương) với debounce ~300ms
-  useEffect(() => {
-    if (!activeCh || !activeCh.id) return;
-    
-    // Ghi ngay trạng thái `synced: false` vào localStorage khi gõ
-    persistDraftToLocal(activeCh.id, title, content, false);
-
-    if (draftDebounceTimer.current) clearTimeout(draftDebounceTimer.current);
-    draftDebounceTimer.current = setTimeout(() => {
-      persistDraftToLocal(activeCh.id, title, content, false);
-    }, 300);
-
-    return () => {
-      if (draftDebounceTimer.current) clearTimeout(draftDebounceTimer.current);
-    };
-  }, [title, content, activeCh?.id]);
-
-  // 2 & 3. Gọi API lưu chương & Xử lý rớt mạng / đồng bộ
-  const performSaveChapter = async (chId: string, chTitle: string, chContent: string) => {
-    if (!chId) return;
-    setSaveStatus('Đang lưu...');
-    try {
-      const res = await fetch('/api/chapters', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: chId, title: chTitle, content: chContent }),
-      });
-      if (res.ok) {
-        setSaveStatus('Đã lưu');
-        // Thành công: cập nhật synced: true (hoặc xóa key draft)
-        persistDraftToLocal(chId, chTitle, chContent, true);
-        // Hoặc xóa hẳn key draft nếu muốn: localStorage.removeItem(`vietruyenam_draft_${chId}`);
-
-        const currentWordCount = chContent.trim() ? chContent.trim().split(/\s+/).length : 0;
-        const deltaWords = currentWordCount - lastSavedWordCountRef.current;
-        if (deltaWords > 0) {
-          trackStat({ wordsAdded: deltaWords });
-          lastSavedWordCountRef.current = currentWordCount;
-        }
-      } else {
-        throw new Error('API save failed');
-      }
-    } catch (err) {
-      // API lưu thất bại (do rớt mạng hoặc lỗi mạng): chuyển huy hiệu sang màu vàng/cam
-      setSaveStatus('Mất mạng • Đã lưu tạm trên máy');
-      persistDraftToLocal(chId, chTitle, chContent, false);
-    }
-  };
-
-  useEffect(() => {
-    if (!activeCh || !activeCh.id) return;
-    setSaveStatus('Đang lưu...');
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      performSaveChapter(activeCh.id, title, content);
-    }, 1500);
-    return () => { if (timer.current) clearTimeout(timer.current); };
-  }, [title, content]);
-
-  // 3. Khôi phục & Tự đồng bộ khi có mạng lại
-  const checkAndRestoreDraft = (ch: any) => {
-    if (!ch || !ch.id) return;
-    try {
-      const rawDraft = localStorage.getItem(`vietruyenam_draft_${ch.id}`);
-      if (!rawDraft) return;
-
-      const draft = JSON.parse(rawDraft);
-      if (draft && draft.synced === false) {
-        const isDifferent = draft.content !== (ch.content || '') || draft.title !== (ch.title || '');
-        if (isDifferent) {
-          // Khôi phục nội dung vào editor
-          setTitle(draft.title || ch.title || '');
-          setContent(draft.content || ch.content || '');
-          setDraftToast('Đã khôi phục bản nháp chưa đồng bộ trên máy');
-          setTimeout(() => setDraftToast(null), 5000);
-
-          // Kích hoạt lưu lại lên server ngay lập tức
-          performSaveChapter(ch.id, draft.title || ch.title || '', draft.content || ch.content || '');
-        }
-      }
-    } catch (e) {
-      console.error('Error checking local draft:', e);
-    }
-  };
-
-  // Lắng nghe sự kiện online để tự động retry đồng bộ khi mạng phục hồi
-  useEffect(() => {
-    const handleOnlineEvent = () => {
-      if (!activeCh || !activeCh.id) return;
-      try {
-        const rawDraft = localStorage.getItem(`vietruyenam_draft_${activeCh.id}`);
-        if (rawDraft) {
-          const draft = JSON.parse(rawDraft);
-          if (draft && draft.synced === false) {
-            setDraftToast('Mạng đã khôi phục • Đang tự động đồng bộ bản nháp...');
-            setTimeout(() => setDraftToast(null), 4000);
-            performSaveChapter(activeCh.id, draft.title, draft.content);
-          }
-        }
-      } catch (e) {
-        console.error('Error on online sync:', e);
-      }
-    };
-
-    window.addEventListener('online', handleOnlineEvent);
-    return () => {
-      window.removeEventListener('online', handleOnlineEvent);
-    };
-  }, [activeCh]);
-
-  const selectCh = (ch: any) => {
-    setActiveCh(ch);
-    setTitle(ch.title);
-    const chContent = ch.content || '';
-    setContent(chContent);
-    setChapterSummary(ch.summary || '');
-    lastSavedWordCountRef.current = chContent.trim() ? chContent.trim().split(/\s+/).length : 0;
-
-    // Kiểm tra và khôi phục bản nháp chưa đồng bộ
-    checkAndRestoreDraft(ch);
-  };
+  const { selectCh } = useAutoSaveDraft({
+    activeCh,
+    title,
+    content,
+    setTitle,
+    setContent,
+    setSaveStatus,
+    setDraftToast,
+    setChapterSummary,
+    seriesId: String(id ?? s?.id ?? ''),
+    trackStat,
+  });
 
   const saveSum = async () => {
     if (!activeCh) return;
