@@ -12,7 +12,8 @@ import { SeriesPublicToggle, ChapterPublicToggle } from '@/components/workspace/
 import { removeVietnameseTonesAndLower, getSnippet, getSnippetAroundIndex, computeCodexBacklinks, filterCodexSuggestions } from '@/lib/codexHelpers';
 import CodexDetailModal from '@/components/workspace/CodexDetailModal';
 import CodexTimelineBox from '@/components/workspace/CodexTimelineBox';
-
+import AnchorAuditBox from '@/components/workspace/AnchorAuditBox';
+import { buildAiHeaders } from '@/lib/aiClient';
 
 export default function Workspace() {
   const { id } = useParams();
@@ -2173,7 +2174,17 @@ export default function Workspace() {
 
             ) : (
               <div className="space-y-4">
-                {/* AI Kiểm tra nhất quán chương hiện tại */}
+                <AnchorAuditBox
+  seriesId={s.id}
+  chapterId={activeCh?.id}
+  chapterMeta={activeCh}
+  draftText={activeCh?.content || ''}
+  getAiHeaders={buildAiHeaders}
+  onMetaSaved={(updated: any) => {
+  setActiveCh((prev: any) => (prev ? { ...prev, ...updated } : prev));
+}}
+/>
+                { /* AI Kiểm tra nhất quán chương hiện tại */}
                 <div className="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
                   <div className="flex justify-between items-center">
                     <h3 className="text-xs font-bold text-white uppercase">🔍 Kiểm tra nhất quán AI</h3>
