@@ -1,0 +1,209 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+
+interface AnchorEventItem {
+  id: string;
+  code?: string | null;
+  title: string;
+  summary?: string | null;
+  orderIndex: number;
+}
+
+interface AuditIssueItem {
+  severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+  category: 'CODEX' | 'ANCHOR_EVENT' | 'TIMELINE' | 'PERSPECTIVE';
+  targetName: string;
+  reason: string;
+  suggestion: string;
+}
+
+interface AnchorAuditBoxProps {
+  seriesId: string;
+  draftText: string;
+  getAiHeaders?: () => Record<string, string>;
+}
+
+export default function AnchorAuditBox({
+  seriesId,
+  draftText,
+  getAiHeaders,
+}: AnchorAuditBoxProps) {
+  const [anchors, setAnchors] = useState<AnchorEventItem[]>([]);
+  const [selectedAnchorId, setSelectedAnchorId] = useState<string>('');
+  const [newTitle, setNewTitle] = useState('');
+  const [newCode, setNewCode] = useState('');
+  const [entryType, setEntryType] = useState<'CANON_CORE' | 'SPINOFF' | 'FAN_ACT' | 'DOSSIER'>('CANON_CORE');
+  const [perspective, setPerspective] = useState<'OMNISCIENT' | 'WITNESS' | 'RUMOR' | 'REDACTED'>('OMNISCIENT');
+  const [isLoading, setIsLoading] = useState(false);
+  const [report, setReport] = useState<{ summary: string; issues: AuditIssueItem[] } | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const loadAnchors = async () => {
+    if (!seriesId) return;
+    const res = await fetch(`/api/series/${seriesId}/anchor-events`);
+    if (res.ok) {
+      const data = await res.json();
+      setAnchors(Array.isArray(data) ? data : []);
+    }
+  };
+
+  useEffect(() => {
+    void loadAnchors();
+  }, [seriesId]);
+
+  const handleCreateAnchor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTitle.trim()) return;
+    setErrorMsg(null);
+    const res = await fetch(`/api/series/${seriesId}/anchor-events`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: newTitle.trim(),
+        code: newCode.trim() || undefined,
+        orderIndex: anchors.length,
+      }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      setErrorMsg(err.error || 'Không tạo được mốc neo.');
+      return;
+    }
+    const created = await res.json();
+    setNewTitle('');
+    setNewCode('');
+    await loadAnchors();
+    setSelectedAnchorId(created.id);
+  };
+
+  const handleAudit = async () => {
+    if (!draftText.trim()) {
+      setErrorMsg('Chưa có nội dung chương để đối soát.');
+      return;
+    }
+    setIsLoading(true);
+    setErrorMsg(null);
+    try {
+      const res = await fetch('/api/ai/audit-lore', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(getAiHeaders ? getAiHeaders() : {}),
+        },
+        body: JSON.stringify({
+          seriesId,
+          anchorEventId: selectedAnchorId || undefined,
+          entryType,
+          perspective,
+          draftText,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setErrorMsg(data.error || 'Lỗi khi đối soát Lore.');
+        return;
+      }
+      setReport({
+        summary: data.summary || 'Hoàn tất đối soát.',
+        issues: Array.isArray(data.issues) ? data.issues : [],
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="border border-slate-800 rounded-xl p-3 bg-slate-900/70 space-y-2.5 text-xs">
+      <div className="flex items-center justify-between">
+        <span className="font-bold text-amber-300">⚓ Anchor & Audit Lore</span>
+        <span className="text-[10px] text-slate-400">Không chặn đăng</span>
+      </div>
+
+      <select
+        value={selectedAnchorId}
+        onChange={(e) => setSelectedAnchorId(e.target.value)}
+        className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-slate-200"
+      >
+        <option value="">-- Mốc neo: Tự do / Chưa gắn --</option>
+        {anchors.map((a) => (
+          <option key={a.id} value={a.id}>
+            {a.code ? `[${a.code}] ` : ''}{a.title}
+          </option>
+        ))}
+      </select>
+
+      <div className="grid grid-cols-2 gap-1.5">
+        <select
+          value={entryType}
+          onChange={(e) => setEntryType(e.target.value as any)}
+          className="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-slate-200"
+        >
+          <option value="CANON_CORE">CANON_CORE</option>
+          <option value="SPINOFF">SPINOFF</option>
+          <option value="FAN_ACT">FAN_ACT</option>
+          <option value="DOSSIER">DOSSIER</option>
+        </select>
+        <select
+          value={perspective}
+          onChange={(e) => setPerspective(e.target.value as any)}
+          className="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-slate-200"
+        >
+          <option value="OMNISCIENT">OMNISCIENT</option>
+          <option value="WITNESS">WITNESS</option>
+          <option value="RUMOR">RUMOR</option>
+          <option value="REDACTED">REDACTED</option>
+        </select>
+      </div>
+
+      <form onSubmit={handleCreateAnchor} className="flex gap-1.5">
+        <input
+          value={newCode}
+          onChange={(e) => setNewCode(e.target.value)}
+          placeholder="Mã (ANC-01)"
+          className="w-20 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-slate-200"
+        />
+        <input
+          value={newTitle}
+          onChange={(e) => setNewTitle(e.target.value)}
+          placeholder="Thêm mốc sự kiện..."
+          className="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-slate-200"
+        />
+        <button type="submit" className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold">
+          +
+        </button>
+      </form>
+
+      <button
+        type="button"
+        onClick={handleAudit}
+        disabled={isLoading}
+        className="w-full py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white font-bold transition"
+      >
+        {isLoading ? 'Đang đối soát...' : 'Kiểm tra mâu thuẫn Lore'}
+      </button>
+
+      {errorMsg && <p className="text-rose-400">{errorMsg}</p>}
+
+      {report && (
+        <div className="space-y-1.5 pt-1 border-t border-slate-800">
+          <p className="text-slate-300">{report.summary}</p>
+          {report.issues.length === 0 ? (
+            <p className="text-emerald-400">Không phát hiện mâu thuẫn đáng chú ý.</p>
+          ) : (
+            report.issues.map((issue, idx) => (
+              <div key={idx} className="p-2 rounded-lg bg-slate-950 border border-slate-800 space-y-0.5">
+                <div className="flex justify-between font-semibold text-amber-300">
+                  <span>{issue.targetName}</span>
+                  <span>{issue.severity} · {issue.category}</span>
+                </div>
+                <p className="text-slate-300">{issue.reason}</p>
+                {issue.suggestion && <p className="text-slate-400">Gợi ý: {issue.suggestion}</p>}
+              </div>
+            ))
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
