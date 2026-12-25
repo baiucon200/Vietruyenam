@@ -22,12 +22,23 @@ interface AnchorAuditBoxProps {
   seriesId: string;
   draftText: string;
   getAiHeaders?: () => Record<string, string>;
+  chapterId?: string | null;
+  chapterMeta?: {
+    anchorEventId?: string | null;
+    entryType?: string | null;
+    perspective?: string | null;
+    reliability?: string | null;
+  } | null;
+  onMetaSaved?: (updatedChapter: any) => void;
 }
 
 export default function AnchorAuditBox({
   seriesId,
   draftText,
   getAiHeaders,
+  chapterId,
+  chapterMeta,
+  onMetaSaved,
 }: AnchorAuditBoxProps) {
   const [anchors, setAnchors] = useState<AnchorEventItem[]>([]);
   const [selectedAnchorId, setSelectedAnchorId] = useState<string>('');
@@ -35,7 +46,10 @@ export default function AnchorAuditBox({
   const [newCode, setNewCode] = useState('');
   const [entryType, setEntryType] = useState<'CANON_CORE' | 'SPINOFF' | 'FAN_ACT' | 'DOSSIER'>('CANON_CORE');
   const [perspective, setPerspective] = useState<'OMNISCIENT' | 'WITNESS' | 'RUMOR' | 'REDACTED'>('OMNISCIENT');
+  const [reliability, setReliability] = useState<'CONFIRMED' | 'DISPUTED' | 'UNVERIFIED'>('CONFIRMED');
   const [isLoading, setIsLoading] = useState(false);
+  const [isSavingMeta, setIsSavingMeta] = useState(false);
+  const [metaMsg, setMetaMsg] = useState<{ text: string; isError: boolean } | null>(null);
   const [report, setReport] = useState<{ summary: string; issues: AuditIssueItem[] } | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -51,6 +65,27 @@ export default function AnchorAuditBox({
   useEffect(() => {
     void loadAnchors();
   }, [seriesId]);
+
+  useEffect(() => {
+    if (chapterMeta) {
+      setSelectedAnchorId(chapterMeta.anchorEventId || '');
+      if (chapterMeta.entryType && ['CANON_CORE', 'SPINOFF', 'FAN_ACT', 'DOSSIER'].includes(chapterMeta.entryType)) {
+        setEntryType(chapterMeta.entryType as any);
+      }
+      if (chapterMeta.perspective && ['OMNISCIENT', 'WITNESS', 'RUMOR', 'REDACTED'].includes(chapterMeta.perspective)) {
+        setPerspective(chapterMeta.perspective as any);
+      }
+      if (chapterMeta.reliability && ['CONFIRMED', 'DISPUTED', 'UNVERIFIED'].includes(chapterMeta.reliability)) {
+        setReliability(chapterMeta.reliability as any);
+      }
+    } else {
+      setSelectedAnchorId('');
+      setEntryType('CANON_CORE');
+      setPerspective('OMNISCIENT');
+      setReliability('CONFIRMED');
+    }
+    setMetaMsg(null);
+  }, [chapterId, chapterMeta]);
 
   const handleCreateAnchor = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -77,6 +112,41 @@ export default function AnchorAuditBox({
     setSelectedAnchorId(created.id);
   };
 
+  const handleSaveMeta = async () => {
+    if (!chapterId) {
+      setMetaMsg({ text: 'Chưa chọn chương để lưu.', isError: true });
+      return;
+    }
+    setIsSavingMeta(true);
+    setMetaMsg(null);
+    try {
+      const res = await fetch('/api/chapters', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: chapterId,
+          anchorEventId: selectedAnchorId || null,
+          entryType,
+          perspective,
+          reliability,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setMetaMsg({ text: data.error || 'Lỗi khi lưu neo chương.', isError: true });
+        return;
+      }
+      setMetaMsg({ text: 'Lưu neo chương thành công!', isError: false });
+      if (onMetaSaved) {
+        onMetaSaved(data);
+      }
+    } catch (err) {
+      setMetaMsg({ text: 'Lỗi kết nối khi lưu neo chương.', isError: true });
+    } finally {
+      setIsSavingMeta(false);
+    }
+  };
+
   const handleAudit = async () => {
     if (!draftText.trim()) {
       setErrorMsg('Chưa có nội dung chương để đối soát.');
@@ -96,6 +166,7 @@ export default function AnchorAuditBox({
           anchorEventId: selectedAnchorId || undefined,
           entryType,
           perspective,
+          reliability,
           draftText,
         }),
       });
@@ -133,7 +204,7 @@ export default function AnchorAuditBox({
         ))}
       </select>
 
-      <div className="grid grid-cols-2 gap-1.5">
+      <div className="grid grid-cols-3 gap-1.5">
         <select
           value={entryType}
           onChange={(e) => setEntryType(e.target.value as any)}
@@ -154,7 +225,33 @@ export default function AnchorAuditBox({
           <option value="RUMOR">RUMOR</option>
           <option value="REDACTED">REDACTED</option>
         </select>
+        <select
+          value={reliability}
+          onChange={(e) => setReliability(e.target.value as any)}
+          className="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-slate-200"
+        >
+          <option value="CONFIRMED">CONFIRMED</option>
+          <option value="DISPUTED">DISPUTED</option>
+          <option value="UNVERIFIED">UNVERIFIED</option>
+        </select>
       </div>
+
+      <div className="flex gap-1.5">
+        <button
+          type="button"
+          onClick={handleSaveMeta}
+          disabled={isSavingMeta}
+          className="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold transition"
+        >
+          {isSavingMeta ? 'Đang lưu...' : '💾 Lưu neo chương'}
+        </button>
+      </div>
+
+      {metaMsg && (
+        <p className={metaMsg.isError ? 'text-rose-400' : 'text-emerald-400'}>
+          {metaMsg.text}
+        </p>
+      )}
 
       <form onSubmit={handleCreateAnchor} className="flex gap-1.5">
         <input

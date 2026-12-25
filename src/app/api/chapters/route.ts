@@ -2,6 +2,10 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from '@/lib/auth';
 
+const VALID_ENTRY_TYPES = ['CANON_CORE', 'SPINOFF', 'FAN_ACT', 'DOSSIER'];
+const VALID_PERSPECTIVES = ['OMNISCIENT', 'WITNESS', 'RUMOR', 'REDACTED'];
+const VALID_RELIABILITIES = ['CONFIRMED', 'DISPUTED', 'UNVERIFIED'];
+
 async function checkBookAccess(bookId: string, userId: string) {
   const book = await prisma.book.findUnique({
     where: { id: bookId },
@@ -85,7 +89,18 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 });
     }
 
-    const { id, title, content, summary, orderIndex, isPublic } = await request.json();
+    const {
+      id,
+      title,
+      content,
+      summary,
+      orderIndex,
+      isPublic,
+      anchorEventId,
+      entryType,
+      perspective,
+      reliability,
+    } = await request.json();
     if (!id) {
       return NextResponse.json({ error: 'Thiếu ID chương' }, { status: 400 });
     }
@@ -100,6 +115,34 @@ export async function PUT(request: Request) {
       include: { book: true },
     });
 
+    if (!chapterRecord) {
+      return NextResponse.json({ error: 'Không tìm thấy chương' }, { status: 404 });
+    }
+
+    let normalizedAnchorId: string | null | undefined = undefined;
+    if (anchorEventId !== undefined) {
+      if (anchorEventId === null || anchorEventId === '') {
+        normalizedAnchorId = null;
+      } else if (typeof anchorEventId === 'string') {
+        const seriesId = chapterRecord.book?.seriesId;
+        const foundAnchor = await prisma.anchorEvent.findFirst({
+          where: {
+            id: anchorEventId,
+            ...(seriesId ? { seriesId } : {}),
+          },
+          select: { id: true },
+        });
+        if (!foundAnchor) {
+          return NextResponse.json({ error: 'Mốc neo không hợp lệ' }, { status: 400 });
+        }
+        normalizedAnchorId = anchorEventId;
+      }
+    }
+
+    const validEntryType = VALID_ENTRY_TYPES.includes(entryType) ? entryType : undefined;
+    const validPerspective = VALID_PERSPECTIVES.includes(perspective) ? perspective : undefined;
+    const validReliability = VALID_RELIABILITIES.includes(reliability) ? reliability : undefined;
+
     const chapter = await prisma.chapter.update({
       where: { id },
       data: {
@@ -108,6 +151,10 @@ export async function PUT(request: Request) {
         ...(summary !== undefined && { summary }),
         ...(orderIndex !== undefined && { orderIndex }),
         ...(isPublic !== undefined && { isPublic }),
+        ...(normalizedAnchorId !== undefined && { anchorEventId: normalizedAnchorId }),
+        ...(validEntryType !== undefined && { entryType: validEntryType }),
+        ...(validPerspective !== undefined && { perspective: validPerspective }),
+        ...(validReliability !== undefined && { reliability: validReliability }),
       },
     });
 
