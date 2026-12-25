@@ -169,6 +169,16 @@ export default function HomePage() {
                 {copiedChallenge ? '✓ Đã chép' : '📋 Sao chép'}
               </button>
             </div>
+            {/* Link đến Ruye Studio */}
+            <div className="mt-4 pt-4 border-t border-amber-100 flex items-center justify-between">
+              <span className="text-xs text-slate-600 font-medium">✨ Đồng sáng tác với AI Ruye:</span>
+              <Link
+                href="/studio"
+                className="bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1.5"
+              >
+                🤖 Đồng sáng tác cùng Ruye →
+              </Link>
+            </div>
           </div>
 
           <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-6 shadow-sm">

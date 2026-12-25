@@ -1,11 +1,9 @@
-import { defineConfig } from '@prisma/config';
+import path from 'node:path';
+import type { PrismaConfig } from 'prisma';
 
-export default defineConfig({
-  schema: 'prisma/schema.prisma',
-  datasource: {
-    url: 'file:./dev.db',
-  },
-});
+export default {
+  schema: path.join('prisma', 'schema.prisma'),
+} satisfies PrismaConfig;
 
 
 
