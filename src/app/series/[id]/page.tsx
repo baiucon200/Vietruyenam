@@ -1,6 +1,6 @@
 ﻿'use client';
 import WorkspaceModals from "@/components/workspace/WorkspaceModals";
-
+import RightSidebarPanel, { type RightTabKey } from '@/components/workspace/RightSidebarPanel';
 import { useMemo } from 'react';
 
 import { useState, useEffect, useRef } from 'react';
@@ -1747,318 +1747,97 @@ export default function Workspace() {
           )}
         </div>
 
-        {/* Cột phải: drawer/overlay trên màn hình hẹp (< md), cột drawer bên phải trên màn hình rộng (md/lg trở lên) */}
-        {isRightOpen && (
-          <div className="fixed inset-0 z-40 bg-black/40 md:hidden" onClick={() => setIsRightOpen(false)} />
-        )}
-        <div className={`
-          ${isRightOpen 
-            ? 'fixed md:relative inset-y-0 right-0 z-50 w-72 sm:w-80 md:w-60 lg:w-[30%] shadow-2xl md:shadow-none translate-x-0' 
-            : 'w-0 overflow-hidden p-0 border-0 translate-x-full md:translate-x-0'} 
-          transition-all duration-200 bg-slate-900/95 md:bg-slate-900/60 border-l border-slate-800 flex flex-col overflow-hidden
-        `}>
-          <div className="flex border-b border-slate-800 bg-slate-950 shrink-0 items-center justify-between px-2">
-            <div className="flex flex-1">
-              <button onClick={() => setRightTab('summary')} className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${rightTab === 'summary' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>📑 Tóm Tắt</button>
-              <button onClick={() => setRightTab('continue')} className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${rightTab === 'continue' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>✍️ Viết tiếp</button>
-              <button onClick={() => setRightTab('comic')} className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${rightTab === 'comic' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>🎨 Truyện tranh</button>
-              <button onClick={() => setRightTab('codex')} className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${rightTab === 'codex' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>📜 Codex ({s?.codexEntries?.length || 0})</button>
-              <button onClick={() => setRightTab('plot-threads')} className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${rightTab === 'plot-threads' ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900' : 'text-slate-400'}`}>🪡 Sổ Nợ</button>
-            </div>
-            <button
-              onClick={() => setIsRightOpen(false)}
-              className="text-slate-400 hover:text-white px-2.5 py-1 text-sm font-bold"
-              title="Đóng cột phải"
-            >
-              &times;
-            </button>
-          </div>
-
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
-            {rightTab === 'summary' ? (
-              activeCh ? (
-                <div className="space-y-3 bg-slate-950 border border-slate-800 rounded-2xl p-4 shadow">
-                  <div className="flex justify-between items-center">
-                    <h3 className="text-sm font-bold text-white">Tóm Tắt: {activeCh.title}</h3>
-                    <button
-                      onClick={handleAiSummarizeChapter}
-                      disabled={isAiLoading}
-                      className="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 shadow disabled:opacity-50"
-                    >
-                      {isAiLoading ? '🤖 Đang tóm tắt...' : '✨ AI Tóm tắt chương này'}
-                    </button>
-                  </div>
-                  <textarea ref={summaryScrollRef} value={chapterSummary} onChange={e => setChapterSummary(e.target.value)} rows={6} className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-amber-500 resize-none leading-relaxed" />
-                  <button onClick={saveSum} disabled={isAiLoading} className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold py-2 rounded-xl text-xs transition disabled:opacity-50">💾 Lưu Tóm Tắt</button>
-                </div>
-              ) : <div className="text-center py-10 text-slate-500 text-xs">Chưa chọn chương</div>
-            ) : rightTab === 'plot-threads' ? (
-              activeCh ? (
-                <div className="space-y-4 bg-slate-950 border border-slate-800 rounded-2xl p-4 shadow">
-                  <h3 className="text-sm font-bold text-white flex items-center gap-2">✍️ AI Viết tiếp mạch truyện</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    AI sẽ tự động đọc 800 chữ cuối chương, tóm tắt các tập trước, các chương trước và lọc thông tin Codex để viết tiếp mạch văn liền mạch.
-                  </p>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-slate-300">Gợi ý cảnh tiếp theo (tùy chọn)</label>
-                    <input
-                      type="text"
-                      placeholder="Ví dụ: Nhân vật A rút kiếm đối đầu với kẻ thù..."
-                      value={aiInstruction}
-                      onChange={(e) => setAiInstruction(e.target.value)}
-                      className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500"
-                    />
-                  </div>
-                  <button
-                    onClick={handleAiContinue}
-                    disabled={isAiContinueLoading}
-                    className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 rounded-xl text-xs transition shadow flex items-center justify-center gap-2 disabled:opacity-50"
-                  >
-                    {isAiContinueLoading ? '🤖 AI đang viết tiếp...' : '✨ Viết tiếp mạch truyện'}
-                  </button>
-
-                  {aiContinueResult && (
-                    <div className="space-y-3 pt-3 border-t border-slate-800">
-                      <div className="flex justify-between items-center">
-                        <span className="text-xs font-bold text-amber-400">📖 Đoạn AI vừa viết:</span>
-                        <span className="text-[10px] text-slate-400">{aiContinueResult.split(/\s+/).length} từ</span>
-                      </div>
-                      <div ref={continueScrollRef} className="bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 font-serif leading-relaxed max-h-60 overflow-y-auto whitespace-pre-wrap">
-                        {aiContinueResult}
-                      </div>
-                      <div className="flex gap-2">
-                        <button
-                          onClick={handleInsertAiContent}
-                          disabled={isAiContinueLoading}
-                          className="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-xl text-xs transition shadow disabled:opacity-50"
-                        >
-                          📥 Chèn vào bản thảo
-                        </button>
-                        <button
-                          onClick={handleAiContinue}
-                          disabled={isAiContinueLoading}
-                          className="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold py-2 rounded-xl text-xs transition border border-slate-700 disabled:opacity-50"
-                        >
-                          🔄 Viết lại
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ) : <div className="text-center py-10 text-slate-500 text-xs">Chưa chọn chương</div>
-            ) : rightTab === 'comic' ? (
-              activeCh ? (
-                <div className="space-y-4 bg-slate-950 border border-slate-800 rounded-2xl p-4 shadow">
-                  <h3 className="text-sm font-bold text-white flex items-center gap-2">🎨 Chuyển cảnh sang Truyện tranh</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    AI sẽ chuyển đoạn văn đang bôi đen trong khung soạn thảo (hoặc đoạn cuối/toàn bộ chương nếu không bôi đen) thành danh sách phân cảnh truyện tranh chi tiết.
-                  </p>
-                  <button
-                    onClick={handleGenerateComicScript}
-                    disabled={isComicLoading}
-                    className="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 rounded-xl text-xs transition shadow flex items-center justify-center gap-2 disabled:opacity-50"
-                  >
-                    {isComicLoading ? '🤖 AI đang tạo phân cảnh...' : '✨ Tạo phân cảnh truyện tranh'}
-                  </button>
-
-                  {comicScriptResult && (
-                    <div className="space-y-3 pt-3 border-t border-slate-800">
-                      <div className="flex justify-between items-center">
-                        <span className="text-xs font-bold text-amber-400">📖 Phân cảnh truyện tranh:</span>
-                        <button
-                          onClick={() => {
-                            navigator.clipboard.writeText(comicScriptResult);
-                            alert('Đã sao chép kịch bản truyện tranh vào clipboard!');
-                          }}
-                          disabled={isComicLoading}
-                          className="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2 py-1 rounded font-medium disabled:opacity-50"
-                        >
-                          📋 Sao chép
-                        </button>
-                      </div>
-                      <div ref={comicScrollRef} className="bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 font-serif leading-relaxed max-h-80 overflow-y-auto whitespace-pre-wrap">
-                        {comicScriptResult}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ) : <div className="text-center py-10 text-slate-500 text-xs">Chưa chọn chương</div>
-
-            ) : (
-              <div className="space-y-4">
-                <AnchorAuditBox
-  seriesId={s.id}
-  chapterId={activeCh?.id}
-  chapterMeta={activeCh}
-  draftText={activeCh?.content || ''}
+        <RightSidebarPanel
+  seriesId={String(id ?? s?.id ?? '')}
+  series={s}
+  activeChapter={activeCh}
+  content={content}
+  isRightOpen={isRightOpen}
+  onCloseRight={() => setIsRightOpen(false)}
+  rightTab={rightTab}
+  onChangeRightTab={setRightTab}
+  chapterSummary={chapterSummary}
+  onChangeChapterSummary={setChapterSummary}
+  isAiLoading={isAiLoading}
+  onAiSummarizeChapter={handleAiSummarizeChapter}
+  onSaveSummary={saveSum}
+  summaryScrollRef={summaryScrollRef}
+  aiInstruction={aiInstruction}
+  onChangeAiInstruction={setAiInstruction}
+  aiContinueResult={aiContinueResult}
+  isAiContinueLoading={isAiContinueLoading}
+  onAiContinue={handleAiContinue}
+  onInsertAiContent={handleInsertAiContent}
+  continueScrollRef={continueScrollRef}
+  comicScriptResult={comicScriptResult}
+  isComicLoading={isComicLoading}
+  onGenerateComicScript={handleGenerateComicScript}
+  comicScrollRef={comicScrollRef}
+  apiKey={apiKey}
   getAiHeaders={buildAiHeaders}
-  onMetaSaved={(updated: any) => {
-  setActiveCh((prev: any) => (prev ? { ...prev, ...updated } : prev));
-}}
+  onOpenAiModal={() => setIsAiModalOpen(true)}
+  onChapterMetaSaved={(updated: any) => {
+    setActiveCh((prev: any) => (prev ? { ...prev, ...updated } : prev));
+  }}
+  onTrackStat={trackStat}
+  onReloadSeries={load}
+  editingCodexId={editingCodexId}
+  onCancelEditCodex={() => {
+    setEditingCodexId(null);
+    setCName('');
+    setCAliases('');
+    setCDesc('');
+    setCPronouns('');
+    setCStatus('');
+  }}
+  cCat={cCat}
+  onChangeCCat={setCCat}
+  cName={cName}
+  onChangeCName={setCName}
+  cAliases={cAliases}
+  onChangeCAliases={setCAliases}
+  cDesc={cDesc}
+  onChangeCDesc={setCDesc}
+  cPronouns={cPronouns}
+  onChangeCPronouns={setCPronouns}
+  cStatus={cStatus}
+  onChangeCStatus={setCStatus}
+  cAvatarUrl={cAvatarUrl}
+  onChangeCAvatarUrl={setCAvatarUrl}
+  isUploadingAvatar={isUploadingAvatar}
+  codexAvatarInputRef={codexAvatarInputRef}
+  onAvatarUpload={handleAvatarUpload}
+  onSaveCodex={saveCodex}
+  onEditCodex={(c: any) => {
+    setEditingCodexId(c.id);
+    setCCat(c.category);
+    setCName(c.name);
+    setCAliases(c.aliases || '');
+    setCDesc(c.description || '');
+    setCPronouns(c.pronounsRule || '');
+    setCStatus(c.statusNote || '');
+    setCAvatarUrl(c.avatarUrl || '');
+  }}
+  onDeleteCodex={async (codexId: string) => {
+    if (confirm('Xóa?')) {
+      await fetch(`/api/codex?id=${codexId}`, { method: 'DELETE' });
+      load();
+    }
+  }}
+  seriesChaptersList={seriesChaptersList}
+  codexBacklinksMap={codexBacklinksMap}
+  onOpenCodexBacklinks={setSelectedCodexForBacklinks}
+  onSelectChapter={selectCh}
 />
-                <ConsistencyCheckPanel
-                  seriesId={id ?? s?.id ?? ''}
-                  activeChapter={activeCh}
-                  content={content}
-                  chapterSummary={chapterSummary}
-                  seriesCodex={s?.codexEntries || s?.codex || []}
-                  apiKey={apiKey}
-                  setIsAiModalOpen={setIsAiModalOpen}
-                  trackStat={trackStat}
-                  loadSeries={load}
-                />
 
-
-
-
-
-
-
-                <form onSubmit={saveCodex} className="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
-                  <h3 className="text-xs font-bold text-white uppercase flex justify-between">
-                    <span>{editingCodexId ? 'Sửa Codex' : 'Thêm Codex'}</span>
-                    {editingCodexId && <button type="button" onClick={() => { setEditingCodexId(null); setCName(''); setCAliases(''); setCDesc(''); setCPronouns(''); setCStatus(''); }} className="text-[10px] text-slate-400 underline">Hủy</button>}
-                  </h3>
-                  <div className="grid grid-cols-2 gap-2">
-                    <select value={cCat} onChange={e => setCCat(e.target.value)} className="bg-slate-900 border border-slate-800 rounded-xl px-2 py-1.5 text-xs text-white">
-                      <option value="CHARACTER">Nhân vật</option>
-                      <option value="LOCATION">Địa điểm</option>
-                      <option value="ITEM">Vật phẩm</option>
-                      <option value="RULE">Quy tắc</option>
-                    </select>
-                    <input type="text" placeholder="Tên *" value={cName} onChange={e => setCName(e.target.value)} className="bg-slate-900 border border-slate-800 rounded-xl px-2 py-1.5 text-xs text-white" />
-                  </div>
-                  <input type="text" placeholder="Bí danh (Aliases)" value={cAliases} onChange={e => setCAliases(e.target.value)} className="w-full bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white" />
-                  <textarea placeholder="Mô tả..." value={cDesc} onChange={e => setCDesc(e.target.value)} rows={2} className="w-full bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white resize-none" />
-                  <input type="text" placeholder="Quy tắc xưng hô (Pronouns Rule)" value={cPronouns} onChange={e => setCPronouns(e.target.value)} className="w-full bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white" />
-                  <input type="text" placeholder="Trạng thái hiện tại (Status Note)" value={cStatus} onChange={e => setCStatus(e.target.value)} className="w-full bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-white" />
-
-                  <div className="space-y-1.5 pt-1">
-                    <label className="text-[11px] font-semibold text-slate-300">Ảnh đại diện (Avatar, &lt;= 2MB)</label>
-                    <div className="flex items-center gap-2">
-                      <input
-                        ref={codexAvatarInputRef}
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={handleAvatarUpload}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => codexAvatarInputRef.current?.click()}
-                        disabled={isUploadingAvatar}
-                        className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-medium transition disabled:opacity-50"
-                      >
-                        {isUploadingAvatar ? '⏳ Đang tải ảnh...' : '📷 Chọn ảnh đại diện'}
-                      </button>
-                      {cAvatarUrl && (
-                        <div className="flex items-center gap-2">
-                          <img src={cAvatarUrl} alt="Avatar preview" className="w-8 h-8 rounded-full object-cover border border-slate-700" />
-                          <button type="button" onClick={() => setCAvatarUrl('')} className="text-[10px] text-red-400 hover:underline">Xóa</button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <button type="submit" className="w-full bg-amber-500 text-slate-950 font-semibold py-2 rounded-xl text-xs">{editingCodexId ? 'Cập Nhật' : 'Thêm Vào Sổ Tay'}</button>
-                </form>
-
-                <div className="space-y-3">
-                  {s.codexEntries.map((c: any) => (
-                    <div key={c.id} className="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-                      <div className="flex justify-between items-center">
-                        <span className="text-[10px] uppercase font-bold bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-full">{c.category}</span>
-                        <div className="flex gap-2">
-                          <button onClick={() => { setEditingCodexId(c.id); setCCat(c.category); setCName(c.name); setCAliases(c.aliases || ''); setCDesc(c.description || ''); setCPronouns(c.pronounsRule || ''); setCStatus(c.statusNote || ''); setCAvatarUrl(c.avatarUrl || ''); }} className="text-[10px] text-slate-400">✏️</button>
-                          <button onClick={async () => { if(confirm('Xóa?')) { await fetch(`/api/codex?id=${c.id}`, {method:'DELETE'}); load(); }}} className="text-[10px] text-red-400">🗑️</button>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        {c.avatarUrl && (
-                          <img src={c.avatarUrl} alt={c.name} className="w-10 h-10 rounded-full object-cover border border-slate-700 shrink-0 shadow" />
-                        )}
-                        <div className="flex-1 min-w-0">
-                          <h4 className="text-sm font-bold text-white truncate">{c.name} {c.aliases && <span className="text-amber-400/80 font-normal text-xs">({c.aliases})</span>}</h4>
-                        </div>
-                      </div>
-                      {c.description && <p className="text-xs text-slate-300 line-clamp-3">{c.description}</p>}
-                      <div className="text-[11px] text-slate-400 space-y-0.5 pt-1 border-t border-slate-800">
-                        {c.pronounsRule && <div>💬 Xưng hô: <span className="text-slate-300">{c.pronounsRule}</span></div>}
-                        {c.statusNote && <div>📌 Trạng thái: <span className="text-slate-300">{c.statusNote}</span></div>}
-                      </div>
-                      {/* Mốc biến cố theo chương (Dòng thời gian tối giản) */}
-                      <CodexTimelineBox codexEntryId={c.id} seriesChapters={seriesChaptersList} />
-
-                      {/* 2. Backlinks tự động: "Xuất hiện trong bản thảo (N chương)" */}
-                      {(() => {
-                        const links = codexBacklinksMap.get(c.id) || [];
-                        return (
-                          <div className="pt-2 mt-2 border-t border-slate-800/80">
-                            <button
-                              type="button"
-                              onClick={() => setSelectedCodexForBacklinks({ entry: c, links })}
-                              className="w-full text-left bg-slate-900/60 hover:bg-slate-900 border border-slate-800 hover:border-amber-500/40 rounded-xl p-2 transition flex items-center justify-between text-xs group"
-                            >
-                              <span className="font-semibold text-amber-400/90 group-hover:text-amber-300 flex items-center gap-1.5">
-                                🔗 Xuất hiện trong bản thảo ({links.length} chương)
-                              </span>
-                              <span className="text-[10px] text-slate-400 group-hover:underline">Xem tất cả &rarr;</span>
-                            </button>
-                            {links.length > 0 && (
-                              <div className="mt-2 space-y-1.5 max-h-36 overflow-y-auto pr-1">
-                                {links.slice(0, 3).map((l, idx) => (
-                                  <div
-                                    key={idx}
-                                    onClick={() => {
-                                      selectCh(l.chapter);
-                                      setIsRightOpen(false);
-                                    }}
-                                    className="bg-slate-900 hover:bg-slate-855 border border-slate-800 hover:border-amber-500/30 rounded-lg p-2 text-xs cursor-pointer transition space-y-0.5"
-                                    title="Bấm để chuyển tới chương này"
-                                  >
-                                    <div className="text-[10px] font-bold text-amber-400/90 truncate">
-                                      {l.bookTitle} &rsaquo; {l.chapter.title}
-                                    </div>
-                                    <p className="text-[11px] text-slate-300 italic line-clamp-1">
-                                      &ldquo;{l.snippet}&rdquo;
-                                    </p>
-                                  </div>
-                                ))}
-                                {links.length > 3 && (
-                                  <button
-                                    type="button"
-                                    onClick={() => setSelectedCodexForBacklinks({ entry: c, links })}
-                                    className="w-full text-center text-[10px] text-slate-400 hover:text-amber-400 py-1"
-                                  >
-                                    + Xem thêm {links.length - 3} chương khác...
-                                  </button>
-                                )}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })()}
-                    </div>
-                  ))}
-                </div>
-      {/* 2 Modals / Dialogs phụ trợ: Chi tiết Backlinks, v.v. */}
-      {/* 1. Modal Chi tiết Backlinks của 1 mục Codex */}
-      <CodexDetailModal
-        selectedCodex={selectedCodexForBacklinks}
-        onClose={() => setSelectedCodexForBacklinks(null)}
-        onSelectChapter={(ch) => {
-          selectCh(ch);
-          setIsRightOpen(false);
-        }}
-      />
-
-
-
-
-              </div>
-            )}
-          </div>
-        </div>
+<CodexDetailModal
+  selectedCodex={selectedCodexForBacklinks}
+  onClose={() => setSelectedCodexForBacklinks(null)}
+  onSelectChapter={(ch) => {
+    selectCh(ch);
+    setIsRightOpen(false);
+  }}
+/>
       </div>
     </div>
   );
