@@ -50,7 +50,7 @@ export default function AnchorAuditBox({
   const [isLoading, setIsLoading] = useState(false);
   const [isSavingMeta, setIsSavingMeta] = useState(false);
   const [metaMsg, setMetaMsg] = useState<{ text: string; isError: boolean } | null>(null);
-  const [report, setReport] = useState<{ summary: string; issues: AuditIssueItem[] } | null>(null);
+  const [report, setReport] = useState<{ summary: string; issues: any[] } | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadAnchors = async () => {
@@ -147,13 +147,24 @@ export default function AnchorAuditBox({
     }
   };
 
+  const [activeModal, setActiveModal] = useState<'NONE' | 'AUDIT' | 'TWISTS' | 'BRIEF'>('NONE');
+  const [tokenLog, setTokenLog] = useState<string | null>(null);
+  const [twistsReport, setTwistsReport] = useState<{ summary: string; twists: any[] } | null>(null);
+  const [briefReport, setBriefReport] = useState<{ metaSuggestion: string; sceneBrief: string } | null>(null);
+
+  const estimateTokens = (text: string) => Math.round(text.length / 4);
+
   const handleAudit = async () => {
-    if (!draftText.trim()) {
-      setErrorMsg('Chưa có nội dung chương để đối soát.');
-      return;
-    }
     setIsLoading(true);
     setErrorMsg(null);
+    setActiveModal('AUDIT');
+    setReport(null);
+    setTokenLog(null);
+
+    const sliced = draftText.slice(0, 10000);
+    const est = estimateTokens(sliced);
+    const start = Date.now();
+
     try {
       const res = await fetch('/api/ai/audit-lore', {
         method: 'POST',
@@ -167,10 +178,12 @@ export default function AnchorAuditBox({
           entryType,
           perspective,
           reliability,
-          draftText,
+          draftText: sliced,
         }),
       });
       const data = await res.json().catch(() => ({}));
+      const duration = Date.now() - start;
+
       if (!res.ok) {
         setErrorMsg(data.error || 'Lỗi khi đối soát Lore.');
         return;
@@ -179,10 +192,107 @@ export default function AnchorAuditBox({
         summary: data.summary || 'Hoàn tất đối soát.',
         issues: Array.isArray(data.issues) ? data.issues : [],
       });
+      setTokenLog(`Action: [Soi mâu thuẫn] | Token ước lượng: ~${est} | Thời gian: ${duration}ms`);
     } finally {
       setIsLoading(false);
     }
   };
+
+  const handleTwists = async () => {
+    if (!selectedAnchorId) {
+      setErrorMsg('Vui lòng chọn mốc neo trước.');
+      return;
+    }
+    setIsLoading(true);
+    setErrorMsg(null);
+    setActiveModal('TWISTS');
+    setTwistsReport(null);
+    setTokenLog(null);
+
+    const sliced = draftText.slice(0, 8000);
+    const est = estimateTokens(sliced);
+    const start = Date.now();
+
+    try {
+      const res = await fetch('/api/ai/plot-twists', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(getAiHeaders ? getAiHeaders() : {}),
+        },
+        body: JSON.stringify({
+          seriesId,
+          anchorEventId: selectedAnchorId,
+          entryType,
+          perspective,
+          draftText: sliced,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      const duration = Date.now() - start;
+
+      if (!res.ok) {
+        setErrorMsg(data.error || 'Lỗi khi gợi ý nút thắt.');
+        return;
+      }
+      setTwistsReport({
+        summary: data.summary || 'Gợi ý nút thắt thành công.',
+        twists: Array.isArray(data.twists) ? data.twists : [],
+      });
+      setTokenLog(`Action: [Gợi ý 2-3 nút thắt] | Token ước lượng: ~${est} | Thời gian: ${duration}ms`);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleBrief = async () => {
+    if (!selectedAnchorId) {
+      setErrorMsg('Vui lòng chọn mốc neo trước.');
+      return;
+    }
+    setIsLoading(true);
+    setErrorMsg(null);
+    setActiveModal('BRIEF');
+    setBriefReport(null);
+    setTokenLog(null);
+
+    const sliced = draftText.slice(0, 8000);
+    const est = estimateTokens(sliced);
+    const start = Date.now();
+
+    try {
+      const res = await fetch('/api/ai/scene-brief', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(getAiHeaders ? getAiHeaders() : {}),
+        },
+        body: JSON.stringify({
+          seriesId,
+          anchorEventId: selectedAnchorId,
+          entryType,
+          perspective,
+          draftText: sliced,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      const duration = Date.now() - start;
+
+      if (!res.ok) {
+        setErrorMsg(data.error || 'Lỗi khi sinh Scene Brief.');
+        return;
+      }
+      setBriefReport({
+        metaSuggestion: data.metaSuggestion || '',
+        sceneBrief: data.sceneBrief || '',
+      });
+      setTokenLog(`Action: [Scene Brief] | Token ước lượng: ~${est} | Thời gian: ${duration}ms`);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const isAnchorMissing = !selectedAnchorId;
 
   return (
     <div className="border border-slate-800 rounded-xl p-3 bg-slate-900/70 space-y-2.5 text-xs">
@@ -271,14 +381,59 @@ export default function AnchorAuditBox({
         </button>
       </form>
 
-      <button
-        type="button"
-        onClick={handleAudit}
-        disabled={isLoading}
-        className="w-full py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white font-bold transition"
-      >
-        {isLoading ? 'Đang đối soát...' : 'Kiểm tra mâu thuẫn Lore'}
-      </button>
+      {/* Cụm 3 nút BTV AI cố định (V1 Ycotloi) */}
+      <div className="pt-2 border-t border-slate-800 space-y-1.5">
+        <span className="text-[11px] text-slate-400 font-semibold block">Biên tập viên AI cố định:</span>
+        <div className="grid grid-cols-3 gap-1">
+          <button
+            type="button"
+            disabled={isAnchorMissing}
+            onClick={handleAudit}
+            className={`p-1.5 rounded-lg font-medium text-[11px] transition ${
+              isAnchorMissing
+                ? 'bg-slate-800/40 text-slate-500 border border-slate-800 cursor-not-allowed'
+                : 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40'
+            }`}
+            title={isAnchorMissing ? 'Chọn mốc neo trước' : 'Soi mâu thuẫn'}
+          >
+            🔍 [Soi mâu thuẫn]
+          </button>
+
+          <button
+            type="button"
+            disabled={isAnchorMissing}
+            onClick={handleTwists}
+            className={`p-1.5 rounded-lg font-medium text-[11px] transition ${
+              isAnchorMissing
+                ? 'bg-slate-800/40 text-slate-500 border border-slate-800 cursor-not-allowed'
+                : 'bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40'
+            }`}
+            title={isAnchorMissing ? 'Chọn mốc neo trước' : 'Gợi ý nút thắt'}
+          >
+            ⚡ [2-3 nút thắt]
+          </button>
+
+          <button
+            type="button"
+            disabled={isAnchorMissing}
+            onClick={handleBrief}
+            className={`p-1.5 rounded-lg font-medium text-[11px] transition ${
+              isAnchorMissing
+                ? 'bg-slate-800/40 text-slate-500 border border-slate-800 cursor-not-allowed'
+                : 'bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40'
+            }`}
+            title={isAnchorMissing ? 'Chọn mốc neo trước' : 'Scene Brief'}
+          >
+            📋 [Scene Brief]
+          </button>
+        </div>
+
+        {isAnchorMissing && (
+          <p className="text-[10px] text-amber-400 animate-pulse pt-0.5">
+            ⚠️ Hãy chọn mốc neo (Anchor Event) ở trên trước khi gọi AI.
+          </p>
+        )}
+      </div>
 
       {errorMsg && <p className="text-rose-400">{errorMsg}</p>}
 
