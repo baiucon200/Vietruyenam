@@ -46,7 +46,9 @@ export default async function RootLayout({
       }
     }
   } catch (err) {
-    console.error('Session read error in layout:', err);
+    if ((err as any)?.digest !== 'DYNAMIC_SERVER_USAGE') {
+      console.error('Session read error in layout:', err);
+    }
   }
 
   // Get version from package.json
