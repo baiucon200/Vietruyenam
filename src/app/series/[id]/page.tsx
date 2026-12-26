@@ -65,6 +65,9 @@ export default function Workspace() {
   };
   
   const [rightTab, setRightTab] = useState<'codex' | 'summary' | 'continue' | 'comic' | 'plot-threads'>('summary');
+  const [aiRateWarning, setAiRateWarning] = useState<boolean>(false);
+  const [aiQuotaError, setAiQuotaError] = useState<string | null>(null);
+  const onClearAiQuotaError = () => setAiQuotaError(null);
   const [comicScriptResult, setComicScriptResult] = useState('');
   const [isComicLoading, setIsComicLoading] = useState(false);
   const [aiInstruction, setAiInstruction] = useState('');
@@ -867,10 +870,18 @@ export default function Workspace() {
         }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 429) {
+        setAiQuotaError(data?.message || 'Bạn đã vượt quá hạn mức gọi AI hoặc chạm giới hạn tốc độ (429).');
+        return;
+      }
       if (!res.ok) {
         alert(data.error || 'Lỗi khi gọi AI dịch thuật.');
         return;
+      }
+
+      if (data?.rateLimitWarning) {
+        setAiRateWarning(true);
       }
 
       setTranslateResultText(data.text);
@@ -982,8 +993,15 @@ export default function Workspace() {
         }),
       });
 
+      if (res.status === 429) {
+        const data = await res.json().catch(() => ({}));
+        setAiQuotaError(data?.message || 'Bạn đã vượt quá hạn mức gọi AI hoặc chạm giới hạn tốc độ (429).');
+        setIsAiLoading(false);
+        return;
+      }
+
       if (!res.ok) {
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         alert(data.error || 'Lỗi khi gọi AI tóm tắt chương.');
         setIsAiLoading(false);
         return;
@@ -1052,9 +1070,15 @@ export default function Workspace() {
         }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 429) {
+        setAiQuotaError(data?.message || 'Bạn đã vượt quá hạn mức gọi AI hoặc chạm giới hạn tốc độ (429).');
+        setAiBookLoadingId(null);
+        return;
+      }
       if (!res.ok) {
         alert(data.error || 'Lỗi khi gọi AI gộp tóm tắt tập.');
+        setAiBookLoadingId(null);
         return;
       }
 
@@ -1213,8 +1237,15 @@ export default function Workspace() {
         }),
       });
 
+      if (res.status === 429) {
+        const data = await res.json().catch(() => ({}));
+        setAiQuotaError(data?.message || 'Bạn đã vượt quá hạn mức gọi AI hoặc chạm giới hạn tốc độ (429).');
+        setIsAiContinueLoading(false);
+        return;
+      }
+
       if (!res.ok) {
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         alert(data.error || 'Lỗi khi gọi AI viết tiếp.');
         setIsAiContinueLoading(false);
         return;
@@ -1288,8 +1319,15 @@ export default function Workspace() {
         }),
       });
 
+      if (res.status === 429) {
+        const data = await res.json().catch(() => ({}));
+        setAiQuotaError(data?.message || 'Bạn đã vượt quá hạn mức gọi AI hoặc chạm giới hạn tốc độ (429).');
+        setIsComicLoading(false);
+        return;
+      }
+
       if (!res.ok) {
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
         alert(data.error || 'Lỗi khi gọi AI tạo phân cảnh truyện tranh.');
         setIsComicLoading(false);
         return;
@@ -1513,6 +1551,9 @@ export default function Workspace() {
   onCloseRight={() => setIsRightOpen(false)}
   rightTab={rightTab}
   onChangeRightTab={setRightTab}
+  aiRateWarning={aiRateWarning}
+  aiQuotaError={aiQuotaError}
+  onClearAiQuotaError={onClearAiQuotaError}
   chapterSummary={chapterSummary}
   onChangeChapterSummary={setChapterSummary}
   isAiLoading={isAiLoading}
