@@ -56,6 +56,7 @@ export async function POST(request: Request) {
         content: content ?? '',
         summary,
         orderIndex: orderIndex ?? 0,
+        authorId: session.userId,
       },
     });
 
@@ -146,6 +147,7 @@ export async function PUT(request: Request) {
     const chapter = await prisma.chapter.update({
       where: { id },
       data: {
+        authorId: session.userId,
         ...(title !== undefined && { title }),
         ...(content !== undefined && { content }),
         ...(summary !== undefined && { summary }),

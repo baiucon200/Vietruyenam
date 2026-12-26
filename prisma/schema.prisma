@@ -43,6 +43,8 @@ model Series {
   readerNotes  ReaderNote[]
   plotThreads  PlotThread[]
   anchorEvents AnchorEvent[]
+
+  @@index([userId])
 }
 
 model PlotThread {
@@ -88,6 +90,9 @@ model Chapter {
   anchorEventId  String?
   anchorEvent    AnchorEvent? @relation("ChapterAnchorEvent", fields: [anchorEventId], references: [id], onDelete: SetNull)
   anchoredEvents AnchorEvent[]
+
+  @@index([authorId])
+  @@index([anchorEventId])
 }
 
 model WritingActivity {
