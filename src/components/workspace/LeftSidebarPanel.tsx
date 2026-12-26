@@ -1,0 +1,490 @@
+'use client';
+
+import React from 'react';
+import SeriesPublicToggle from '@/components/workspace/SeriesPublicToggle';
+import ChapterPublicToggle from '@/components/workspace/ChapterPublicToggle';
+import type { RightTabKey } from '@/components/workspace/RightSidebarPanel';
+
+export interface LeftSidebarSearchResults {
+  codexResults: any[];
+  chapterResults: Array<{
+    bookTitle: string;
+    chapter: any;
+    snippet: string;
+  }>;
+}
+
+export interface LeftSidebarPanelProps {
+  seriesId: string;
+  series: any;
+  activeChapter: any;
+  content: string;
+  isLeftOpen: boolean;
+  onCollapseLeft: () => void;
+
+  // Reload & toggles
+  onReloadSeries: () => Promise<void> | void;
+
+  // File import
+  fileInputRef: React.RefObject<HTMLInputElement | null>;
+  multiFileInputRef: React.RefObject<HTMLInputElement | null>;
+  group1Ref: React.RefObject<HTMLDivElement | null>;
+  isGroup1Open: boolean;
+  onToggleGroup1: (nextState: boolean) => void;
+  onCloseGroup1: () => void;
+  dismissedImportHint: boolean;
+  onDismissImportHint: () => void;
+  onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onMultiFilesChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+
+  // Quick search
+  quickQuery: string;
+  onChangeQuickQuery: (val: string) => void;
+  searchResults: LeftSidebarSearchResults;
+  onSelectRightTab: (tab: RightTabKey) => void;
+  onHighlightCodex: (id: string) => void;
+  onSelectChapter: (chapter: any) => void;
+
+  // Books & chapters
+  bookTitle: string;
+  onChangeBookTitle: (val: string) => void;
+  onAddBook: (e: React.FormEvent) => void;
+  aiBookLoadingId: string | null;
+  onAiSummarizeBook: (book: any) => void;
+  editingBookId: string | null;
+  onStartEditBookSummary: (book: any) => void;
+  onCancelEditBookSummary: () => void;
+  bookSummaryText: string;
+  onChangeBookSummaryText: (val: string) => void;
+  onSaveBookSummary: (bookId: string, summary: string) => Promise<void> | void;
+  onDeleteBook: (bookId: string) => Promise<void> | void;
+
+  targetBookId: string;
+  onToggleTargetBook: (bookId: string) => void;
+  chapterTitle: string;
+  onChangeChapterTitle: (val: string) => void;
+  onAddChapter: (bookId: string, e: React.FormEvent) => void;
+  onDeleteChapter: (chapterId: string) => Promise<void> | void;
+}
+
+export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
+  const {
+    seriesId,
+    series,
+    activeChapter,
+    content,
+    isLeftOpen,
+    onCollapseLeft,
+    onReloadSeries,
+    fileInputRef,
+    multiFileInputRef,
+    group1Ref,
+    isGroup1Open,
+    onToggleGroup1,
+    onCloseGroup1,
+    dismissedImportHint,
+    onDismissImportHint,
+    onFileChange,
+    onMultiFilesChange,
+    quickQuery,
+    onChangeQuickQuery,
+    searchResults,
+    onSelectRightTab,
+    onHighlightCodex,
+    onSelectChapter,
+    bookTitle,
+    onChangeBookTitle,
+    onAddBook,
+    aiBookLoadingId,
+    onAiSummarizeBook,
+    editingBookId,
+    onStartEditBookSummary,
+    onCancelEditBookSummary,
+    bookSummaryText,
+    onChangeBookSummaryText,
+    onSaveBookSummary,
+    onDeleteBook,
+    targetBookId,
+    onToggleTargetBook,
+    chapterTitle,
+    onChangeChapterTitle,
+    onAddChapter,
+    onDeleteChapter,
+  } = props;
+
+  const books = series?.books || [];
+  const totalBooks = books.length;
+  const totalChapters = books.reduce(
+    (acc: number, b: any) => acc + (b.chapters?.length || 0),
+    0
+  );
+  const isSingleChapterEmpty =
+    totalBooks === 1 && totalChapters === 1 && (!content || !content.trim());
+  const showImportHint = isSingleChapterEmpty && !dismissedImportHint && !isGroup1Open;
+
+  return (
+    <aside
+      className={`${
+        isLeftOpen
+          ? 'w-48 sm:w-56 lg:w-1/5 shrink-0 p-4'
+          : 'w-0 overflow-hidden p-0 border-0'
+      } transition-all duration-200 bg-slate-900/90 border-r border-slate-800 overflow-y-auto space-y-4`}
+    >
+      <div className="flex items-center justify-between pb-2 border-b border-slate-800">
+        <div className="flex items-center gap-2 truncate">
+          <span className="text-xs font-bold text-amber-400 truncate">
+            📖 {series?.title}
+          </span>
+        </div>
+        <div className="shrink-0">
+          <SeriesPublicToggle
+            seriesId={seriesId}
+            isPublic={!!series?.isPublic}
+            onUpdate={onReloadSeries}
+          />
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+          Tập & Chương
+        </span>
+        <button
+          type="button"
+          onClick={onCollapseLeft}
+          className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-0.5 rounded border border-slate-700 transition"
+          title="Ẩn cột trái"
+        >
+          ◀ Thu gọn
+        </button>
+      </div>
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".txt,.docx"
+        className="hidden"
+        onChange={onFileChange}
+      />
+      <input
+        ref={multiFileInputRef}
+        type="file"
+        accept=".txt,.docx"
+        multiple
+        className="hidden"
+        onChange={onMultiFilesChange}
+      />
+
+      {/* Cụm 1: Nhập file */}
+      <div className="relative" ref={group1Ref}>
+        <button
+          type="button"
+          onClick={() => onToggleGroup1(!isGroup1Open)}
+          className={`w-full bg-slate-800 hover:bg-slate-700 text-slate-200 border px-3 py-2 rounded-xl font-medium transition flex items-center justify-between shadow text-xs ${
+            showImportHint
+              ? 'border-amber-500 ring-2 ring-amber-500/40 animate-pulse'
+              : 'border-slate-700'
+          }`}
+          title="Cụm nhập file (.txt / .docx)"
+        >
+          <span className="flex items-center gap-1.5">📥 Nhập file / Nhiều file</span>
+          <span>▾</span>
+        </button>
+
+        {showImportHint && (
+          <div className="absolute left-0 top-full mt-2 w-64 bg-slate-900 border border-amber-500/60 rounded-xl shadow-2xl z-40 p-3 text-xs text-slate-200 space-y-2 animate-fadeIn">
+            <div className="absolute -top-1.5 left-6 w-3 h-3 bg-slate-900 border-t border-l border-amber-500/60 rotate-45" />
+            <div className="flex items-start justify-between gap-2">
+              <p className="leading-snug font-medium text-amber-200">
+                ↖ Đã có bản thảo sẵn? Nhập hàng loạt file tại đây
+              </p>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDismissImportHint();
+                }}
+                className="text-slate-400 hover:text-white font-bold px-1 text-sm shrink-0"
+                title="Đóng gợi ý"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        )}
+
+        {isGroup1Open && (
+          <div className="absolute left-0 mt-2 w-full bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-30 p-1.5 space-y-1">
+            <button
+              type="button"
+              onClick={() => {
+                onCloseGroup1();
+                fileInputRef.current?.click();
+              }}
+              className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition flex items-center gap-2"
+            >
+              📥 Nhập file vào chương (.txt / .docx)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onCloseGroup1();
+                multiFileInputRef.current?.click();
+              }}
+              className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-amber-300 hover:bg-slate-800 hover:text-amber-200 transition flex items-center gap-2"
+            >
+              📚 Nhập nhiều file &rarr; Tập & Chương
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Tìm nhanh */}
+      <div className="relative">
+        <input
+          type="text"
+          placeholder="🔍 Tìm nhanh (chương, nhân vật...)"
+          value={quickQuery}
+          onChange={(e) => onChangeQuickQuery(e.target.value)}
+          className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-3 pr-7 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+        />
+        {quickQuery && (
+          <button
+            type="button"
+            onClick={() => onChangeQuickQuery('')}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs font-bold"
+            title="Xóa nhanh"
+          >
+            ×
+          </button>
+        )}
+      </div>
+
+      {quickQuery.trim() ? (
+        <div className="space-y-4 pt-1">
+          <div className="space-y-1.5">
+            <span className="text-[11px] font-bold text-amber-400 uppercase">
+              📜 Codex ({searchResults.codexResults.length})
+            </span>
+            {searchResults.codexResults.length === 0 ? (
+              <div className="text-[11px] text-slate-500 italic py-1">
+                Không tìm thấy mục Codex phù hợp.
+              </div>
+            ) : (
+              searchResults.codexResults.map((c: any) => (
+                <div
+                  key={c.id}
+                  onClick={() => {
+                    onSelectRightTab('codex');
+                    onHighlightCodex(c.id);
+                  }}
+                  className="bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl p-2 cursor-pointer transition space-y-1"
+                >
+                  <div className="flex justify-between items-center">
+                    <span className="text-[9px] uppercase font-bold bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded">
+                      {c.category}
+                    </span>
+                    <span className="text-[10px] text-slate-400 font-bold truncate max-w-[100px]">
+                      {c.name}
+                    </span>
+                  </div>
+                  {c.description && (
+                    <p className="text-[11px] text-slate-300 line-clamp-2 leading-relaxed">
+                      {c.description}
+                    </p>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="space-y-1.5 pt-2 border-t border-slate-800">
+            <span className="text-[11px] font-bold text-amber-400 uppercase">
+              📖 Chương ({searchResults.chapterResults.length})
+            </span>
+            {searchResults.chapterResults.length === 0 ? (
+              <div className="text-[11px] text-slate-500 italic py-1">
+                Không tìm thấy chương phù hợp.
+              </div>
+            ) : (
+              searchResults.chapterResults.map((res: any) => (
+                <div
+                  key={res.chapter.id}
+                  onClick={() => onSelectChapter(res.chapter)}
+                  className={`bg-slate-950 hover:bg-slate-800 border rounded-xl p-2.5 cursor-pointer transition space-y-1 ${
+                    activeChapter?.id === res.chapter.id
+                      ? 'border-amber-500 bg-amber-500/10'
+                      : 'border-slate-800'
+                  }`}
+                >
+                  <div className="text-[10px] font-bold text-amber-400 truncate">
+                    {res.bookTitle} &rsaquo; {res.chapter.title}
+                  </div>
+                  <p className="text-[11px] text-slate-300 font-serif italic line-clamp-2 leading-relaxed">
+                    &ldquo;{res.snippet}&rdquo;
+                  </p>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <form onSubmit={onAddBook} className="flex gap-2">
+            <input
+              type="text"
+              placeholder="Thêm tập..."
+              value={bookTitle}
+              onChange={(e) => onChangeBookTitle(e.target.value)}
+              className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white"
+            />
+            <button
+              type="submit"
+              className="bg-amber-500 text-slate-950 px-3 py-1.5 rounded-xl text-xs font-semibold"
+            >
+              +
+            </button>
+          </form>
+
+          <div className="space-y-4">
+            {books.map((b: any) => (
+              <div
+                key={b.id}
+                className="space-y-2 bg-slate-950/40 p-2.5 rounded-xl border border-slate-800"
+              >
+                <div className="flex justify-between items-center gap-1">
+                  <span className="text-xs font-bold text-amber-400 truncate">
+                    📖 {b.title}
+                  </span>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => onAiSummarizeBook(b)}
+                      disabled={aiBookLoadingId === b.id}
+                      title="AI Gộp tóm tắt tập"
+                      className="text-[10px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-medium disabled:opacity-50"
+                    >
+                      {aiBookLoadingId === b.id ? '🤖 Đang gộp...' : '✨ AI Gộp tập'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onStartEditBookSummary(b)}
+                      className="text-[10px] text-slate-400"
+                      title="Sửa tóm tắt tập"
+                    >
+                      📝
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onToggleTargetBook(b.id)}
+                      className="text-[10px] bg-slate-800 text-slate-300 px-1.5 rounded"
+                      title="Thêm chương"
+                    >
+                      + Chương
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteBook(b.id)}
+                      className="text-[10px] text-red-400"
+                      title="Xóa tập"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
+
+                {editingBookId === b.id && (
+                  <div className="space-y-2 pt-1">
+                    <textarea
+                      value={bookSummaryText}
+                      onChange={(e) => onChangeBookSummaryText(e.target.value)}
+                      placeholder="Tóm tắt tập..."
+                      rows={2}
+                      className="w-full bg-slate-900 border border-slate-800 rounded p-1 text-xs text-white resize-none"
+                    />
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={onCancelEditBookSummary}
+                        className="text-[10px] text-slate-400"
+                      >
+                        Hủy
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onSaveBookSummary(b.id, bookSummaryText)}
+                        className="bg-amber-500 text-slate-950 text-[10px] px-2 py-0.5 rounded font-semibold"
+                      >
+                        Lưu
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {b.summary && editingBookId !== b.id && (
+                  <p className="text-[11px] text-slate-400 italic line-clamp-2">
+                    Tóm tắt: {b.summary}
+                  </p>
+                )}
+
+                {targetBookId === b.id && (
+                  <form onSubmit={(e) => onAddChapter(b.id, e)} className="flex gap-1 pt-1">
+                    <input
+                      type="text"
+                      placeholder="Tên chương..."
+                      value={chapterTitle}
+                      onChange={(e) => onChangeChapterTitle(e.target.value)}
+                      className="flex-1 bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-white"
+                    />
+                    <button
+                      type="submit"
+                      className="bg-amber-500 text-slate-950 px-2 rounded text-xs font-semibold"
+                    >
+                      Thêm
+                    </button>
+                  </form>
+                )}
+
+                <div className="pl-2 space-y-1 border-l border-slate-800 mt-2">
+                  {(b.chapters || []).map((x: any) => (
+                    <div
+                      key={x.id}
+                      onClick={() => onSelectChapter(x)}
+                      className={`group flex justify-between text-xs px-2.5 py-1.5 rounded-lg cursor-pointer ${
+                        activeChapter?.id === x.id
+                          ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
+                          : 'text-slate-300 hover:bg-slate-800'
+                      }`}
+                    >
+                      <span className="truncate flex-1">{x.title}</span>
+                      <div
+                        className="flex items-center gap-1.5 shrink-0"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <ChapterPublicToggle
+                          chapterId={x.id}
+                          isPublic={!!x.isPublic}
+                          onUpdate={onReloadSeries}
+                        />
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onDeleteChapter(x.id);
+                          }}
+                          className="text-red-400 opacity-0 group-hover:opacity-100 px-1 hover:text-red-300"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </aside>
+  );
+}
