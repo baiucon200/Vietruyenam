@@ -1,8 +1,7 @@
 'use client';
 
 import React from 'react';
-import SeriesPublicToggle from '@/components/workspace/SeriesPublicToggle';
-import ChapterPublicToggle from '@/components/workspace/ChapterPublicToggle';
+import { SeriesPublicToggle, ChapterPublicToggle } from '@/components/workspace/PublicToggles';
 import type { RightTabKey } from '@/components/workspace/RightSidebarPanel';
 
 export interface LeftSidebarSearchResults {
