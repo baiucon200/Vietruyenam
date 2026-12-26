@@ -1456,7 +1456,7 @@ export default function Workspace() {
             }
           }}
         />
-        </div>
+        
 
         {/* Cột giữa */}
         <div className="flex-1 min-w-[240px] flex flex-col bg-slate-950 overflow-hidden">
