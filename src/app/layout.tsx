@@ -7,6 +7,8 @@ import path from 'path';
 import './globals.css';
 import ClientHeader from '@/components/ClientHeader';
 
+export const dynamic = 'force-dynamic';
+
 const lora = Lora({
   subsets: ['vietnamese', 'latin'],
   variable: '--font-lora',
