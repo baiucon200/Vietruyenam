@@ -64,6 +64,9 @@ export interface LeftSidebarPanelProps {
   onChangeChapterTitle: (val: string) => void;
   onAddChapter: (bookId: string, e: React.FormEvent) => void;
   onDeleteChapter: (chapterId: string) => Promise<void> | void;
+  productTab?: 'all' | 'my';
+  onChangeProductTab?: (tab: 'all' | 'my') => void;
+  currentUserId?: string | null;
 }
 
 export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
@@ -109,6 +112,9 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
     onChangeChapterTitle,
     onAddChapter,
     onDeleteChapter,
+    productTab,
+    onChangeProductTab,
+    currentUserId,
   } = props;
 
   const books = series?.books || [];
@@ -257,6 +263,32 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
             ×
           </button>
         )}
+      </div>
+
+      {/* 2 tab chuyển chế độ All product và My product */}
+      <div className="flex bg-slate-950 border border-slate-800 p-1 rounded-xl gap-1">
+        <button
+          type="button"
+          onClick={() => onChangeProductTab?.('all')}
+          className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition ${
+            productTab === 'all'
+              ? 'bg-amber-600 text-white shadow-sm'
+              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+          }`}
+        >
+          All product
+        </button>
+        <button
+          type="button"
+          onClick={() => onChangeProductTab?.('my')}
+          className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-bold transition ${
+            productTab === 'my'
+              ? 'bg-amber-600 text-white shadow-sm'
+              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900'
+          }`}
+        >
+          My product
+        </button>
       </div>
 
       {quickQuery.trim() ? (
