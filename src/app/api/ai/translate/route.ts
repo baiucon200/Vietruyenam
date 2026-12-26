@@ -1,9 +1,24 @@
+import { getServerSession } from '@/lib/auth';
+import { checkAiRateLimit, logAiUsage } from '@/lib/ai-usage';
+
 import { NextResponse } from 'next/server';
 import { parseAiConfig, generateAiText } from '@/lib/ai-adapter';
 
 export async function POST(request: Request) {
   try {
-    const { text, direction, glossaryNames } = await request.json();
+    const session = await getServerSession();
+    if (!session?.userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const rateCheck = await checkAiRateLimit(session.userId);
+    if (!rateCheck.allowed && rateCheck.response) {
+      return rateCheck.response;
+    }
+
+    const body = await request.json().catch(() => ({}));
+    const seriesId = typeof body?.seriesId === 'string' ? body.seriesId : undefined;
+    const { text, direction, glossaryNames } = body;
 
     const { config, errorResponse } = parseAiConfig(request);
     if (errorResponse) return errorResponse;
@@ -52,7 +67,18 @@ Hãy dịch văn bản ngay lập tức:`;
       );
     }
 
-    return NextResponse.json({ text: generatedText.trim() });
+    await logAiUsage({
+      userId: session.userId,
+      seriesId,
+      action: 'translate',
+      inputText: text,
+      outputText: generatedText,
+    });
+
+    return NextResponse.json({
+      text: generatedText.trim(),
+      rateLimitWarning: rateCheck.warning,
+    });
   } catch (error) {
     console.error('Error in AI translate route:', error);
     return NextResponse.json({ error: 'Lỗi server khi gọi dịch thuật AI.' }, { status: 500 });

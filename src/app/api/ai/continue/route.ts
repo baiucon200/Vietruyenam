@@ -1,15 +1,30 @@
+import { getServerSession } from '@/lib/auth';
+import { checkAiRateLimit, logAiUsage } from '@/lib/ai-usage';
+
 import { NextResponse } from 'next/server';
 import { parseAiConfig, streamAiText } from '@/lib/ai-adapter';
 
 export async function POST(request: Request) {
   try {
+    const session = await getServerSession();
+    if (!session?.userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const rateCheck = await checkAiRateLimit(session.userId);
+    if (!rateCheck.allowed && rateCheck.response) {
+      return rateCheck.response;
+    }
+
+    const body = await request.json().catch(() => ({}));
+    const seriesId = typeof body?.seriesId === 'string' ? body.seriesId : undefined;
     const {
       recentText,
       instruction,
       previousBookSummaries,
       recentChapterSummaries,
       relevantCodex,
-    } = await request.json();
+    } = body;
 
     const { config, errorResponse } = parseAiConfig(request);
     if (errorResponse) return errorResponse;
@@ -79,6 +94,15 @@ ${codexSection}
 ${recentText}
 
 Hãy viết tiếp đoạn văn tiếp theo ngay lập tức:`;
+
+    await logAiUsage({
+      userId: session.userId,
+      seriesId,
+      action: 'continue',
+      inputText: systemPrompt,
+      outputText: '',
+      estimated: true,
+    });
 
     return await streamAiText(config!, systemPrompt);
   } catch (error) {

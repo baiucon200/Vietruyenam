@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { parseAiConfig, generateAiText } from '@/lib/ai-adapter';
 import { getServerSession } from '@/lib/auth';
+import { checkAiRateLimit, logAiUsage } from '@/lib/ai-usage';
 
 async function checkSeriesAccess(seriesId: string, userId: string) {
   const series = await prisma.series.findFirst({
@@ -70,6 +71,11 @@ export async function POST(request: Request) {
     const session = await getServerSession();
     if (!session?.userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const rateCheck = await checkAiRateLimit(session.userId);
+    if (!rateCheck.allowed && rateCheck.response) {
+      return rateCheck.response;
     }
 
     const body = await request.json().catch(() => ({}));
@@ -161,14 +167,25 @@ export async function POST(request: Request) {
     const rawText = String(aiJson?.text || '');
     const audited = extractJsonPayload(rawText);
 
+    await logAiUsage({
+      userId: session.userId,
+      seriesId,
+      action: 'audit-lore',
+      inputText: prompt,
+      outputText: rawText,
+    });
+
     return NextResponse.json({
-      blocking: false, // Luôn không chặn đăng
+      blocking: false,
       seriesId,
       anchorEventId: anchorEvent?.id ?? null,
       entryType,
       perspective,
       summary: audited.summary,
       issues: audited.issues,
+      rateLimitWarning: rateCheck.warning,
+      usedCount: rateCheck.usedCount,
+      limit: rateCheck.limit,
     });
   } catch (err: any) {
     console.error('audit-lore error:', err);

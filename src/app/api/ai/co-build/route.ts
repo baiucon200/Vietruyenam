@@ -1,3 +1,6 @@
+import { getServerSession } from '@/lib/auth';
+import { checkAiRateLimit, logAiUsage } from '@/lib/ai-usage';
+
 import { NextResponse } from 'next/server';
 
 export interface CoBuildEntity {
@@ -25,7 +28,18 @@ export interface CoBuildBlueprint {
 
 export async function POST(request: Request) {
   try {
+    const session = await getServerSession();
+    if (!session?.userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const rateCheck = await checkAiRateLimit(session.userId);
+    if (!rateCheck.allowed && rateCheck.response) {
+      return rateCheck.response;
+    }
+
     const body = await request.json().catch(() => ({}));
+    const seriesId = typeof body?.seriesId === 'string' ? body.seriesId : undefined;
     const { messages = [], blueprint, ruyeTasteSummary = '', apiKey: bodyApiKey } = body;
 
     const headerApiKey =
@@ -258,7 +272,18 @@ Hãy phân tích phản hồi của tác giả, tiếp tục đồng sáng tác 
       },
     };
 
-    return NextResponse.json(sanitizedResult);
+    await logAiUsage({
+      userId: session.userId,
+      seriesId,
+      action: 'co-build',
+      inputText: userPromptText,
+      outputText: JSON.stringify(sanitizedResult),
+    });
+
+    return NextResponse.json({
+      ...sanitizedResult,
+      rateLimitWarning: rateCheck.warning,
+    });
   } catch (error: any) {
     console.error('Lỗi API co-build:', error);
     return NextResponse.json(

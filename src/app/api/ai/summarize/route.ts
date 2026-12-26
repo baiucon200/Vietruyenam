@@ -1,9 +1,24 @@
+import { getServerSession } from '@/lib/auth';
+import { checkAiRateLimit, logAiUsage } from '@/lib/ai-usage';
+
 import { NextResponse } from 'next/server';
 import { parseAiConfig, streamAiText } from '@/lib/ai-adapter';
 
 export async function POST(request: Request) {
   try {
-    const { mode, text, codexNames } = await request.json();
+    const session = await getServerSession();
+    if (!session?.userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const rateCheck = await checkAiRateLimit(session.userId);
+    if (!rateCheck.allowed && rateCheck.response) {
+      return rateCheck.response;
+    }
+
+    const body = await request.json().catch(() => ({}));
+    const seriesId = typeof body?.seriesId === 'string' ? body.seriesId : undefined;
+    const { mode, text, codexNames } = body;
 
     const { config, errorResponse } = parseAiConfig(request);
     if (errorResponse) return errorResponse;
@@ -43,6 +58,15 @@ YÊU CẦU NGHIÊM NGẶT:
     } else {
       return NextResponse.json({ error: 'Chế độ (mode) tóm tắt không hợp lệ.' }, { status: 400 });
     }
+
+    await logAiUsage({
+      userId: session.userId,
+      seriesId,
+      action: 'summarize',
+      inputText: prompt,
+      outputText: '',
+      estimated: true,
+    });
 
     return await streamAiText(config!, prompt);
   } catch (error) {

@@ -1,9 +1,24 @@
+import { getServerSession } from '@/lib/auth';
+import { checkAiRateLimit, logAiUsage } from '@/lib/ai-usage';
+
 import { NextResponse } from 'next/server';
 import { parseAiConfig, generateAiText } from '@/lib/ai-adapter';
 
 export async function POST(request: Request) {
   try {
-    const { chapterContent, chapterSummary, existingCodex } = await request.json();
+    const session = await getServerSession();
+    if (!session?.userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const rateCheck = await checkAiRateLimit(session.userId);
+    if (!rateCheck.allowed && rateCheck.response) {
+      return rateCheck.response;
+    }
+
+    const body = await request.json().catch(() => ({}));
+    const seriesId = typeof body?.seriesId === 'string' ? body.seriesId : undefined;
+    const { chapterContent, chapterSummary, existingCodex } = body;
 
     const { config, errorResponse } = parseAiConfig(request);
     if (errorResponse) return errorResponse;
@@ -84,9 +99,18 @@ Hãy trả về kết quả JSON kiểm tra tính nhất quán ngay lập tức:
       );
     }
 
+    await logAiUsage({
+      userId: session.userId,
+      seriesId,
+      action: 'extract-codex',
+      inputText: prompt,
+      outputText: generatedText,
+    });
+
     return NextResponse.json({
       contradictions: Array.isArray(parsedResult.contradictions) ? parsedResult.contradictions : [],
       suggestions: Array.isArray(parsedResult.suggestions) ? parsedResult.suggestions : [],
+      rateLimitWarning: rateCheck.warning,
     });
   } catch (error) {
     console.error('Error in AI consistency check route:', error);

@@ -1,9 +1,24 @@
+import { getServerSession } from '@/lib/auth';
+import { checkAiRateLimit, logAiUsage } from '@/lib/ai-usage';
+
 import { NextResponse } from 'next/server';
 import { parseAiConfig, streamAiText } from '@/lib/ai-adapter';
 
 export async function POST(request: Request) {
   try {
-    const { sceneText, codexSummary } = await request.json();
+    const session = await getServerSession();
+    if (!session?.userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const rateCheck = await checkAiRateLimit(session.userId);
+    if (!rateCheck.allowed && rateCheck.response) {
+      return rateCheck.response;
+    }
+
+    const body = await request.json().catch(() => ({}));
+    const seriesId = typeof body?.seriesId === 'string' ? body.seriesId : undefined;
+    const { sceneText, codexSummary } = body;
 
     const { config, errorResponse } = parseAiConfig(request);
     if (errorResponse) return errorResponse;
@@ -33,6 +48,15 @@ YÊU CẦU NGHIÊM NGẶT:
 ${sceneText}
 
 Hãy tạo danh sách phân cảnh truyện tranh ngay lập tức:`;
+
+    await logAiUsage({
+      userId: session.userId,
+      seriesId,
+      action: 'comic-script',
+      inputText: systemPrompt,
+      outputText: '',
+      estimated: true,
+    });
 
     return await streamAiText(config!, systemPrompt);
   } catch (error) {

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { parseAiConfig, generateAiText } from '@/lib/ai-adapter';
 import { getServerSession } from '@/lib/auth';
+import { checkAiRateLimit, logAiUsage } from '@/lib/ai-usage';
 
 async function checkSeriesAccess(seriesId: string, userId: string) {
   const series = await prisma.series.findFirst({
@@ -16,6 +17,11 @@ export async function POST(request: Request) {
     const session = await getServerSession();
     if (!session?.userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const rateCheck = await checkAiRateLimit(session.userId);
+    if (!rateCheck.allowed && rateCheck.response) {
+      return rateCheck.response;
     }
 
     const body = await request.json().catch(() => ({}));
@@ -104,9 +110,20 @@ export async function POST(request: Request) {
       };
     }
 
+    await logAiUsage({
+      userId: session.userId,
+      seriesId,
+      action: 'scene-brief',
+      inputText: prompt,
+      outputText: rawText,
+    });
+
     return NextResponse.json({
       metaSuggestion: String(parsed?.metaSuggestion || 'Thiết lập meta hiện tại phù hợp.'),
       sceneBrief: String(parsed?.sceneBrief || '### SCENE BRIEF\n(Chưa có nội dung brief)'),
+      rateLimitWarning: rateCheck.warning,
+      usedCount: rateCheck.usedCount,
+      limit: rateCheck.limit,
     });
   } catch (err: any) {
     console.error('scene-brief error:', err);
@@ -116,3 +133,4 @@ export async function POST(request: Request) {
     );
   }
 }
+
