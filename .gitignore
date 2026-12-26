@@ -7,12 +7,3 @@ prisma/*.db-journal
 prisma/*.db-shm
 prisma/*.db-wal
 backups/
-
-
-
-
-.env
-.env.*
-.next/
-prisma/*.db
-prisma/*.db-journal
