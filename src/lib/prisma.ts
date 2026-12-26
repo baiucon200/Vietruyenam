@@ -19,8 +19,4 @@ if (process.env.NODE_ENV !== 'production') {
 
 if (!globalForPrisma.prismaPragmaApplied) {
   globalForPrisma.prismaPragmaApplied = true;
-  void prisma
-    .$executeRawUnsafe('PRAGMA journal_mode = WAL;')
-    .then(() => prisma.$executeRawUnsafe('PRAGMA busy_timeout = 5000;'))
-    .catch(() => {});
 }
