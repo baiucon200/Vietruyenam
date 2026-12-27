@@ -1,22 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from '@/lib/auth';
-
-async function checkSeriesAccess(seriesId: string, userId: string) {
-  const series = await prisma.series.findFirst({
-    where: { id: seriesId, userId },
-  });
-  return !!series;
-}
-
-async function checkCodexAccess(codexId: string, userId: string) {
-  const entry = await prisma.codexEntry.findUnique({
-    where: { id: codexId },
-    include: { series: true },
-  });
-  if (!entry || !entry.series || entry.series.userId !== userId) return false;
-  return true;
-}
+import { checkSeriesAccess, checkCodexAccess } from '@/lib/accessControl';
 
 function parseSpoilerLevel(val: any): string {
   const allowed = ['AUTHOR_ONLY', 'FORESHADOW', 'REVEALED'];
@@ -38,20 +23,24 @@ export async function GET(request: Request) {
     const seriesId = searchParams.get('seriesId');
 
     if (id) {
-      const hasAccess = await checkCodexAccess(id, session.userId);
-      if (!hasAccess) {
-        return NextResponse.json({ error: 'Không tìm thấy mục từ hoặc không có quyền truy cập' }, { status: 404 });
-      }
       const entry = await prisma.codexEntry.findUnique({
         where: { id },
+        include: { series: { select: { userId: true } } },
       });
-      return NextResponse.json(entry);
+      if (!entry) {
+        return NextResponse.json({ error: 'Codex entry not found' }, { status: 404 });
+      }
+      if (entry.series?.userId !== session.userId) {
+        return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+      }
+      const { series: _, ...entryData } = entry;
+      return NextResponse.json(entryData);
     }
 
     if (seriesId) {
-      const hasAccess = await checkSeriesAccess(seriesId, session.userId);
-      if (!hasAccess) {
-        return NextResponse.json({ error: 'Không tìm thấy series hoặc không có quyền truy cập' }, { status: 404 });
+      const access = await checkSeriesAccess(seriesId, session.userId);
+      if (!access.ok) {
+        return NextResponse.json({ error: access.error }, { status: access.status });
       }
       const entries = await prisma.codexEntry.findMany({
         where: { seriesId },
@@ -66,6 +55,8 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Lỗi khi tải mục từ bách khoa (codex)' }, { status: 500 });
   }
 }
+
+
 
 
 export async function POST(request: Request) {

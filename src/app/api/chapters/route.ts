@@ -1,32 +1,11 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from '@/lib/auth';
+import { checkBookAccess, checkChapterAccess } from '@/lib/accessControl';
 
 const VALID_ENTRY_TYPES = ['CANON_CORE', 'SPINOFF', 'FAN_ACT', 'DOSSIER'];
 const VALID_PERSPECTIVES = ['OMNISCIENT', 'WITNESS', 'RUMOR', 'REDACTED'];
 const VALID_RELIABILITIES = ['CONFIRMED', 'DISPUTED', 'UNVERIFIED'];
-
-async function checkBookAccess(bookId: string, userId: string) {
-  const book = await prisma.book.findUnique({
-    where: { id: bookId },
-    include: { series: true },
-  });
-  if (!book || !book.series || book.series.userId !== userId) return false;
-  return true;
-}
-
-async function checkChapterAccess(chapterId: string, userId: string) {
-  const chapter = await prisma.chapter.findUnique({
-    where: { id: chapterId },
-    include: {
-      book: {
-        include: { series: true },
-      },
-    },
-  });
-  if (!chapter || !chapter.book || !chapter.book.series || chapter.book.series.userId !== userId) return false;
-  return true;
-}
 
 export async function POST(request: Request) {
   try {
@@ -40,9 +19,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Thiếu thông tin bắt buộc' }, { status: 400 });
     }
 
-    const hasAccess = await checkBookAccess(bookId, session.userId);
-    if (!hasAccess) {
-      return NextResponse.json({ error: 'Không tìm thấy sách hoặc không có quyền truy cập' }, { status: 404 });
+    const access = await checkBookAccess(bookId, session.userId);
+    if (!access.ok) {
+      return NextResponse.json({ error: access.error }, { status: access.status });
     }
 
     const book = await prisma.book.findUnique({
@@ -83,6 +62,8 @@ export async function POST(request: Request) {
   }
 }
 
+
+
 export async function PUT(request: Request) {
   try {
     const session = await getServerSession();
@@ -106,6 +87,11 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: 'Thiếu ID chương' }, { status: 400 });
     }
 
+    const access = await checkChapterAccess(id, session.userId);
+    if (!access.ok) {
+      return NextResponse.json({ error: access.error }, { status: access.status });
+    }
+
     const chapterRecord = await prisma.chapter.findUnique({
       where: { id },
       include: {
@@ -115,7 +101,7 @@ export async function PUT(request: Request) {
       },
     });
 
-    if (!chapterRecord || !chapterRecord.book || !chapterRecord.book.series || chapterRecord.book.series.userId !== session.userId) {
+    if (!chapterRecord || !chapterRecord.book || !chapterRecord.book.series) {
       return NextResponse.json({ error: 'Không tìm thấy chương hoặc không có quyền truy cập' }, { status: 404 });
     }
 
@@ -143,11 +129,11 @@ export async function PUT(request: Request) {
       if (anchorEventId === null || anchorEventId === '') {
         normalizedAnchorId = null;
       } else {
-        const seriesId = chapterRecord.book?.seriesId;
+        const seriesId = chapterRecord.book.seriesId;
         const foundAnchor = await prisma.anchorEvent.findFirst({
           where: {
             id: anchorEventId,
-            ...(seriesId ? { seriesId } : {}),
+            seriesId,
           },
           select: { id: true },
         });
@@ -201,6 +187,7 @@ export async function PUT(request: Request) {
   }
 }
 
+
 export async function DELETE(request: Request) {
   try {
     const session = await getServerSession();
@@ -214,9 +201,9 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: 'Thiếu ID chương' }, { status: 400 });
     }
 
-    const hasAccess = await checkChapterAccess(id, session.userId);
-    if (!hasAccess) {
-      return NextResponse.json({ error: 'Không tìm thấy chương hoặc không có quyền truy cập' }, { status: 404 });
+    const access = await checkChapterAccess(id, session.userId);
+    if (!access.ok) {
+      return NextResponse.json({ error: access.error }, { status: access.status });
     }
 
     await prisma.chapter.delete({ where: { id } });
@@ -226,3 +213,4 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: 'Lỗi khi xóa chương' }, { status: 500 });
   }
 }
+

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from '@/lib/auth';
 import { PLANS, isProActive, PlanType } from '@/lib/plans';
+import { checkSeriesAccess } from '@/lib/accessControl';
 
 export async function GET(request: Request) {
   try {
@@ -128,6 +129,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Lỗi khi tạo series' }, { status: 500 });
   }
 }
+
 
 
 
