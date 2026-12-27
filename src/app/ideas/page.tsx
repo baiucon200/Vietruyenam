@@ -68,8 +68,15 @@ export default function IdeasPage() {
           {ideas.map(item => (
             <div key={item.id} className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between">
               <div>
-                <div className="flex justify-between items-start gap-2 mb-2">
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">{item.genre}</span>
+                <div className="flex flex-wrap justify-between items-start gap-2 mb-2">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">{item.genre}</span>
+                    {item.authorId === 'ai_daily_seed' && (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center gap-1">
+                        🤖 Ý tưởng mỗi ngày
+                      </span>
+                    )}
+                  </div>
                   {badge(item.status)}
                 </div>
                 <h2 className="font-bold text-slate-900 text-base mb-2 line-clamp-2 hover:text-amber-600 transition">
