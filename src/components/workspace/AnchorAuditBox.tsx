@@ -70,13 +70,13 @@ export default function AnchorAuditBox({
     if (chapterMeta) {
       setSelectedAnchorId(chapterMeta.anchorEventId || '');
       if (chapterMeta.entryType && ['CANON_CORE', 'SPINOFF', 'FAN_ACT', 'DOSSIER'].includes(chapterMeta.entryType)) {
-        setEntryType(chapterMeta.entryType as any);
+        setEntryType(chapterMeta.entryType as 'CANON_CORE' | 'SPINOFF' | 'FAN_ACT' | 'DOSSIER');
       }
       if (chapterMeta.perspective && ['OMNISCIENT', 'WITNESS', 'RUMOR', 'REDACTED'].includes(chapterMeta.perspective)) {
-        setPerspective(chapterMeta.perspective as any);
+        setPerspective(chapterMeta.perspective as 'OMNISCIENT' | 'WITNESS' | 'RUMOR' | 'REDACTED');
       }
       if (chapterMeta.reliability && ['CONFIRMED', 'DISPUTED', 'UNVERIFIED'].includes(chapterMeta.reliability)) {
-        setReliability(chapterMeta.reliability as any);
+        setReliability(chapterMeta.reliability as 'CONFIRMED' | 'DISPUTED' | 'UNVERIFIED');
       }
     } else {
       setSelectedAnchorId('');
@@ -335,7 +335,12 @@ export default function AnchorAuditBox({
       <div className="grid grid-cols-3 gap-1.5">
         <select
           value={entryType}
-          onChange={(e) => setEntryType(e.target.value as any)}
+          onChange={(e) => {
+            const val = e.target.value;
+            if (['CANON_CORE', 'SPINOFF', 'FAN_ACT', 'DOSSIER'].includes(val)) {
+              setEntryType(val as 'CANON_CORE' | 'SPINOFF' | 'FAN_ACT' | 'DOSSIER');
+            }
+          }}
           className="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-slate-200"
         >
           <option value="CANON_CORE">CANON_CORE</option>
@@ -345,7 +350,12 @@ export default function AnchorAuditBox({
         </select>
         <select
           value={perspective}
-          onChange={(e) => setPerspective(e.target.value as any)}
+          onChange={(e) => {
+            const val = e.target.value;
+            if (['OMNISCIENT', 'WITNESS', 'RUMOR', 'REDACTED'].includes(val)) {
+              setPerspective(val as 'OMNISCIENT' | 'WITNESS' | 'RUMOR' | 'REDACTED');
+            }
+          }}
           className="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-slate-200"
         >
           <option value="OMNISCIENT">OMNISCIENT</option>
@@ -355,7 +365,12 @@ export default function AnchorAuditBox({
         </select>
         <select
           value={reliability}
-          onChange={(e) => setReliability(e.target.value as any)}
+          onChange={(e) => {
+            const val = e.target.value;
+            if (['CONFIRMED', 'DISPUTED', 'UNVERIFIED'].includes(val)) {
+              setReliability(val as 'CONFIRMED' | 'DISPUTED' | 'UNVERIFIED');
+            }
+          }}
           className="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-slate-200"
         >
           <option value="CONFIRMED">CONFIRMED</option>

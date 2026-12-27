@@ -227,7 +227,12 @@ export default function ClientHeader({ user, version }: { user: any; version: st
                 </div>
                 <select
                   value={aiConfig.provider}
-                  onChange={e => setAiConfigState({...aiConfig, provider: e.target.value as any})}
+                  onChange={e => {
+                    const provider = e.target.value;
+                    if (provider === 'gemini' || provider === 'openai') {
+                      setAiConfigState({...aiConfig, provider});
+                    }
+                  }}
                   className="w-full bg-slate-50 border border-slate-200 p-2 rounded-xl text-xs font-semibold"
                 >
                   <option value="gemini">Gemini (Mặc định)</option>

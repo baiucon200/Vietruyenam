@@ -114,7 +114,12 @@ export default function WorkspaceModals({
               <label className="text-xs font-semibold text-slate-700">Chiều dịch:</label>
               <select
                 value={translateDirection}
-                onChange={(e) => onChangeTranslateDirection(e.target.value as any)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === 'vi-to-en' || val === 'en-to-vi') {
+                    onChangeTranslateDirection(val);
+                  }
+                }}
                 className="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-amber-600"
               >
                 <option value="vi-to-en">Việt &rarr; Anh (Vietnamese to English)</option>

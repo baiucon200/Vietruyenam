@@ -36,6 +36,9 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const session = await getServerSession();
+    if (!session || !session.userId) {
+      return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 });
+    }
     const body = await request.json();
     const { title, premise, stuckPoint, genre, status } = body;
 
@@ -46,8 +49,8 @@ export async function POST(request: Request) {
     const validStatuses = ['OPEN', 'FORKABLE', 'SETTLED'];
     const postStatus = status && validStatuses.includes(status) ? status : 'OPEN';
 
-    const authorId = session ? session.userId : 'default_user';
-    const authorName = session ? session.name : 'Tác giả ẩn danh';
+    const authorId = session.userId;
+    const authorName = session.name || 'Tác giả';
 
     const newPost = await prisma.ideaPost.create({
       data: {

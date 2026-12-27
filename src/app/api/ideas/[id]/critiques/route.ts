@@ -7,6 +7,11 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const session = await getServerSession();
+    if (!session || !session.userId) {
+      return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 });
+    }
+
     const { id: postId } = await params;
     if (!postId) {
       return NextResponse.json({ error: 'Thiếu ID ý tưởng' }, { status: 400 });
@@ -19,8 +24,6 @@ export async function POST(
     if (!post) {
       return NextResponse.json({ error: 'Không tìm thấy hạt giống ý tưởng' }, { status: 404 });
     }
-
-    const session = await getServerSession();
     const body = await request.json();
     const { label, content } = body;
 
@@ -33,8 +36,8 @@ export async function POST(
       return NextResponse.json({ error: 'Nội dung phản biện không được để trống' }, { status: 400 });
     }
 
-    const authorId = session ? session.userId : 'default_user';
-    const authorName = session ? session.name : 'Tác giả ẩn danh';
+    const authorId = session.userId;
+    const authorName = session.name || 'Tác giả';
 
     const critique = await prisma.ideaCritique.create({
       data: {
