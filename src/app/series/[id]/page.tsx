@@ -130,7 +130,41 @@ export default function Workspace() {
   const [findQuery, setFindQuery] = useState('');
   const [replaceQuery, setReplaceQuery] = useState('');
   const [findMatchCount, setFindMatchCount] = useState<number | null>(null);
+const [isEditingSeriesTitle, setIsEditingSeriesTitle] = useState(false);
+const [seriesTitleDraft, setSeriesTitleDraft] = useState('');
+const [isSavingSeriesTitle, setIsSavingSeriesTitle] = useState(false);
 
+const handleStartRenameSeries = () => {
+  setSeriesTitleDraft(s?.title || '');
+  setIsEditingSeriesTitle(true);
+};
+
+const handleSaveSeriesTitle = async () => {
+  const nextTitle = seriesTitleDraft.trim();
+  if (!nextTitle || nextTitle === s?.title) {
+    setIsEditingSeriesTitle(false);
+    return;
+  }
+
+  setIsSavingSeriesTitle(true);
+  try {
+    const res = await fetch(`/api/series/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: nextTitle }),
+    });
+    if (!res.ok) {
+      setIsEditingSeriesTitle(false);
+      return;
+    }
+    setS((prev: any) => (prev ? { ...prev, title: nextTitle } : prev));
+    setIsEditingSeriesTitle(false);
+  } catch (err) {
+    console.error('Failed to rename series:', err);
+  } finally {
+    setIsSavingSeriesTitle(false);
+  }
+};
   // Helper to send stat updates safely and silently
   const trackStat = async (payload: { wordsAdded?: number; uploadCountDelta?: number; aiUsageDelta?: number }) => {
     try {
@@ -1406,8 +1440,39 @@ export default function Workspace() {
     <div className="h-screen overflow-hidden flex flex-col bg-slate-50 text-slate-900 font-sans">
       {/* Top Header */}
       <div className="bg-white border-b border-slate-200 px-6 py-2.5 flex justify-between items-center shrink-0 shadow-xs">
-        <div className="flex items-center gap-3">
-          <h1 className="text-base font-bold text-slate-900 truncate max-w-sm sm:max-w-md">📖 {s.title}</h1>
+        <div className="flex items-center gap-2 min-w-0">
+          {isEditingSeriesTitle ? (
+            <div className="flex items-center gap-2">
+              <span className="text-base">📖</span>
+              <input
+                type="text"
+                value={seriesTitleDraft}
+                onChange={(e) => setSeriesTitleDraft(e.target.value)}
+                onBlur={handleSaveSeriesTitle}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleSaveSeriesTitle();
+                  if (e.key === 'Escape') setIsEditingSeriesTitle(false);
+                }}
+                autoFocus
+                disabled={isSavingSeriesTitle}
+                className="text-base font-bold text-slate-900 bg-slate-50 border border-amber-500 rounded-lg px-2 py-0.5 outline-none min-w-[180px] sm:min-w-[260px]"
+              />
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleStartRenameSeries}
+              title="Bấm để đổi tên bộ truyện"
+              className="group flex items-center gap-1.5 text-left min-w-0"
+            >
+              <h1 className="text-base font-bold text-slate-900 truncate max-w-sm sm:max-w-md group-hover:text-amber-700 transition">
+                📖 {s.title}
+              </h1>
+              <span className="text-xs text-slate-400 opacity-0 group-hover:opacity-100 transition">
+                ✏️
+              </span>
+            </button>
+          )}
         </div>
         <div className="flex items-center gap-3 whitespace-nowrap shrink-0">
           <div className="hidden sm:flex items-center gap-2">
