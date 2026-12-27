@@ -101,6 +101,15 @@ export default function Workspace() {
   const [dismissedImportHint, setDismissedImportHint] = useState(false);
   // Toast notification state for draft restoration & sync
   const [draftToast, setDraftToast] = useState<string | null>(null);
+  // AI key missing banner / toast state
+  const [aiKeyToast, setAiKeyToast] = useState<string | null>(null);
+  const aiKeyToastTimerRef = useRef<any>(null);
+  const showAiKeyToast = (msg: string) => {
+    setAiKeyToast(msg);
+    if (aiKeyToastTimerRef.current) clearTimeout(aiKeyToastTimerRef.current);
+    aiKeyToastTimerRef.current = setTimeout(() => setAiKeyToast(null), 5000);
+  };
+
   const draftDebounceTimer = useRef<any>(null);
 
   // Helper to save draft to localStorage immediately / with debounce
@@ -603,11 +612,33 @@ export default function Workspace() {
     }
   };
 
+  const buildAiHeaders = () => {
+    const config = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('vietruyenam_ai_config') || '{}') : {};
+    const legacyKey = typeof window !== 'undefined' ? localStorage.getItem('vietruyenam_gemini_key') || '' : '';
+    const provider = (config.provider || 'gemini').trim().toLowerCase();
+    const apiKeyVal = (provider === 'openai' ? config.openaiKey : (config.geminiKey || legacyKey)).trim() || apiKey.trim();
+
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      'x-ai-provider': provider,
+    };
+
+    if (provider === 'openai') {
+      headers['x-ai-key'] = apiKeyVal;
+      headers['x-ai-base-url'] = (config.openaiBaseUrl || 'https://api.openai.com/v1').trim();
+      headers['x-ai-model'] = (config.openaiModel || '').trim();
+    } else {
+      headers['x-ai-key'] = apiKeyVal;
+      headers['x-gemini-key'] = apiKeyVal;
+    }
+    return headers;
+  };
   // BYOK AI Key State
   const [apiKey, setApiKey] = useState('');
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
   const [isAiLoading, setIsAiLoading] = useState(false);
   const [aiBookLoadingId, setAiBookLoadingId] = useState<string | null>(null);
+
 
 
   // Translation State
@@ -845,8 +876,9 @@ export default function Workspace() {
   };
 
   const handleRunTranslate = async () => {
-    if (!apiKey.trim()) {
-      alert('Vui lòng cài đặt Gemini API Key trước khi sử dụng AI.');
+    const headers = buildAiHeaders();
+    if (!headers['x-ai-key'] && !apiKey.trim()) {
+      showAiKeyToast('Chưa cấu hình AI API Key. Vui lòng nhập API Key ở phần Cài đặt AI.');
       setIsAiModalOpen(true);
       return;
     }
@@ -861,12 +893,11 @@ export default function Workspace() {
       const glossaryNames = s?.codexEntries ? s.codexEntries.map((c: any) => c.name) : [];
       const res = await fetch('/api/ai/translate', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           text: translateSourceText,
           direction: translateDirection,
           glossaryNames,
-          apiKey: apiKey.trim(),
         }),
       });
 
@@ -968,8 +999,9 @@ export default function Workspace() {
 
   const handleAiSummarizeChapter = async () => {
     if (!activeCh) return;
-    if (!apiKey.trim()) {
-      alert('Vui lòng cài đặt Gemini API Key trước khi sử dụng AI.');
+    const headers = buildAiHeaders();
+    if (!headers['x-ai-key'] && !apiKey.trim()) {
+      showAiKeyToast('Chưa cấu hình AI API Key. Vui lòng nhập API Key ở phần Cài đặt AI.');
       setIsAiModalOpen(true);
       return;
     }
@@ -984,12 +1016,11 @@ export default function Workspace() {
       const codexNames = s?.codexEntries ? s.codexEntries.map((c: any) => c.name) : [];
       const res = await fetch('/api/ai/summarize', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           mode: 'chapter',
           text: content,
           codexNames,
-          apiKey: apiKey.trim(),
         }),
       });
 
@@ -1041,8 +1072,9 @@ export default function Workspace() {
   };
 
   const handleAiSummarizeBook = async (book: any) => {
-    if (!apiKey.trim()) {
-      alert('Vui lòng cài đặt Gemini API Key trước khi sử dụng AI.');
+    const headers = buildAiHeaders();
+    if (!headers['x-ai-key'] && !apiKey.trim()) {
+      showAiKeyToast('Chưa cấu hình AI API Key. Vui lòng nhập API Key ở phần Cài đặt AI.');
       setIsAiModalOpen(true);
       return;
     }
@@ -1061,12 +1093,11 @@ export default function Workspace() {
     try {
       const res = await fetch('/api/ai/summarize', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           mode: 'book',
           text: combinedSummaries,
           codexNames: [],
-          apiKey: apiKey.trim(),
         }),
       });
 
@@ -1135,8 +1166,9 @@ export default function Workspace() {
 
   const handleAiContinue = async () => {
     if (!activeCh) return;
-    if (!apiKey.trim()) {
-      alert('Vui lòng cài đặt Gemini API Key trước khi sử dụng AI.');
+    const headers = buildAiHeaders();
+    if (!headers['x-ai-key'] && !apiKey.trim()) {
+      showAiKeyToast('Chưa cấu hình AI API Key. Vui lòng nhập API Key ở phần Cài đặt AI.');
       setIsAiModalOpen(true);
       return;
     }
@@ -1226,14 +1258,13 @@ export default function Workspace() {
     try {
       const res = await fetch('/api/ai/continue', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           recentText,
           instruction,
           previousBookSummaries,
           recentChapterSummaries,
           relevantCodex,
-          apiKey: apiKey.trim(),
         }),
       });
 
@@ -1279,8 +1310,9 @@ export default function Workspace() {
 
   const handleGenerateComicScript = async () => {
     if (!activeCh) return;
-    if (!apiKey.trim()) {
-      alert('Vui lòng cài đặt Gemini API Key trước khi sử dụng AI.');
+    const headers = buildAiHeaders();
+    if (!headers['x-ai-key'] && !apiKey.trim()) {
+      showAiKeyToast('Chưa cấu hình AI API Key. Vui lòng nhập API Key ở phần Cài đặt AI.');
       setIsAiModalOpen(true);
       return;
     }
@@ -1311,11 +1343,10 @@ export default function Workspace() {
     try {
       const res = await fetch('/api/ai/comic-script', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           sceneText,
           codexSummary,
-          apiKey: apiKey.trim(),
         }),
       });
 
@@ -1496,6 +1527,12 @@ export default function Workspace() {
           }}
         />
         
+        {aiKeyToast && (
+          <div className="absolute top-16 right-8 z-50 bg-amber-600 text-white px-4 py-2.5 rounded-xl shadow-xl font-medium text-sm flex items-center gap-2 animate-bounce">
+            ⚠️ {aiKeyToast}
+          </div>
+        )}
+
 
         {/* Cột giữa */}
         <CenterEditorPanel
