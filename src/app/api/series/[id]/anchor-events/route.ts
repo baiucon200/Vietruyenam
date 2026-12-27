@@ -1,13 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from '@/lib/auth';
-
-async function checkSeriesAccess(seriesId: string, userId: string) {
-  const series = await prisma.series.findFirst({
-    where: { id: seriesId, userId },
-  });
-  return !!series;
-}
+import { checkSeriesAccess } from '@/lib/accessControl';
 
 export async function GET(
   _request: Request,
@@ -20,9 +14,9 @@ export async function GET(
     }
 
     const { id: seriesId } = await params;
-    const hasAccess = await checkSeriesAccess(seriesId, session.userId);
-    if (!hasAccess) {
-      return NextResponse.json({ error: 'Không tìm thấy series hoặc không có quyền' }, { status: 404 });
+    const access = await checkSeriesAccess(seriesId, session.userId);
+    if (!access.ok) {
+      return NextResponse.json({ error: access.error }, { status: access.status });
     }
 
     const anchorEvents = await prisma.anchorEvent.findMany({
@@ -52,9 +46,9 @@ export async function POST(
     }
 
     const { id: seriesId } = await params;
-    const hasAccess = await checkSeriesAccess(seriesId, session.userId);
-    if (!hasAccess) {
-      return NextResponse.json({ error: 'Không tìm thấy series hoặc không có quyền' }, { status: 404 });
+    const access = await checkSeriesAccess(seriesId, session.userId);
+    if (!access.ok) {
+      return NextResponse.json({ error: access.error }, { status: access.status });
     }
 
     const body = await request.json().catch(() => ({}));
@@ -93,9 +87,9 @@ export async function PATCH(
     }
 
     const { id: seriesId } = await params;
-    const hasAccess = await checkSeriesAccess(seriesId, session.userId);
-    if (!hasAccess) {
-      return NextResponse.json({ error: 'Không tìm thấy series hoặc không có quyền' }, { status: 404 });
+    const access = await checkSeriesAccess(seriesId, session.userId);
+    if (!access.ok) {
+      return NextResponse.json({ error: access.error }, { status: access.status });
     }
 
     const body = await request.json().catch(() => ({}));
@@ -144,9 +138,9 @@ export async function DELETE(
     }
 
     const { id: seriesId } = await params;
-    const hasAccess = await checkSeriesAccess(seriesId, session.userId);
-    if (!hasAccess) {
-      return NextResponse.json({ error: 'Không tìm thấy series hoặc không có quyền' }, { status: 404 });
+    const access = await checkSeriesAccess(seriesId, session.userId);
+    if (!access.ok) {
+      return NextResponse.json({ error: access.error }, { status: access.status });
     }
 
     const { searchParams } = new URL(request.url);

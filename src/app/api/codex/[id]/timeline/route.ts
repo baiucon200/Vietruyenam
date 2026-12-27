@@ -1,15 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from '@/lib/auth';
-
-async function checkCodexAccess(codexId: string, userId: string) {
-  const entry = await prisma.codexEntry.findUnique({
-    where: { id: codexId },
-    include: { series: true },
-  });
-  if (!entry || !entry.series || entry.series.userId !== userId) return false;
-  return true;
-}
+import { checkCodexAccess } from '@/lib/accessControl';
 
 export async function GET(
   request: Request,
@@ -22,9 +14,9 @@ export async function GET(
     }
 
     const { id } = await params;
-    const hasAccess = await checkCodexAccess(id, session.userId);
-    if (!hasAccess) {
-      return NextResponse.json({ error: 'Không tìm thấy mục từ hoặc không có quyền truy cập' }, { status: 404 });
+    const access = await checkCodexAccess(id, session.userId);
+    if (!access.ok) {
+      return NextResponse.json({ error: access.error }, { status: access.status });
     }
 
     const notes = await prisma.codexTimelineNote.findMany({
@@ -50,9 +42,9 @@ export async function POST(
     }
 
     const { id } = await params;
-    const hasAccess = await checkCodexAccess(id, session.userId);
-    if (!hasAccess) {
-      return NextResponse.json({ error: 'Không tìm thấy mục từ hoặc không có quyền truy cập' }, { status: 404 });
+    const access = await checkCodexAccess(id, session.userId);
+    if (!access.ok) {
+      return NextResponse.json({ error: access.error }, { status: access.status });
     }
 
     const body = await request.json();
@@ -89,9 +81,9 @@ export async function DELETE(
     }
 
     const { id } = await params; // codexEntryId
-    const hasAccess = await checkCodexAccess(id, session.userId);
-    if (!hasAccess) {
-      return NextResponse.json({ error: 'Không tìm thấy mục từ hoặc không có quyền truy cập' }, { status: 404 });
+    const access = await checkCodexAccess(id, session.userId);
+    if (!access.ok) {
+      return NextResponse.json({ error: access.error }, { status: access.status });
     }
 
     const { searchParams } = new URL(request.url);
