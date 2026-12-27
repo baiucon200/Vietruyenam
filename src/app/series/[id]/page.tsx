@@ -1034,7 +1034,7 @@ const handleSaveSeriesTitle = async () => {
     setIsAiModalOpen(false);
   };
 
-  const { selectCh } = useAutoSaveDraft({
+  const { selectCh, hasConflict, conflictData, resolveConflict } = useAutoSaveDraft({
     activeCh,
     title,
     content,
@@ -1695,7 +1695,36 @@ const handleSaveSeriesTitle = async () => {
           codexCount={s?.codexEntries?.length || 0}
           openPlotThreadsCount={plotThreads.filter((t: any) => t.status === 'OPEN').length}
         />
-
+{hasConflict && conflictData && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[min(92vw,520px)] rounded-xl border border-amber-500/40 bg-slate-900/95 p-4 text-slate-100 shadow-2xl backdrop-blur">
+          <p className="text-sm font-semibold text-amber-400">
+            Phát hiện xung đột bản nháp
+          </p>
+          <p className="mt-1 text-xs text-slate-300">
+            Bản trên server mới hơn bản nháp lưu tạm trên máy
+            {conflictData.serverChapter?.updatedAt
+              ? ` (${new Date(conflictData.serverChapter.updatedAt).toLocaleString('vi-VN')})`
+              : ''}.
+            Bạn muốn giữ bản nào?
+          </p>
+          <div className="mt-3 flex gap-2">
+            <button
+              type="button"
+              onClick={() => resolveConflict('server')}
+              className="flex-1 rounded-lg bg-amber-500 px-3 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400"
+            >
+              Lấy bản Server
+            </button>
+            <button
+              type="button"
+              onClick={() => resolveConflict('local')}
+              className="flex-1 rounded-lg bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+            >
+              Giữ bản trên máy
+            </button>
+          </div>
+        </div>
+      )}
         <RightSidebarPanel
   seriesId={String(id ?? s?.id ?? '')}
   series={s}

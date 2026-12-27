@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback, useState } from 'react';
 import { pruneExpiredDrafts } from '@/lib/draftBackup';
 
 interface UseAutoSaveDraftParams {
@@ -12,6 +12,12 @@ interface UseAutoSaveDraftParams {
   setChapterSummary: (summary: string) => void;
   seriesId: string;
   trackStat: (stat: { wordsAdded?: number; aiUsageDelta?: number }) => void;
+}
+
+export interface DraftConflictData {
+  chapterId: string;
+  localDraft: { title: string; content: string; updatedAt: number };
+  serverChapter: { title: string; content: string; updatedAt?: string };
 }
 
 export function useAutoSaveDraft({
@@ -42,6 +48,16 @@ export function useAutoSaveDraft({
   titleRef.current = title;
   const contentRef = useRef(content);
   contentRef.current = content;
+
+  const [conflictData, setConflictData] = useState<DraftConflictData | null>(null);
+  const conflictDataRef = useRef<DraftConflictData | null>(null);
+  conflictDataRef.current = conflictData;
+
+  const showDraftToast = useCallback((msg: string, durationMs = 4000) => {
+    setDraftToast(msg);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setDraftToast(null), durationMs);
+  }, [setDraftToast]);
 
   // Prune expired drafts on mount once
   useEffect(() => {
@@ -82,10 +98,8 @@ export function useAutoSaveDraft({
         if (currentWordCount > lastSavedWordCountRef.current) {
           const deltaWords = currentWordCount - lastSavedWordCountRef.current;
           trackStat({ wordsAdded: deltaWords });
-          lastSavedWordCountRef.current = currentWordCount;
-        } else {
-          lastSavedWordCountRef.current = currentWordCount;
         }
+        lastSavedWordCountRef.current = currentWordCount;
       } else {
         throw new Error('API save failed');
       }
@@ -101,7 +115,7 @@ export function useAutoSaveDraft({
   useEffect(() => {
     const currentActiveCh = activeChRef.current;
     if (!currentActiveCh || !currentActiveCh.id) return;
-    persistDraftToLocal(currentActiveCh.id, titleRef.current, contentRef.current, false);
+    if (conflictDataRef.current?.chapterId === currentActiveCh.id) return;
 
     if (draftDebounceTimer.current) clearTimeout(draftDebounceTimer.current);
     draftDebounceTimer.current = setTimeout(() => {
@@ -116,6 +130,8 @@ export function useAutoSaveDraft({
   useEffect(() => {
     const currentActiveCh = activeChRef.current;
     if (!currentActiveCh || !currentActiveCh.id) return;
+    if (conflictDataRef.current?.chapterId === currentActiveCh.id) return;
+
     setSaveStatus('Đang lưu...');
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
@@ -123,6 +139,7 @@ export function useAutoSaveDraft({
     }, 1500);
     return () => { if (timer.current) clearTimeout(timer.current); };
   }, [title, content, performSaveChapter, setSaveStatus]);
+
   // Cleanup toastTimerRef and debounce timers on unmount
   useEffect(() => {
     return () => {
@@ -131,6 +148,7 @@ export function useAutoSaveDraft({
       if (draftDebounceTimer.current) clearTimeout(draftDebounceTimer.current);
     };
   }, []);
+
   const checkAndRestoreDraft = useCallback((ch: any) => {
     if (!ch || !ch.id) return;
     try {
@@ -140,32 +158,74 @@ export function useAutoSaveDraft({
       const draft = JSON.parse(rawDraft);
       if (draft && draft.synced === false) {
         const isDifferent = draft.content !== (ch.content || '') || draft.title !== (ch.title || '');
-        if (isDifferent) {
-          setTitle(draft.title || ch.title || '');
-          setContent(draft.content || ch.content || '');
-          setDraftToast('Đã khôi phục bản nháp chưa đồng bộ trên máy');
-          if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-          toastTimerRef.current = setTimeout(() => setDraftToast(null), 5000);
-          performSaveChapter(ch.id, draft.title || ch.title || '', draft.content || ch.content || '');
+        if (!isDifferent) return;
+
+        const serverUpdatedAt = ch.updatedAt ? new Date(ch.updatedAt).getTime() : 0;
+        const draftUpdatedAt = Number(draft.updatedAt || 0);
+
+        if (serverUpdatedAt > draftUpdatedAt + 2000) {
+          setConflictData({
+            chapterId: ch.id,
+            localDraft: {
+              title: draft.title || '',
+              content: draft.content || '',
+              updatedAt: draftUpdatedAt,
+            },
+            serverChapter: {
+              title: ch.title || '',
+              content: ch.content || '',
+              updatedAt: ch.updatedAt,
+            },
+          });
+          showDraftToast('Phát hiện xung đột phiên bản giữa máy và Server!', 6000);
+          return;
         }
+
+        const restoredTitle = draft.title || ch.title || '';
+        const restoredContent = draft.content || ch.content || '';
+        setTitle(restoredTitle);
+        setContent(restoredContent);
+        showDraftToast('Đã khôi phục bản nháp chưa đồng bộ trên máy', 5000);
+        performSaveChapter(ch.id, restoredTitle, restoredContent);
       }
     } catch (e) {
       console.error('Error checking local draft:', e);
     }
-  }, [setTitle, setContent, setDraftToast, performSaveChapter]);
+  }, [setTitle, setContent, showDraftToast, performSaveChapter]);
+
+  const resolveConflict = useCallback((choice: 'local' | 'server') => {
+    const currentConflict = conflictDataRef.current;
+    const currentChId = activeChIdRef.current;
+    if (!currentConflict || !currentChId || currentConflict.chapterId !== currentChId) return;
+
+    if (choice === 'local') {
+      const { title: localTitle, content: localContent } = currentConflict.localDraft;
+      setTitle(localTitle);
+      setContent(localContent);
+      setConflictData(null);
+      showDraftToast('Đã giữ bản trên máy • Đang đồng bộ lên Server...', 4000);
+      performSaveChapter(currentChId, localTitle, localContent);
+    } else {
+      const { title: serverTitle, content: serverContent } = currentConflict.serverChapter;
+      setTitle(serverTitle);
+      setContent(serverContent);
+      persistDraftToLocal(currentChId, serverTitle, serverContent, true);
+      setConflictData(null);
+      showDraftToast('Đã tải phiên bản mới nhất từ Server.', 4000);
+    }
+  }, [setTitle, setContent, showDraftToast, performSaveChapter, persistDraftToLocal]);
 
   useEffect(() => {
     const handleOnlineEvent = () => {
       const currentActiveCh = activeChRef.current;
       if (!currentActiveCh || !currentActiveCh.id) return;
+      if (conflictDataRef.current?.chapterId === currentActiveCh.id) return;
       try {
         const rawDraft = localStorage.getItem(`vietruyenam_draft_${currentActiveCh.id}`);
         if (rawDraft) {
           const draft = JSON.parse(rawDraft);
           if (draft && draft.synced === false) {
-            setDraftToast('Mạng đã khôi phục • Đang tự động đồng bộ bản nháp...');
-            if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-            toastTimerRef.current = setTimeout(() => setDraftToast(null), 4000);
+            showDraftToast('Mạng đã khôi phục • Đang tự động đồng bộ bản nháp...', 4000);
             performSaveChapter(currentActiveCh.id, draft.title, draft.content);
           }
         }
@@ -178,11 +238,12 @@ export function useAutoSaveDraft({
     return () => {
       window.removeEventListener('online', handleOnlineEvent);
     };
-  }, [performSaveChapter, setDraftToast]);
+  }, [performSaveChapter, showDraftToast]);
 
   const selectCh = useCallback((ch: any) => {
     activeChRef.current = ch;
     activeChIdRef.current = ch?.id || null;
+    setConflictData(null);
     setTitle(ch.title);
     const chContent = ch.content || '';
     setContent(chContent);
@@ -196,6 +257,9 @@ export function useAutoSaveDraft({
     checkAndRestoreDraft,
     performSaveChapter,
     persistDraftToLocal,
+    resolveConflict,
+    conflictData,
+    hasConflict: !!conflictData,
     lastSavedWordCountRef,
     activeChIdRef,
     saveSeqRef,
