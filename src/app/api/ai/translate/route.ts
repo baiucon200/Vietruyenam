@@ -1,5 +1,6 @@
 import { getServerSession } from '@/lib/auth';
 import { checkAiRateLimit, logAiUsage } from '@/lib/ai-usage';
+import { checkSeriesAccess } from '@/lib/accessControl';
 
 import { NextResponse } from 'next/server';
 import { parseAiConfig, generateAiText } from '@/lib/ai-adapter';
@@ -11,13 +12,21 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
+    const body = await request.json().catch(() => ({}));
+    const seriesId = typeof body?.seriesId === 'string' ? body.seriesId : undefined;
+
+    if (seriesId) {
+      const access = await checkSeriesAccess(seriesId, session.userId);
+      if (!access.ok) {
+        return NextResponse.json({ error: access.error }, { status: access.status });
+      }
+    }
+
     const rateCheck = await checkAiRateLimit(session.userId);
     if (!rateCheck.allowed && rateCheck.response) {
       return rateCheck.response;
     }
 
-    const body = await request.json().catch(() => ({}));
-    const seriesId = typeof body?.seriesId === 'string' ? body.seriesId : undefined;
     const { text, direction, glossaryNames } = body;
 
     const { config, errorResponse } = parseAiConfig(request);

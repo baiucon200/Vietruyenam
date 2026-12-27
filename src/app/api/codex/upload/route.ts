@@ -17,8 +17,20 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Không tìm thấy file tải lên.' }, { status: 400 });
     }
 
-    if (!file.type.startsWith('image/')) {
-      return NextResponse.json({ error: 'Chỉ chấp nhận file ảnh (image/*).' }, { status: 400 });
+    if (!file.type.startsWith('image/') || file.type === 'image/svg+xml') {
+      return NextResponse.json({ error: 'Chỉ chấp nhận file ảnh an toàn (JPEG, PNG, WEBP, GIF).' }, { status: 400 });
+    }
+
+    const mimeToExt: Record<string, string> = {
+      'image/jpeg': '.jpg',
+      'image/png': '.png',
+      'image/webp': '.webp',
+      'image/gif': '.gif',
+    };
+
+    const ext = mimeToExt[file.type];
+    if (!ext) {
+      return NextResponse.json({ error: 'Định dạng ảnh không được hỗ trợ.' }, { status: 400 });
     }
 
     if (file.size > 2 * 1024 * 1024) {
@@ -28,7 +40,6 @@ export async function POST(request: Request) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    const ext = path.extname(file.name) || '.jpg';
     const uniqueName = `codex_${Date.now()}_${Math.random().toString(36).substring(2, 8)}${ext}`;
     
     const uploadDir = path.join(process.cwd(), 'public', 'codex');

@@ -1,5 +1,6 @@
 import { getServerSession } from '@/lib/auth';
 import { checkAiRateLimit, logAiUsage } from '@/lib/ai-usage';
+import { checkSeriesAccess } from '@/lib/accessControl';
 
 import { NextResponse } from 'next/server';
 
@@ -40,6 +41,13 @@ export async function POST(request: Request) {
 
     const body = await request.json().catch(() => ({}));
     const seriesId = typeof body?.seriesId === 'string' ? body.seriesId : undefined;
+
+    if (seriesId) {
+      const access = await checkSeriesAccess(seriesId, session.userId);
+      if (!access.ok) {
+        return NextResponse.json({ error: access.error }, { status: access.status });
+      }
+    }
     const { messages = [], blueprint, ruyeTasteSummary = '', apiKey: bodyApiKey } = body;
 
     const headerApiKey =
