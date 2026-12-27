@@ -1,13 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from '@/lib/auth';
-
-async function checkSeriesAccess(seriesId: string, userId: string) {
-  const series = await prisma.series.findFirst({
-    where: { id: seriesId, userId },
-  });
-  return !!series;
-}
+import { checkSeriesAccess } from '@/lib/accessControl';
 
 // 1. POST /api/reader-notes (công khai cho độc giả trên /read/[id])
 export async function POST(request: Request) {
@@ -117,9 +111,9 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'Thiếu tham số seriesId' }, { status: 400 });
     }
 
-    const hasAccess = await checkSeriesAccess(seriesId, session.userId);
-    if (!hasAccess) {
-      return NextResponse.json({ error: 'Không tìm thấy series hoặc không có quyền truy cập' }, { status: 403 });
+    const access = await checkSeriesAccess(seriesId, session.userId);
+    if (!access.ok) {
+      return NextResponse.json({ error: access.error }, { status: access.status });
     }
 
     const whereClause: any = { seriesId };
@@ -174,11 +168,16 @@ export async function PATCH(request: Request) {
 
     const note = await prisma.readerNote.findUnique({
       where: { id },
-      include: { series: true },
+      select: { id: true, seriesId: true },
     });
 
-    if (!note || !note.series || note.series.userId !== session.userId) {
-      return NextResponse.json({ error: 'Không tìm thấy bản ghi hoặc không có quyền truy cập' }, { status: 404 });
+    if (!note) {
+      return NextResponse.json({ error: 'Không tìm thấy bản ghi' }, { status: 404 });
+    }
+
+    const access = await checkSeriesAccess(note.seriesId, session.userId);
+    if (!access.ok) {
+      return NextResponse.json({ error: access.error }, { status: access.status });
     }
 
     const updatedNote = await prisma.readerNote.update({
