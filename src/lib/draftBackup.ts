@@ -143,7 +143,7 @@ export function pruneExpiredDrafts(maxAgeMs = 7 * 24 * 60 * 60 * 1000): void {
         }
         try {
           const draft = JSON.parse(raw);
-          const savedAt = Number(draft?.savedAt);
+          const savedAt = Number(draft?.savedAt ?? draft?.updatedAt);
           if (!savedAt || isNaN(savedAt) || now - savedAt > maxAgeMs) {
             keysToRemove.push(key);
           }
