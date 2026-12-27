@@ -50,7 +50,7 @@ export default function AnchorAuditBox({
   const [isLoading, setIsLoading] = useState(false);
   const [isSavingMeta, setIsSavingMeta] = useState(false);
   const [metaMsg, setMetaMsg] = useState<{ text: string; isError: boolean } | null>(null);
-  const [report, setReport] = useState<{ summary: string; issues: any[] } | null>(null);
+  const [report, setReport] = useState<{ summary: string; issues: any[]; cached?: boolean; rateLimitWarning?: string } | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const loadAnchors = async () => {
@@ -149,16 +149,19 @@ export default function AnchorAuditBox({
 
   const [activeModal, setActiveModal] = useState<'NONE' | 'AUDIT' | 'TWISTS' | 'BRIEF'>('NONE');
   const [tokenLog, setTokenLog] = useState<string | null>(null);
-  const [twistsReport, setTwistsReport] = useState<{ summary: string; twists: any[] } | null>(null);
-  const [briefReport, setBriefReport] = useState<{ metaSuggestion: string; sceneBrief: string } | null>(null);
+  const [twistsReport, setTwistsReport] = useState<{ summary: string; twists: any[]; cached?: boolean; rateLimitWarning?: string } | null>(null);
+  const [briefReport, setBriefReport] = useState<{ metaSuggestion: string; sceneBrief: string; cached?: boolean; rateLimitWarning?: string } | null>(null);
 
   const estimateTokens = (text: string) => Math.round(text.length / 4);
 
-  const handleAudit = async () => {
+  const handleAudit = async (forceRefreshOrEvent: boolean | React.MouseEvent = false) => {
+    const forceRefresh = typeof forceRefreshOrEvent === 'boolean' ? forceRefreshOrEvent : false;
     setIsLoading(true);
     setErrorMsg(null);
     setActiveModal('AUDIT');
-    setReport(null);
+    if (!forceRefresh) {
+      setReport(null);
+    }
     setTokenLog(null);
 
     const sliced = draftText.slice(0, 10000);
@@ -179,6 +182,7 @@ export default function AnchorAuditBox({
           perspective,
           reliability,
           draftText: sliced,
+          forceRefresh,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -191,6 +195,8 @@ export default function AnchorAuditBox({
       setReport({
         summary: data.summary || 'Hoàn tất đối soát.',
         issues: Array.isArray(data.issues) ? data.issues : [],
+        cached: Boolean(data.cached),
+        rateLimitWarning: data.rateLimitWarning,
       });
       setTokenLog(`Action: [Soi mâu thuẫn] | Token ước lượng: ~${est} | Thời gian: ${duration}ms`);
     } finally {
@@ -198,7 +204,8 @@ export default function AnchorAuditBox({
     }
   };
 
-  const handleTwists = async () => {
+  const handleTwists = async (forceRefreshOrEvent: boolean | React.MouseEvent = false) => {
+    const forceRefresh = typeof forceRefreshOrEvent === 'boolean' ? forceRefreshOrEvent : false;
     if (!selectedAnchorId) {
       setErrorMsg('Vui lòng chọn mốc neo trước.');
       return;
@@ -206,7 +213,9 @@ export default function AnchorAuditBox({
     setIsLoading(true);
     setErrorMsg(null);
     setActiveModal('TWISTS');
-    setTwistsReport(null);
+    if (!forceRefresh) {
+      setTwistsReport(null);
+    }
     setTokenLog(null);
 
     const sliced = draftText.slice(0, 8000);
@@ -226,6 +235,7 @@ export default function AnchorAuditBox({
           entryType,
           perspective,
           draftText: sliced,
+          forceRefresh,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -238,6 +248,8 @@ export default function AnchorAuditBox({
       setTwistsReport({
         summary: data.summary || 'Gợi ý nút thắt thành công.',
         twists: Array.isArray(data.twists) ? data.twists : [],
+        cached: Boolean(data.cached),
+        rateLimitWarning: data.rateLimitWarning,
       });
       setTokenLog(`Action: [Gợi ý 2-3 nút thắt] | Token ước lượng: ~${est} | Thời gian: ${duration}ms`);
     } finally {
@@ -245,7 +257,8 @@ export default function AnchorAuditBox({
     }
   };
 
-  const handleBrief = async () => {
+  const handleBrief = async (forceRefreshOrEvent: boolean | React.MouseEvent = false) => {
+    const forceRefresh = typeof forceRefreshOrEvent === 'boolean' ? forceRefreshOrEvent : false;
     if (!selectedAnchorId) {
       setErrorMsg('Vui lòng chọn mốc neo trước.');
       return;
@@ -253,7 +266,9 @@ export default function AnchorAuditBox({
     setIsLoading(true);
     setErrorMsg(null);
     setActiveModal('BRIEF');
-    setBriefReport(null);
+    if (!forceRefresh) {
+      setBriefReport(null);
+    }
     setTokenLog(null);
 
     const sliced = draftText.slice(0, 8000);
@@ -273,6 +288,7 @@ export default function AnchorAuditBox({
           entryType,
           perspective,
           draftText: sliced,
+          forceRefresh,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -285,6 +301,8 @@ export default function AnchorAuditBox({
       setBriefReport({
         metaSuggestion: data.metaSuggestion || '',
         sceneBrief: data.sceneBrief || '',
+        cached: Boolean(data.cached),
+        rateLimitWarning: data.rateLimitWarning,
       });
       setTokenLog(`Action: [Scene Brief] | Token ước lượng: ~${est} | Thời gian: ${duration}ms`);
     } finally {
@@ -439,6 +457,28 @@ export default function AnchorAuditBox({
 
       {report && (
         <div className="space-y-1.5 pt-1 border-t border-slate-800">
+          <div className="flex items-center justify-between">
+            {report.cached && (
+              <span className="text-[10px] bg-amber-500/10 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded">
+                Từ cache · không tốn token mới
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => handleAudit(true)}
+              disabled={isLoading}
+              className="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-2 py-0.5 rounded border border-slate-700 transition"
+            >
+              🔄 Làm mới
+            </button>
+          </div>
+
+          {report.rateLimitWarning && (
+            <div className="p-2 bg-amber-900/30 border border-amber-600/40 text-amber-200 rounded text-[11px]">
+              ⚠️ {report.rateLimitWarning}
+            </div>
+          )}
+
           <p className="text-slate-300">{report.summary}</p>
           {report.issues.length === 0 ? (
             <p className="text-emerald-400">Không phát hiện mâu thuẫn đáng chú ý.</p>

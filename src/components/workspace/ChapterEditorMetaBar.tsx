@@ -62,9 +62,9 @@ export default function ChapterEditorMetaBar({
   const [aiError, setAiError] = useState<string | null>(null);
   const [tokenUsageLog, setTokenUsageLog] = useState<string | null>(null);
 
-  const [auditResult, setAuditResult] = useState<{ summary: string; issues: AuditIssueItem[] } | null>(null);
-  const [twistsResult, setTwistsResult] = useState<{ summary: string; twists: PlotTwistItem[] } | null>(null);
-  const [briefResult, setBriefResult] = useState<{ metaSuggestion: string; sceneBrief: string } | null>(null);
+  const [auditResult, setAuditResult] = useState<{ summary: string; issues: AuditIssueItem[]; cached?: boolean; rateLimitWarning?: string } | null>(null);
+  const [twistsResult, setTwistsResult] = useState<{ summary: string; twists: PlotTwistItem[]; cached?: boolean; rateLimitWarning?: string } | null>(null);
+  const [briefResult, setBriefResult] = useState<{ metaSuggestion: string; sceneBrief: string; cached?: boolean; rateLimitWarning?: string } | null>(null);
 
   const isAnchorMissing = !selectedAnchorId;
 
@@ -140,12 +140,15 @@ export default function ChapterEditorMetaBar({
     return Math.round(text.length / 4);
   };
 
-  const handleAuditLore = async () => {
+  const handleAuditLore = async (forceRefreshOrEvent: boolean | React.MouseEvent = false) => {
+    const forceRefresh = typeof forceRefreshOrEvent === 'boolean' ? forceRefreshOrEvent : false;
     if (!selectedAnchorId) return;
     setIsAiLoading(true);
     setAiError(null);
     setActiveAiModal('AUDIT');
-    setAuditResult(null);
+    if (!forceRefresh) {
+      setAuditResult(null);
+    }
     setTokenUsageLog(null);
 
     const slicedText = draftText.slice(0, 10000);
@@ -165,6 +168,7 @@ export default function ChapterEditorMetaBar({
           entryType,
           perspective,
           draftText: slicedText,
+          forceRefresh,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -178,6 +182,8 @@ export default function ChapterEditorMetaBar({
       setAuditResult({
         summary: data.summary || 'Hoàn tất đối soát.',
         issues: Array.isArray(data.issues) ? data.issues : [],
+        cached: Boolean(data.cached),
+        rateLimitWarning: data.rateLimitWarning,
       });
       setTokenUsageLog(`Action: [Soi mâu thuẫn] | Ước lượng ~${est} tokens | Thời gian: ${duration}ms`);
     } catch (err: any) {
@@ -187,12 +193,15 @@ export default function ChapterEditorMetaBar({
     }
   };
 
-  const handlePlotTwists = async () => {
+  const handlePlotTwists = async (forceRefreshOrEvent: boolean | React.MouseEvent = false) => {
+    const forceRefresh = typeof forceRefreshOrEvent === 'boolean' ? forceRefreshOrEvent : false;
     if (!selectedAnchorId) return;
     setIsAiLoading(true);
     setAiError(null);
     setActiveAiModal('TWISTS');
-    setTwistsResult(null);
+    if (!forceRefresh) {
+      setTwistsResult(null);
+    }
     setTokenUsageLog(null);
 
     const slicedText = draftText.slice(0, 8000);
@@ -212,6 +221,7 @@ export default function ChapterEditorMetaBar({
           entryType,
           perspective,
           draftText: slicedText,
+          forceRefresh,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -225,6 +235,8 @@ export default function ChapterEditorMetaBar({
       setTwistsResult({
         summary: data.summary || 'Gợi ý nút thắt thành công.',
         twists: Array.isArray(data.twists) ? data.twists : [],
+        cached: Boolean(data.cached),
+        rateLimitWarning: data.rateLimitWarning,
       });
       setTokenUsageLog(`Action: [Gợi ý 2-3 nút thắt] | Ước lượng ~${est} tokens | Thời gian: ${duration}ms`);
     } catch (err: any) {
@@ -234,12 +246,15 @@ export default function ChapterEditorMetaBar({
     }
   };
 
-  const handleSceneBrief = async () => {
+  const handleSceneBrief = async (forceRefreshOrEvent: boolean | React.MouseEvent = false) => {
+    const forceRefresh = typeof forceRefreshOrEvent === 'boolean' ? forceRefreshOrEvent : false;
     if (!selectedAnchorId) return;
     setIsAiLoading(true);
     setAiError(null);
     setActiveAiModal('BRIEF');
-    setBriefResult(null);
+    if (!forceRefresh) {
+      setBriefResult(null);
+    }
     setTokenUsageLog(null);
 
     const slicedText = draftText.slice(0, 8000);
@@ -259,6 +274,7 @@ export default function ChapterEditorMetaBar({
           entryType,
           perspective,
           draftText: slicedText,
+          forceRefresh,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -272,6 +288,8 @@ export default function ChapterEditorMetaBar({
       setBriefResult({
         metaSuggestion: data.metaSuggestion || '',
         sceneBrief: data.sceneBrief || '',
+        cached: Boolean(data.cached),
+        rateLimitWarning: data.rateLimitWarning,
       });
       setTokenUsageLog(`Action: [Tự điền meta / Scene Brief] | Ước lượng ~${est} tokens | Thời gian: ${duration}ms`);
     } catch (err: any) {
@@ -433,6 +451,28 @@ export default function ChapterEditorMetaBar({
 
           {!isAiLoading && !aiError && activeAiModal === 'AUDIT' && auditResult && (
             <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                {auditResult.cached && (
+                  <span className="text-[10px] bg-amber-500/10 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded">
+                    Từ cache · không tốn token mới
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => handleAuditLore(true)}
+                  disabled={isAiLoading}
+                  className="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-2 py-0.5 rounded border border-slate-700 transition"
+                >
+                  🔄 Làm mới
+                </button>
+              </div>
+
+              {auditResult.rateLimitWarning && (
+                <div className="p-2 bg-amber-900/30 border border-amber-600/40 text-amber-200 rounded text-[11px]">
+                  ⚠️ {auditResult.rateLimitWarning}
+                </div>
+              )}
+
               <div className="p-2.5 bg-amber-950/30 border border-amber-500/40 rounded-lg text-amber-200">
                 <span className="font-semibold block mb-0.5">Tóm tắt:</span>
                 <p className="text-slate-300">{auditResult.summary}</p>
@@ -453,6 +493,28 @@ export default function ChapterEditorMetaBar({
 
           {!isAiLoading && !aiError && activeAiModal === 'TWISTS' && twistsResult && (
             <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                {twistsResult.cached && (
+                  <span className="text-[10px] bg-amber-500/10 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded">
+                    Từ cache · không tốn token mới
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => handlePlotTwists(true)}
+                  disabled={isAiLoading}
+                  className="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-2 py-0.5 rounded border border-slate-700 transition"
+                >
+                  🔄 Làm mới
+                </button>
+              </div>
+
+              {twistsResult.rateLimitWarning && (
+                <div className="p-2 bg-amber-900/30 border border-amber-600/40 text-amber-200 rounded text-[11px]">
+                  ⚠️ {twistsResult.rateLimitWarning}
+                </div>
+              )}
+
               <p className="text-slate-300 italic">{twistsResult.summary}</p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-56 overflow-y-auto">
                 {twistsResult.twists.map((t, i) => (
@@ -479,6 +541,28 @@ export default function ChapterEditorMetaBar({
 
           {!isAiLoading && !aiError && activeAiModal === 'BRIEF' && briefResult && (
             <div className="space-y-2 max-h-60 overflow-y-auto">
+              <div className="flex items-center justify-between">
+                {briefResult.cached && (
+                  <span className="text-[10px] bg-amber-500/10 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded">
+                    Từ cache · không tốn token mới
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => handleSceneBrief(true)}
+                  disabled={isAiLoading}
+                  className="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-2 py-0.5 rounded border border-slate-700 transition"
+                >
+                  🔄 Làm mới
+                </button>
+              </div>
+
+              {briefResult.rateLimitWarning && (
+                <div className="p-2 bg-amber-900/30 border border-amber-600/40 text-amber-200 rounded text-[11px]">
+                  ⚠️ {briefResult.rateLimitWarning}
+                </div>
+              )}
+
               <div className="p-2 bg-sky-950/30 border border-sky-500/40 rounded">
                 <span className="font-semibold text-sky-300 block">💡 Gợi ý Meta:</span>
                 <p className="text-slate-300">{briefResult.metaSuggestion}</p>

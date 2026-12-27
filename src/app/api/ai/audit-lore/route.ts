@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { parseAiConfig, generateAiText } from '@/lib/ai-adapter';
 import { getServerSession } from '@/lib/auth';
 import { checkAiRateLimit, logAiUsage } from '@/lib/ai-usage';
+import { buildAiCacheKey, getCachedAiResult, setCachedAiResult } from '@/lib/ai-cache';
 
 async function checkSeriesAccess(seriesId: string, userId: string) {
   const series = await prisma.series.findFirst({
@@ -73,11 +74,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const rateCheck = await checkAiRateLimit(session.userId);
-    if (!rateCheck.allowed && rateCheck.response) {
-      return rateCheck.response;
-    }
-
     const body = await request.json().catch(() => ({}));
     const {
       seriesId,
@@ -85,6 +81,7 @@ export async function POST(request: Request) {
       entryType = 'CANON_CORE',
       perspective = 'OMNISCIENT',
       draftText = '',
+      forceRefresh = false,
     } = body;
 
     if (!seriesId || typeof seriesId !== 'string') {
@@ -97,6 +94,41 @@ export async function POST(request: Request) {
 
     if (!draftText || typeof draftText !== 'string' || !draftText.trim()) {
       return NextResponse.json({ error: 'Thiếu nội dung draftText để kiểm tra.' }, { status: 400 });
+    }
+
+    const trimmedDraft = draftText.slice(0, 12000);
+    const cacheKey = buildAiCacheKey({
+      action: 'audit-lore',
+      seriesId,
+      anchorEventId: anchorEventId || '',
+      entryType,
+      perspective,
+      excerpt: trimmedDraft,
+    });
+
+    if (!forceRefresh) {
+      const cached = await getCachedAiResult<{
+        blocking: boolean;
+        seriesId: string;
+        anchorEventId: string | null;
+        entryType: string;
+        perspective: string;
+        summary: string;
+        issues: AuditIssue[];
+      }>(cacheKey);
+
+      if (cached) {
+        console.log(`[AI_CACHE_HIT] action: audit-lore | seriesId: ${seriesId} | anchorEventId: ${anchorEventId || 'none'} | cacheKey: ${cacheKey.slice(0, 10)}...`);
+        return NextResponse.json({
+          ...cached,
+          cached: true,
+        });
+      }
+    }
+
+    const rateCheck = await checkAiRateLimit(session.userId);
+    if (!rateCheck.allowed && rateCheck.response) {
+      return rateCheck.response;
     }
 
     const { config, errorResponse } = parseAiConfig(request);
@@ -155,7 +187,7 @@ export async function POST(request: Request) {
       'CodexEntries:',
       JSON.stringify(codexEntries),
       'DraftText:',
-      draftText.slice(0, 12000),
+      trimmedDraft,
     ].join('\n\n');
 
     const aiRes = await generateAiText(config, prompt, systemInstruction);
@@ -175,7 +207,7 @@ export async function POST(request: Request) {
       outputText: rawText,
     });
 
-    return NextResponse.json({
+    const responsePayload = {
       blocking: false,
       seriesId,
       anchorEventId: anchorEvent?.id ?? null,
@@ -186,6 +218,22 @@ export async function POST(request: Request) {
       rateLimitWarning: rateCheck.warning,
       usedCount: rateCheck.usedCount,
       limit: rateCheck.limit,
+    };
+
+    await setCachedAiResult(
+      {
+        userId: session.userId,
+        seriesId,
+        anchorId: anchorEventId || '',
+        action: 'audit-lore',
+        cacheKey,
+      },
+      responsePayload
+    );
+
+    return NextResponse.json({
+      ...responsePayload,
+      cached: false,
     });
   } catch (err: any) {
     console.error('audit-lore error:', err);

@@ -25,6 +25,21 @@ model AiUsageLog {
   @@index([userId, action, createdAt])
 }
 
+model AiResultCache {
+  id          String   @id @default(cuid())
+  cacheKey    String   @unique
+  userId      String
+  seriesId    String
+  anchorId    String
+  action      String
+  payloadJson String
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  @@index([expiresAt])
+  @@index([userId, seriesId])
+}
+
 model UserPlan {
   id            String    @id @default(cuid())
   userId        String    @unique
