@@ -106,25 +106,43 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: 'Thiếu ID chương' }, { status: 400 });
     }
 
-    const hasAccess = await checkChapterAccess(id, session.userId);
-    if (!hasAccess) {
+    const chapterRecord = await prisma.chapter.findUnique({
+      where: { id },
+      include: {
+        book: {
+          include: { series: true },
+        },
+      },
+    });
+
+    if (!chapterRecord || !chapterRecord.book || !chapterRecord.book.series || chapterRecord.book.series.userId !== session.userId) {
       return NextResponse.json({ error: 'Không tìm thấy chương hoặc không có quyền truy cập' }, { status: 404 });
     }
 
-    const chapterRecord = await prisma.chapter.findUnique({
-      where: { id },
-      include: { book: true },
-    });
-
-    if (!chapterRecord) {
-      return NextResponse.json({ error: 'Không tìm thấy chương' }, { status: 404 });
+    if (title !== undefined && typeof title !== 'string') {
+      return NextResponse.json({ error: 'Tiêu đề không hợp lệ' }, { status: 400 });
+    }
+    if (content !== undefined && typeof content !== 'string') {
+      return NextResponse.json({ error: 'Nội dung không hợp lệ' }, { status: 400 });
+    }
+    if (summary !== undefined && summary !== null && typeof summary !== 'string') {
+      return NextResponse.json({ error: 'Tóm tắt không hợp lệ' }, { status: 400 });
+    }
+    if (orderIndex !== undefined && typeof orderIndex !== 'number') {
+      return NextResponse.json({ error: 'Thứ tự không hợp lệ' }, { status: 400 });
+    }
+    if (isPublic !== undefined && typeof isPublic !== 'boolean') {
+      return NextResponse.json({ error: 'Trạng thái công khai không hợp lệ' }, { status: 400 });
     }
 
     let normalizedAnchorId: string | null | undefined = undefined;
     if (anchorEventId !== undefined) {
+      if (anchorEventId !== null && anchorEventId !== '' && typeof anchorEventId !== 'string') {
+        return NextResponse.json({ error: 'Mốc neo không hợp lệ' }, { status: 400 });
+      }
       if (anchorEventId === null || anchorEventId === '') {
         normalizedAnchorId = null;
-      } else if (typeof anchorEventId === 'string') {
+      } else {
         const seriesId = chapterRecord.book?.seriesId;
         const foundAnchor = await prisma.anchorEvent.findFirst({
           where: {
