@@ -145,7 +145,7 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') onCollapseLeft();
           }}
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 lg:hidden cursor-default"
+          className="fixed inset-0 bg-[#060913]/80 backdrop-blur-sm z-30 lg:hidden cursor-default w-screen h-screen"
         />
       )}
       <aside
@@ -172,16 +172,8 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
 
       <div className="flex items-center justify-between">
         <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-          Tập & Chương
+          TẬP & CHƯƠNG
         </span>
-        <button
-          type="button"
-          onClick={onCollapseLeft}
-          className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2 py-0.5 rounded border border-slate-700 transition"
-          title="Ẩn cột trái"
-        >
-          ◀ Thu gọn
-        </button>
       </div>
 
       <input

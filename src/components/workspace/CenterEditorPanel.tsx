@@ -6,7 +6,7 @@ import type { RightTabKey } from '@/components/workspace/RightSidebarPanel';
 export interface CenterEditorPanelProps {
   activeChapter: any;
   isLeftOpen: boolean;
-  onOpenLeft: () => void;
+  onToggleLeft: () => void;
 
   title: string;
   onChangeTitle: (value: string) => void;
@@ -76,7 +76,7 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
   const {
     activeChapter,
     isLeftOpen,
-    onOpenLeft,
+    onToggleLeft,
     title,
     onChangeTitle,
     content,
@@ -119,27 +119,25 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
     <section className="flex-1 min-w-[240px] flex flex-col bg-slate-950 overflow-hidden">
       {activeChapter ? (
         <div className="flex-1 flex flex-col h-full">
-          <div className="border-b border-slate-800 px-4 lg:px-6 py-3 flex flex-wrap justify-between items-center gap-3 bg-slate-900/40 shrink-0">
-            <div className="flex items-center gap-2 flex-1 min-w-[200px] mr-2">
-              {!isLeftOpen && (
-                <button
-                  type="button"
-                  onClick={onOpenLeft}
-                  className="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1.5 shrink-0 shadow"
-                  title="Mở cột trái (Tập & chương)"
-                >
-                  📂 Tập & chương ▾
-                </button>
-              )}
+          <div className="border-b border-slate-800 px-4 lg:px-6 py-3 flex flex-col lg:flex-row lg:justify-between items-stretch lg:items-center gap-3 bg-slate-900/40 shrink-0">
+            <div className="flex items-center gap-2 w-full lg:w-auto lg:flex-1 lg:min-w-[200px]">
+              <button
+                type="button"
+                onClick={onToggleLeft}
+                className="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 p-2 rounded-lg border border-slate-700 transition flex items-center justify-center shrink-0 shadow"
+                title="Mở/đóng danh sách Tập & chương"
+              >
+                ☰
+              </button>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => onChangeTitle(e.target.value)}
-                className="bg-transparent text-lg font-bold text-white focus:outline-none flex-1 min-w-[140px]"
+                className="bg-transparent text-lg font-bold text-white focus:outline-none flex-1 min-w-[140px] truncate"
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 text-xs">
+            <div className="flex items-center gap-2 text-xs overflow-x-auto no-scrollbar py-1 shrink-0 w-full lg:w-auto">
               {/* Cụm 2: Xử lý văn bản */}
               <div className="relative" ref={group2Ref}>
                 <button

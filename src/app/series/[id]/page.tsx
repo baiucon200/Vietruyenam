@@ -1615,7 +1615,7 @@ const handleSaveSeriesTitle = async () => {
         <CenterEditorPanel
           activeChapter={activeCh}
           isLeftOpen={isLeftOpen}
-          onOpenLeft={() => setIsLeftOpen(true)}
+          onToggleLeft={() => setIsLeftOpen(!isLeftOpen)}
           title={title}
           onChangeTitle={setTitle}
           content={content}
