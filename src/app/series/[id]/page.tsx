@@ -28,7 +28,7 @@ export default function Workspace() {
   const [chapterSummary, setChapterSummary] = useState('');
   const [saveStatus, setSaveStatus] = useState<string>('Đã lưu');
   
-  const [isLeftOpen, setIsLeftOpen] = useState(true);
+  const [isLeftOpen, setIsLeftOpen] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1024 : true));
   const [isRightOpen, setIsRightOpen] = useState(false);
 
   // 4 dropdown groups state for center toolbar & click outside handler

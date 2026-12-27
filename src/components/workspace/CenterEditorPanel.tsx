@@ -125,10 +125,10 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
                 <button
                   type="button"
                   onClick={onOpenLeft}
-                  className="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1 rounded-lg border border-slate-700 transition flex items-center gap-1 shrink-0"
-                  title="Mở cột trái"
+                  className="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-2.5 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1.5 shrink-0 shadow"
+                  title="Mở cột trái (Tập & chương)"
                 >
-                  ☰ Mở cột trái
+                  📂 Tập & chương ▾
                 </button>
               )}
               <input

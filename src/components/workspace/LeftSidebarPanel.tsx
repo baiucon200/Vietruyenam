@@ -117,6 +117,13 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
     currentUserId,
   } = props;
 
+  const handleSelectChapterMobile = (chapter: any) => {
+    onSelectChapter(chapter);
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      onCollapseLeft();
+    }
+  };
+
   const books = series?.books || [];
   const totalBooks = books.length;
   const totalChapters = books.reduce(
@@ -128,13 +135,26 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
   const showImportHint = isSingleChapterEmpty && !dismissedImportHint && !isGroup1Open;
 
   return (
-    <aside
-      className={`${
-        isLeftOpen
-          ? 'w-48 sm:w-56 lg:w-1/5 shrink-0 p-4'
-          : 'w-0 overflow-hidden p-0 border-0'
-      } transition-all duration-200 bg-slate-900/90 border-r border-slate-800 overflow-y-auto space-y-4`}
-    >
+    <div className="contents">
+      {isLeftOpen && (
+        <div
+          role="button"
+          tabIndex={0}
+          aria-label="Đóng cột trái"
+          onClick={onCollapseLeft}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') onCollapseLeft();
+          }}
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-30 lg:hidden cursor-default"
+        />
+      )}
+      <aside
+        className={`${
+          isLeftOpen
+            ? 'fixed inset-y-0 left-0 z-40 w-72 sm:w-80 lg:static lg:w-1/5 shrink-0 p-4 shadow-2xl lg:shadow-none'
+            : 'w-0 overflow-hidden p-0 border-0 lg:w-0'
+        } transition-all duration-200 bg-slate-900/95 lg:bg-slate-900/90 border-r border-slate-800 overflow-y-auto overflow-x-hidden space-y-4`}
+      >
       <div className="flex items-center justify-between pb-2 border-b border-slate-800">
         <div className="flex items-center gap-2 truncate">
           <span className="text-xs font-bold text-amber-400 truncate">
@@ -341,7 +361,7 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
               searchResults.chapterResults.map((res: any) => (
                 <div
                   key={res.chapter.id}
-                  onClick={() => onSelectChapter(res.chapter)}
+                  onClick={() => handleSelectChapterMobile(res.chapter)}
                   className={`bg-slate-950 hover:bg-slate-800 border rounded-xl p-2.5 cursor-pointer transition space-y-1 ${
                     activeChapter?.id === res.chapter.id
                       ? 'border-amber-500 bg-amber-500/10'
@@ -480,7 +500,7 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
                   {(b.chapters || []).map((x: any) => (
                     <div
                       key={x.id}
-                      onClick={() => onSelectChapter(x)}
+                      onClick={() => handleSelectChapterMobile(x)}
                       className={`group flex justify-between text-xs px-2.5 py-1.5 rounded-lg cursor-pointer ${
                         activeChapter?.id === x.id
                           ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
@@ -516,6 +536,7 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
           </div>
         </div>
       )}
-    </aside>
+      </aside>
+    </div>
   );
 }
