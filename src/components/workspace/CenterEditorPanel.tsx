@@ -54,10 +54,13 @@ export interface CenterEditorPanelProps {
   openPlotThreadsCount: number;
 }
 
-const FONT_SIZES = ['16px', '18px', '20px', '22px'] as const;
+const FONT_SIZES = ['12px', '14px', '16px', '18px', '20px', '22px'] as const;
 
 function getLineHeight(fontSize: string): string {
   switch (fontSize) {
+    case '12px':
+    case '14px':
+      return '1.6';
     case '16px':
       return '1.7';
     case '18px':
@@ -189,17 +192,18 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
                   type="button"
                   onClick={() => onToggleFontSizeMenu(!isFontSizeMenuOpen)}
                   className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl font-medium transition flex items-center gap-1.5 shadow whitespace-nowrap"
-                  title="Cỡ chữ & Giãn dòng"
+                  title="Cỡ chữ"
                 >
-                  Aa Cỡ chữ ▾
+                  Aa {editorFontSize} ▾
                 </button>
                 {isFontSizeMenuOpen && (
-                  <div className="absolute left-0 mt-2 min-w-48 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-30 p-3">
-                    <span className="text-[11px] text-slate-400 font-medium block mb-1.5">
-                      Cỡ chữ & Giãn dòng:
+                  <div className="absolute left-0 mt-2 min-w-36 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-30 p-1.5 space-y-0.5">
+                    <span className="text-[11px] text-slate-400 font-medium px-2 py-1 block">
+                      Cỡ chữ:
                     </span>
-                    <div className="grid grid-cols-4 gap-1">
-                      {FONT_SIZES.map((sz) => (
+                    {FONT_SIZES.map((sz) => {
+                      const isSelected = editorFontSize === sz;
+                      return (
                         <button
                           key={sz}
                           type="button"
@@ -207,16 +211,17 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
                             onUpdateFontSize(sz);
                             onCloseFontSizeMenu();
                           }}
-                          className={`px-2 py-1 text-[11px] font-bold rounded-lg border transition ${
-                            editorFontSize === sz
-                              ? 'bg-amber-500 text-slate-950 border-amber-400'
-                              : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
+                          className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center justify-between ${
+                            isSelected
+                              ? 'bg-amber-500/20 text-amber-300 font-bold'
+                              : 'text-slate-200 hover:bg-slate-800'
                           }`}
                         >
-                          {sz}
+                          <span>{sz}</span>
+                          {isSelected && <span className="text-amber-400 text-sm">✓</span>}
                         </button>
-                      ))}
-                    </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>
