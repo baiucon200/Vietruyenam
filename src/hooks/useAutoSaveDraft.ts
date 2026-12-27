@@ -1,4 +1,5 @@
 import { useEffect, useRef, useCallback } from 'react';
+import { pruneExpiredDrafts } from '@/lib/draftBackup';
 
 interface UseAutoSaveDraftParams {
   activeCh: any;
@@ -41,6 +42,11 @@ export function useAutoSaveDraft({
   titleRef.current = title;
   const contentRef = useRef(content);
   contentRef.current = content;
+
+  // Prune expired drafts on mount once
+  useEffect(() => {
+    pruneExpiredDrafts();
+  }, []);
 
   const persistDraftToLocal = useCallback((chId: string, currentTitle: string, currentContent: string, syncedState: boolean) => {
     if (!chId) return;

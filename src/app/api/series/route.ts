@@ -3,21 +3,31 @@ import { prisma } from '@/lib/prisma';
 import { getServerSession } from '@/lib/auth';
 import { PLANS, isProActive, PlanType } from '@/lib/plans';
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const session = await getServerSession();
-    if (!session) {
-      return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 });
+    const url = new URL(request.url);
+    const scope = url.searchParams.get('scope') === 'all' ? 'all' : 'mine';
+
+    let session = null;
+    if (scope === 'mine') {
+      session = await getServerSession();
+      if (!session) {
+        return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 });
+      }
     }
 
+    const whereCondition = scope === 'all'
+      ? { isPublic: true }
+      : { userId: session!.userId };
+
     const seriesList = await prisma.series.findMany({
-      where: { userId: session.userId },
+      where: whereCondition,
       orderBy: { updatedAt: 'desc' },
       include: {
         _count: {
           select: { books: true, codexEntries: true },
         },
-        books: {
+        books: scope === 'all' ? false : {
           include: {
             chapters: {
               orderBy: { updatedAt: 'desc' },
@@ -118,5 +128,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Lỗi khi tạo series' }, { status: 500 });
   }
 }
+
 
 
