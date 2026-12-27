@@ -124,3 +124,37 @@ export function getChapterSnapshots(chapterId: string): ChapterSnapshot[] {
     return [];
   }
 }
+
+/**
+ * Xóa các bản nháp đã quá hạn (mặc định 7 ngày)
+ */
+export function pruneExpiredDrafts(maxAgeMs = 7 * 24 * 60 * 60 * 1000): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const keysToRemove: string[] = [];
+    const now = Date.now();
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith(DRAFT_PREFIX)) {
+        const raw = localStorage.getItem(key);
+        if (!raw) {
+          keysToRemove.push(key);
+          continue;
+        }
+        try {
+          const draft = JSON.parse(raw);
+          const savedAt = Number(draft?.savedAt);
+          if (!savedAt || isNaN(savedAt) || now - savedAt > maxAgeMs) {
+            keysToRemove.push(key);
+          }
+        } catch {
+          keysToRemove.push(key);
+        }
+      }
+    }
+    keysToRemove.forEach(key => localStorage.removeItem(key));
+  } catch (err) {
+    console.error('Failed to prune expired drafts:', err);
+  }
+}
+
