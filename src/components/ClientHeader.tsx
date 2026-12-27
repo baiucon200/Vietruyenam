@@ -114,7 +114,7 @@ export default function ClientHeader({ user, version }: { user: any; version: st
   const hasConfigured = aiConfig.provider === 'openai' ? !!aiConfig.openaiKey.trim() && !!aiConfig.openaiModel.trim() : !!aiConfig.geminiKey.trim();
   return (
     <header className="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-50 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between shadow-xs">
-      <a href="/" className="flex items-center gap-2 font-extrabold text-amber-600 text-xl sm:text-2xl shrink-0">
+      <a href="/series" className="flex items-center gap-2 font-extrabold text-amber-600 text-xl sm:text-2xl shrink-0">
         <img src="/images/logo-vietruyenam.png" alt="Vietruyenam" className="w-7 h-7 rounded-lg object-cover" />
         <span>Vietruyenam</span>
       </a>

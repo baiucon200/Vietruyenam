@@ -16,7 +16,7 @@ export async function GET(request: Request) {
   const code = urlObj.searchParams.get('code');
 
   if (!code) {
-    return NextResponse.redirect(new URL('/?error=google_auth_failed', urlObj.origin));
+    return NextResponse.redirect(new URL('/api/auth/login?error=google_auth_failed', urlObj.origin));
   }
 
   const clientId = process.env.GOOGLE_CLIENT_ID;
@@ -45,7 +45,7 @@ export async function GET(request: Request) {
     const tokenData = await tokenRes.json();
     if (!tokenRes.ok || !tokenData.access_token) {
       console.error('Google token exchange error:', tokenData);
-      return NextResponse.redirect(new URL('/?error=token_exchange_failed', urlObj.origin));
+      return NextResponse.redirect(new URL('/api/auth/login?error=token_exchange_failed', urlObj.origin));
     }
 
     // 2. Fetch user profile from Google
@@ -56,7 +56,7 @@ export async function GET(request: Request) {
     const userData = await userRes.json();
     if (!userRes.ok || !userData.email) {
       console.error('Google userinfo error:', userData);
-      return NextResponse.redirect(new URL('/?error=userinfo_failed', urlObj.origin));
+      return NextResponse.redirect(new URL('/api/auth/login?error=userinfo_failed', urlObj.origin));
     }
 
     const userPayload = {
@@ -83,6 +83,6 @@ export async function GET(request: Request) {
     return NextResponse.redirect(new URL('/', urlObj.origin));
   } catch (err) {
     console.error('Google callback exception:', err);
-    return NextResponse.redirect(new URL('/?error=auth_exception', urlObj.origin));
+    return NextResponse.redirect(new URL('/api/auth/login?error=auth_exception', urlObj.origin));
   }
 }

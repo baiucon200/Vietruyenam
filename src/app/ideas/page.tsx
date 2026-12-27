@@ -38,7 +38,7 @@ export default function IdeasPage() {
           <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">🌱 Hạt giống Ý tưởng & Phản biện</h1>
           <p className="text-slate-600 text-sm mt-1">Khám phá tiền đề, nhận phản biện chuyên sâu và biến ý tưởng thành bộ truyện mới.</p>
         </div>
-        <a href="/" className="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition">
+        <a href="/series" className="bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm transition">
           &larr; Về trang chủ & Truyện của tôi
         </a>
       </div>
