@@ -1,11 +1,12 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import AnchorAuditBox from '@/components/workspace/AnchorAuditBox';
 import ConsistencyCheckPanel from '@/components/workspace/ConsistencyCheckPanel';
 import CodexTimelineBox from '@/components/workspace/CodexTimelineBox';
+import AnchorTimelineView from '@/components/workspace/AnchorTimelineView';
 
-export type RightTabKey = 'codex' | 'summary' | 'continue' | 'comic' | 'plot-threads';
+export type RightTabKey = 'codex' | 'summary' | 'continue' | 'comic' | 'plot-threads' | 'timeline';
 
 export interface RightSidebarPanelProps {
   seriesId: string;
@@ -77,6 +78,7 @@ export interface RightSidebarPanelProps {
   codexBacklinksMap: Map<string, Array<{ bookTitle: string; chapter: any; snippet: string }>>;
   onOpenCodexBacklinks: (payload: { entry: any; links: any[] }) => void;
   onSelectChapter: (ch: any) => void;
+  anchorEvents?: any[];
 
   // Rate limit / quota props
   aiRateWarning?: boolean;
@@ -143,6 +145,7 @@ export default function RightSidebarPanel(props: RightSidebarPanelProps) {
     codexBacklinksMap,
     onOpenCodexBacklinks,
     onSelectChapter,
+    anchorEvents = [],
     aiRateWarning,
     aiQuotaError,
     onClearAiQuotaError,
@@ -225,6 +228,17 @@ export default function RightSidebarPanel(props: RightSidebarPanelProps) {
               }`}
             >
               🪡 Sổ Nợ
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeRightTab('timeline')}
+              className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${
+                rightTab === 'timeline'
+                  ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900'
+                  : 'text-slate-400'
+              }`}
+            >
+              ⏱️ Dòng thời gian
             </button>
           </div>
           <button
@@ -409,6 +423,19 @@ export default function RightSidebarPanel(props: RightSidebarPanelProps) {
             ) : (
               <div className="text-center py-10 text-slate-500 text-xs">Chưa chọn chương</div>
             )
+          ) : rightTab === 'timeline' ? (
+            <div className="space-y-4">
+              <AnchorTimelineView
+                series={series}
+                anchorEvents={anchorEvents}
+                activeChapterId={activeChapter?.id}
+                onSelectChapter={(chId: string) => {
+                  const ch = seriesChaptersList.find(c => c.id === chId) || { id: chId };
+                  onSelectChapter(ch);
+                  onCloseRight();
+                }}
+              />
+            </div>
           ) : (
             <div className="space-y-4">
               {series?.id && (

@@ -31,13 +31,18 @@ export default function Workspace() {
   const [isLeftOpen, setIsLeftOpen] = useState(true);
   const [isRightOpen, setIsRightOpen] = useState(false);
 
-  // 2 dropdown groups state for center toolbar & click outside handler
+  // 4 dropdown groups state for center toolbar & click outside handler
   const [isGroup1Open, setIsGroup1Open] = useState(false);
   const [isGroup2Open, setIsGroup2Open] = useState(false);
-  const [isRightMenuOpen, setIsRightMenuOpen] = useState(false);
+  const [isFontSizeMenuOpen, setIsFontSizeMenuOpen] = useState(false);
+  const [isAiMenuOpen, setIsAiMenuOpen] = useState(false);
+  const [isStoryToolsMenuOpen, setIsStoryToolsMenuOpen] = useState(false);
+
   const group1Ref = useRef<HTMLDivElement | null>(null);
   const group2Ref = useRef<HTMLDivElement | null>(null);
-  const rightMenuRef = useRef<HTMLDivElement | null>(null);
+  const fontSizeMenuRef = useRef<HTMLDivElement | null>(null);
+  const aiMenuRef = useRef<HTMLDivElement | null>(null);
+  const storyToolsMenuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -47,15 +52,21 @@ export default function Workspace() {
       if (group2Ref.current && !group2Ref.current.contains(event.target as Node)) {
         setIsGroup2Open(false);
       }
-      if (rightMenuRef.current && !rightMenuRef.current.contains(event.target as Node)) {
-        setIsRightMenuOpen(false);
+      if (fontSizeMenuRef.current && !fontSizeMenuRef.current.contains(event.target as Node)) {
+        setIsFontSizeMenuOpen(false);
+      }
+      if (aiMenuRef.current && !aiMenuRef.current.contains(event.target as Node)) {
+        setIsAiMenuOpen(false);
+      }
+      if (storyToolsMenuRef.current && !storyToolsMenuRef.current.contains(event.target as Node)) {
+        setIsStoryToolsMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleToggleRightTab = (tab: 'summary' | 'continue' | 'comic' | 'codex' | 'plot-threads') => {
+  const handleToggleRightTab = (tab: RightTabKey) => {
     if (isRightOpen && rightTab === tab) {
       setIsRightOpen(false);
     } else {
@@ -64,7 +75,8 @@ export default function Workspace() {
     }
   };
   
-  const [rightTab, setRightTab] = useState<'codex' | 'summary' | 'continue' | 'comic' | 'plot-threads'>('summary');
+  const [rightTab, setRightTab] = useState<RightTabKey>('summary');
+  const [anchorEvents, setAnchorEvents] = useState<any[]>([]);
   const [aiRateWarning, setAiRateWarning] = useState<boolean>(false);
   const [aiQuotaError, setAiQuotaError] = useState<string | null>(null);
   const onClearAiQuotaError = () => setAiQuotaError(null);
@@ -991,6 +1003,21 @@ const handleSaveSeriesTitle = async () => {
         setChapterSummary(firstCh.summary || '');
       }
     }
+
+    if (id) {
+      try {
+        const anchorRes = await fetch(`/api/series/${id}/anchor-events`);
+        if (anchorRes.ok) {
+          const anchorData = await anchorRes.json();
+          setAnchorEvents(Array.isArray(anchorData) ? anchorData : []);
+        } else {
+          setAnchorEvents([]);
+        }
+      } catch (err) {
+        console.error('Failed to fetch anchor events:', err);
+        setAnchorEvents([]);
+      }
+    }
   };
 
   useEffect(() => {
@@ -1474,18 +1501,14 @@ const handleSaveSeriesTitle = async () => {
             </button>
           )}
         </div>
-        <div className="flex items-center gap-3 whitespace-nowrap shrink-0">
-          <div className="hidden sm:flex items-center gap-2">
-            <span className={`inline-block w-2.5 h-2.5 rounded-full ${apiKey.trim() ? 'bg-emerald-500' : 'bg-rose-500'}`}></span>
-            <span className="text-xs text-slate-700 font-medium">
-              {apiKey.trim() ? 'Đã lưu AI Key' : '• Chưa có AI Key'}
-            </span>
-          </div>
+        <div className="flex items-center gap-2 whitespace-nowrap shrink-0">
           <button
             onClick={() => setIsAiModalOpen(true)}
-            className="bg-amber-600 hover:bg-amber-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs"
+            className="bg-amber-600 hover:bg-amber-500 text-white px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs"
+            title="Cài đặt AI Key"
           >
-            ⚙️ Cài đặt AI
+            <span className={`inline-block w-2 h-2 rounded-full ${apiKey.trim() ? 'bg-emerald-300' : 'bg-rose-300'}`}></span>
+            <span>⚙️ Cài đặt AI</span>
           </button>
         </div>
       </div>
@@ -1537,7 +1560,9 @@ const handleSaveSeriesTitle = async () => {
             if (nextState) {
               setDismissedImportHint(true);
               setIsGroup2Open(false);
-              setIsRightMenuOpen(false);
+              setIsFontSizeMenuOpen(false);
+              setIsAiMenuOpen(false);
+              setIsStoryToolsMenuOpen(false);
             }
           }}
           onCloseGroup1={() => setIsGroup1Open(false)}
@@ -1599,7 +1624,6 @@ const handleSaveSeriesTitle = async () => {
         )}
 
 
-        {/* Cột giữa */}
         <CenterEditorPanel
           activeChapter={activeCh}
           isLeftOpen={isLeftOpen}
@@ -1618,25 +1642,53 @@ const handleSaveSeriesTitle = async () => {
             setIsGroup2Open(nextState);
             if (nextState) {
               setIsGroup1Open(false);
-              setIsRightMenuOpen(false);
+              setIsFontSizeMenuOpen(false);
+              setIsAiMenuOpen(false);
+              setIsStoryToolsMenuOpen(false);
             }
           }}
           onCloseGroup2={() => setIsGroup2Open(false)}
           onNormalizeContent={handleNormalizeContent}
           onOpenFindReplace={() => setIsFindReplaceOpen(true)}
           onOpenTranslateModal={handleOpenTranslateModal}
-          editorFontSize={editorFontSize}
-          onUpdateFontSize={handleUpdateFontSize}
-          rightMenuRef={rightMenuRef}
-          isRightMenuOpen={isRightMenuOpen}
-          onToggleRightMenu={(nextState) => {
-            setIsRightMenuOpen(nextState);
+          fontSizeMenuRef={fontSizeMenuRef}
+          isFontSizeMenuOpen={isFontSizeMenuOpen}
+          onToggleFontSizeMenu={(nextState) => {
+            setIsFontSizeMenuOpen(nextState);
             if (nextState) {
               setIsGroup1Open(false);
               setIsGroup2Open(false);
+              setIsAiMenuOpen(false);
+              setIsStoryToolsMenuOpen(false);
             }
           }}
-          onCloseRightMenu={() => setIsRightMenuOpen(false)}
+          onCloseFontSizeMenu={() => setIsFontSizeMenuOpen(false)}
+          editorFontSize={editorFontSize}
+          onUpdateFontSize={handleUpdateFontSize}
+          aiMenuRef={aiMenuRef}
+          isAiMenuOpen={isAiMenuOpen}
+          onToggleAiMenu={(nextState) => {
+            setIsAiMenuOpen(nextState);
+            if (nextState) {
+              setIsGroup1Open(false);
+              setIsGroup2Open(false);
+              setIsFontSizeMenuOpen(false);
+              setIsStoryToolsMenuOpen(false);
+            }
+          }}
+          onCloseAiMenu={() => setIsAiMenuOpen(false)}
+          storyToolsMenuRef={storyToolsMenuRef}
+          isStoryToolsMenuOpen={isStoryToolsMenuOpen}
+          onToggleStoryToolsMenu={(nextState) => {
+            setIsStoryToolsMenuOpen(nextState);
+            if (nextState) {
+              setIsGroup1Open(false);
+              setIsGroup2Open(false);
+              setIsFontSizeMenuOpen(false);
+              setIsAiMenuOpen(false);
+            }
+          }}
+          onCloseStoryToolsMenu={() => setIsStoryToolsMenuOpen(false)}
           isRightOpen={isRightOpen}
           rightTab={rightTab}
           onToggleRightTab={handleToggleRightTab}
@@ -1728,6 +1780,7 @@ const handleSaveSeriesTitle = async () => {
   codexBacklinksMap={codexBacklinksMap}
   onOpenCodexBacklinks={setSelectedCodexForBacklinks}
   onSelectChapter={selectCh}
+  anchorEvents={anchorEvents}
 />
 
 <CodexDetailModal

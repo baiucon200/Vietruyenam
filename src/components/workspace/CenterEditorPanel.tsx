@@ -19,7 +19,7 @@ export interface CenterEditorPanelProps {
   saveStatus: string;
   draftToast: string | null;
 
-  // Cụm 2: Xử lý văn bản
+  // Cụm 2: Xử lý văn bản (không còn chứa Cỡ chữ & Giãn dòng)
   group2Ref: React.RefObject<HTMLDivElement | null>;
   isGroup2Open: boolean;
   onToggleGroup2: (nextState: boolean) => void;
@@ -27,17 +27,29 @@ export interface CenterEditorPanelProps {
   onNormalizeContent: () => void;
   onOpenFindReplace: () => void;
   onOpenTranslateModal: () => void;
+
+  // Cụm riêng: Cỡ chữ & Giãn dòng
+  fontSizeMenuRef: React.RefObject<HTMLDivElement | null>;
+  isFontSizeMenuOpen: boolean;
+  onToggleFontSizeMenu: (nextState: boolean) => void;
+  onCloseFontSizeMenu: () => void;
   editorFontSize: string;
   onUpdateFontSize: (size: string) => void;
 
-  // Cụm 3: AI & Codex
-  rightMenuRef: React.RefObject<HTMLDivElement | null>;
-  isRightMenuOpen: boolean;
-  onToggleRightMenu: (nextState: boolean) => void;
-  onCloseRightMenu: () => void;
+  // Cụm 3: Tác vụ AI (Tóm tắt, Viết tiếp, Truyện tranh...)
+  aiMenuRef: React.RefObject<HTMLDivElement | null>;
+  isAiMenuOpen: boolean;
+  onToggleAiMenu: (nextState: boolean) => void;
+  onCloseAiMenu: () => void;
   isRightOpen: boolean;
   rightTab: RightTabKey;
   onToggleRightTab: (tab: RightTabKey) => void;
+
+  // Cụm 4: Dữ liệu & Công cụ truyện (Codex, Sổ nợ tình tiết)
+  storyToolsMenuRef: React.RefObject<HTMLDivElement | null>;
+  isStoryToolsMenuOpen: boolean;
+  onToggleStoryToolsMenu: (nextState: boolean) => void;
+  onCloseStoryToolsMenu: () => void;
   codexCount: number;
   openPlotThreadsCount: number;
 }
@@ -77,12 +89,20 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
     onNormalizeContent,
     onOpenFindReplace,
     onOpenTranslateModal,
+    fontSizeMenuRef,
+    isFontSizeMenuOpen,
+    onToggleFontSizeMenu,
+    onCloseFontSizeMenu,
     editorFontSize,
     onUpdateFontSize,
-    rightMenuRef,
-    isRightMenuOpen,
-    onToggleRightMenu,
-    onCloseRightMenu,
+    aiMenuRef,
+    isAiMenuOpen,
+    onToggleAiMenu,
+    onCloseAiMenu,
+    storyToolsMenuRef,
+    isStoryToolsMenuOpen,
+    onToggleStoryToolsMenu,
+    onCloseStoryToolsMenu,
     isRightOpen,
     rightTab,
     onToggleRightTab,
@@ -159,51 +179,68 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
                     >
                       🌐 Việt ↔ Anh
                     </button>
-                    <div className="pt-1.5 border-t border-slate-800 px-1">
-                      <span className="text-[11px] text-slate-400 font-medium block mb-1">
-                        Cỡ chữ & Giãn dòng:
-                      </span>
-                      <div className="grid grid-cols-4 gap-1">
-                        {FONT_SIZES.map((sz) => (
-                          <button
-                            key={sz}
-                            type="button"
-                            onClick={() => onUpdateFontSize(sz)}
-                            className={`px-2 py-1 text-[11px] font-bold rounded-lg border transition ${
-                              editorFontSize === sz
-                                ? 'bg-amber-500 text-slate-950 border-amber-400'
-                                : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
-                            }`}
-                          >
-                            {sz}
-                          </button>
-                        ))}
-                      </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Cụm riêng: Cỡ chữ & Giãn dòng */}
+              <div className="relative" ref={fontSizeMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => onToggleFontSizeMenu(!isFontSizeMenuOpen)}
+                  className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl font-medium transition flex items-center gap-1.5 shadow whitespace-nowrap"
+                  title="Cỡ chữ & Giãn dòng"
+                >
+                  Aa Cỡ chữ ▾
+                </button>
+                {isFontSizeMenuOpen && (
+                  <div className="absolute left-0 mt-2 min-w-48 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-30 p-3">
+                    <span className="text-[11px] text-slate-400 font-medium block mb-1.5">
+                      Cỡ chữ & Giãn dòng:
+                    </span>
+                    <div className="grid grid-cols-4 gap-1">
+                      {FONT_SIZES.map((sz) => (
+                        <button
+                          key={sz}
+                          type="button"
+                          onClick={() => {
+                            onUpdateFontSize(sz);
+                            onCloseFontSizeMenu();
+                          }}
+                          className={`px-2 py-1 text-[11px] font-bold rounded-lg border transition ${
+                            editorFontSize === sz
+                              ? 'bg-amber-500 text-slate-950 border-amber-400'
+                              : 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700'
+                          }`}
+                        >
+                          {sz}
+                        </button>
+                      ))}
                     </div>
                   </div>
                 )}
               </div>
 
-              {/* Cụm 3: AI & Codex */}
-              <div className="relative" ref={rightMenuRef}>
+              {/* Cụm 3: Tác vụ AI (Tóm tắt, Viết tiếp, Truyện tranh) */}
+              <div className="relative" ref={aiMenuRef}>
                 <button
                   type="button"
-                  onClick={() => onToggleRightMenu(!isRightMenuOpen)}
+                  onClick={() => onToggleAiMenu(!isAiMenuOpen)}
                   className={`border px-3 py-1.5 rounded-xl font-medium transition flex items-center gap-1.5 shadow whitespace-nowrap ${
-                    isRightOpen
+                    isRightOpen && (rightTab === 'summary' || rightTab === 'continue' || rightTab === 'comic')
                       ? 'bg-amber-500/20 text-amber-300 border-amber-500/50'
                       : 'bg-slate-800 hover:bg-slate-700 text-amber-300 border-slate-700'
                   }`}
-                  title="Tóm tắt, Viết tiếp, Truyện tranh, Codex"
+                  title="Tác vụ AI (Tóm tắt, Viết tiếp, Truyện tranh)"
                 >
-                  📖 AI & Codex ▾
+                  ⚡ Tác vụ AI ▾
                 </button>
-                {isRightMenuOpen && (
+                {isAiMenuOpen && (
                   <div className="absolute left-0 mt-2 min-w-52 whitespace-nowrap bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-30 p-1.5 space-y-1">
                     <button
                       type="button"
                       onClick={() => {
-                        onCloseRightMenu();
+                        onCloseAiMenu();
                         onToggleRightTab('summary');
                       }}
                       className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition flex items-center gap-2 ${
@@ -217,7 +254,7 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
                     <button
                       type="button"
                       onClick={() => {
-                        onCloseRightMenu();
+                        onCloseAiMenu();
                         onToggleRightTab('continue');
                       }}
                       className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition flex items-center gap-2 ${
@@ -231,7 +268,7 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
                     <button
                       type="button"
                       onClick={() => {
-                        onCloseRightMenu();
+                        onCloseAiMenu();
                         onToggleRightTab('comic');
                       }}
                       className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition flex items-center gap-2 ${
@@ -242,10 +279,30 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
                     >
                       🎨 Truyện tranh
                     </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Cụm 4: Dữ liệu & Công cụ truyện (Codex, Sổ nợ tình tiết) */}
+              <div className="relative" ref={storyToolsMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => onToggleStoryToolsMenu(!isStoryToolsMenuOpen)}
+                  className={`border px-3 py-1.5 rounded-xl font-medium transition flex items-center gap-1.5 shadow whitespace-nowrap ${
+                    isRightOpen && (rightTab === 'codex' || rightTab === 'plot-threads')
+                      ? 'bg-amber-500/20 text-amber-300 border-amber-500/50'
+                      : 'bg-slate-800 hover:bg-slate-700 text-amber-300 border-slate-700'
+                  }`}
+                  title="Dữ liệu & Công cụ truyện (Codex, Sổ nợ)"
+                >
+                  📜 Dữ liệu truyện ▾
+                </button>
+                {isStoryToolsMenuOpen && (
+                  <div className="absolute left-0 mt-2 min-w-52 whitespace-nowrap bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-30 p-1.5 space-y-1">
                     <button
                       type="button"
                       onClick={() => {
-                        onCloseRightMenu();
+                        onCloseStoryToolsMenu();
                         onToggleRightTab('codex');
                       }}
                       className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition flex items-center gap-2 ${
@@ -259,7 +316,7 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
                     <button
                       type="button"
                       onClick={() => {
-                        onCloseRightMenu();
+                        onCloseStoryToolsMenu();
                         onToggleRightTab('plot-threads');
                       }}
                       className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition flex items-center gap-2 ${
@@ -273,10 +330,6 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
                   </div>
                 )}
               </div>
-
-              <span className="text-slate-400">
-                Số từ: <strong className="text-white">{wordCount}</strong>
-              </span>
               <span
                 className={`border px-2.5 py-1 rounded-full font-medium ${
                   isOfflineSave
