@@ -9,6 +9,7 @@ interface SeriesItem {
   id: string;
   title: string;
   description: string | null;
+  isPublic?: boolean;
   createdAt: string;
   _count: { books: number; codexEntries: number };
 }
@@ -17,6 +18,7 @@ export default function HomePage() {
   const router = useRouter();
   const [list, setList] = useState<SeriesItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<'my' | 'all'>('my');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -50,10 +52,22 @@ export default function HomePage() {
   const load = async () => {
     try {
       const res = await fetch('/api/series');
+      if (res.status === 401) {
+        router.push('/api/auth/login');
+        return;
+      }
+      if (!res.ok) {
+        setError('Không thể tải danh sách series');
+        return;
+      }
       const data = await res.json();
       if (Array.isArray(data)) setList(data);
-    } catch (e) { console.error(e); }
-    finally { setLoading(false); }
+    } catch (e) {
+      console.error(e);
+      setError('Lỗi kết nối khi tải danh sách series');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => { load(); }, []);
@@ -217,11 +231,71 @@ export default function HomePage() {
         </div>
 
         <div className="md:col-span-2 space-y-4 sm:space-y-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-slate-900">📚 Danh Sách Series ({list.length})</h2>
+          <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+            <h2 className="text-base font-bold text-slate-900">📚 Series</h2>
+            <div className="flex gap-2 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+              <button
+                onClick={() => setActiveTab('my')}
+                className={`px-3 py-1.5 rounded-lg transition ${
+                  activeTab === 'my'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                My product
+              </button>
+              <button
+                onClick={() => setActiveTab('all')}
+                className={`px-3 py-1.5 rounded-lg transition ${
+                  activeTab === 'all'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                All product
+              </button>
+            </div>
           </div>
           {loading ? (
             <div className="text-center py-12 text-slate-500 text-sm">Đang tải...</div>
+          ) : activeTab === 'all' ? (
+            <div className="space-y-4">
+              {list.filter(s => s.isPublic).length === 0 ? (
+                <div className="bg-white border border-slate-200/80 rounded-2xl p-8 text-center text-slate-500 text-sm shadow-sm">
+                  Chưa có sản phẩm nào được công khai trong danh sách.
+                </div>
+              ) : (
+                <div className="grid gap-4">
+                  {list.filter(s => s.isPublic).map(s => (
+                    <div key={s.id} className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 shadow-sm hover:border-slate-300 transition">
+                      <div className="min-w-0 flex-1 w-full">
+                        <div className="flex items-center gap-2">
+                          <Link href={`/series/${s.id}`} className="text-base font-bold text-slate-900 hover:text-amber-600 truncate block">
+                            {s.title}
+                          </Link>
+                          <span className="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-200">
+                            Công khai
+                          </span>
+                        </div>
+                        {s.description && <p className="text-xs text-slate-600 mt-1 line-clamp-1 leading-relaxed">{s.description}</p>}
+                        <div className="flex gap-4 text-xs text-slate-500 mt-2.5 font-medium">
+                          <span>📖 {s._count.books} Sách</span>
+                          <span>📜 {s._count.codexEntries} Codex</span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                        <Link
+                          href={`/series/${s.id}`}
+                          className="bg-amber-600 hover:bg-amber-500 text-white px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1.5"
+                        >
+                          📖 Mở
+                        </Link>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           ) : list.length === 0 ? (
             <div className="bg-white border border-slate-200/80 rounded-2xl p-8 sm:p-12 text-center text-slate-500 text-sm shadow-sm">
               Chưa có series nào. Hãy tạo bộ truyện đầu tiên!
@@ -231,9 +305,16 @@ export default function HomePage() {
               {list.map(s => (
                 <div key={s.id} className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 shadow-sm hover:border-slate-300 transition">
                   <div className="min-w-0 flex-1 w-full">
-                    <Link href={`/series/${s.id}`} className="text-base font-bold text-slate-900 hover:text-amber-600 truncate block">
-                      {s.title}
-                    </Link>
+                    <div className="flex items-center gap-2">
+                      <Link href={`/series/${s.id}`} className="text-base font-bold text-slate-900 hover:text-amber-600 truncate block">
+                        {s.title}
+                      </Link>
+                      {s.isPublic && (
+                        <span className="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-200">
+                          Công khai
+                        </span>
+                      )}
+                    </div>
                     {s.description && <p className="text-xs text-slate-600 mt-1 line-clamp-1 leading-relaxed">{s.description}</p>}
                     <div className="flex gap-4 text-xs text-slate-500 mt-2.5 font-medium">
                       <span>📖 {s._count.books} Sách</span>

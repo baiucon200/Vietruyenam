@@ -27,7 +27,13 @@ export function useAutoSaveDraft({
 }: UseAutoSaveDraftParams) {
   const draftDebounceTimer = useRef<any>(null);
   const timer = useRef<any>(null);
+  const toastTimerRef = useRef<any>(null);
   const lastSavedWordCountRef = useRef<number>(0);
+
+  const activeChIdRef = useRef<string | null>(activeCh?.id || null);
+  activeChIdRef.current = activeCh?.id || null;
+
+  const saveSeqRef = useRef<number>(0);
 
   const activeChRef = useRef(activeCh);
   activeChRef.current = activeCh;
@@ -52,6 +58,7 @@ export function useAutoSaveDraft({
 
   const performSaveChapter = useCallback(async (chId: string, chTitle: string, chContent: string) => {
     if (!chId) return;
+    const seq = ++saveSeqRef.current;
     setSaveStatus('Đang lưu...');
     try {
       const res = await fetch('/api/chapters', {
@@ -59,19 +66,27 @@ export function useAutoSaveDraft({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: chId, title: chTitle, content: chContent }),
       });
+      if (activeChIdRef.current !== chId || seq !== saveSeqRef.current) {
+        return;
+      }
       if (res.ok) {
         setSaveStatus('Đã lưu');
         persistDraftToLocal(chId, chTitle, chContent, true);
         const currentWordCount = chContent.trim() ? chContent.trim().split(/\s+/).length : 0;
-        const deltaWords = currentWordCount - lastSavedWordCountRef.current;
-        if (deltaWords > 0) {
+        if (currentWordCount > lastSavedWordCountRef.current) {
+          const deltaWords = currentWordCount - lastSavedWordCountRef.current;
           trackStat({ wordsAdded: deltaWords });
+          lastSavedWordCountRef.current = currentWordCount;
+        } else {
           lastSavedWordCountRef.current = currentWordCount;
         }
       } else {
         throw new Error('API save failed');
       }
     } catch (err) {
+      if (activeChIdRef.current !== chId || seq !== saveSeqRef.current) {
+        return;
+      }
       setSaveStatus('Mất mạng • Đã lưu tạm trên máy');
       persistDraftToLocal(chId, chTitle, chContent, false);
     }
@@ -102,6 +117,14 @@ export function useAutoSaveDraft({
     }, 1500);
     return () => { if (timer.current) clearTimeout(timer.current); };
   }, [title, content, performSaveChapter, setSaveStatus]);
+  // Cleanup toastTimerRef and debounce timers on unmount
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (timer.current) clearTimeout(timer.current);
+      if (draftDebounceTimer.current) clearTimeout(draftDebounceTimer.current);
+    };
+  }, []);
   const checkAndRestoreDraft = useCallback((ch: any) => {
     if (!ch || !ch.id) return;
     try {
@@ -115,7 +138,8 @@ export function useAutoSaveDraft({
           setTitle(draft.title || ch.title || '');
           setContent(draft.content || ch.content || '');
           setDraftToast('Đã khôi phục bản nháp chưa đồng bộ trên máy');
-          setTimeout(() => setDraftToast(null), 5000);
+          if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+          toastTimerRef.current = setTimeout(() => setDraftToast(null), 5000);
           performSaveChapter(ch.id, draft.title || ch.title || '', draft.content || ch.content || '');
         }
       }
@@ -134,7 +158,8 @@ export function useAutoSaveDraft({
           const draft = JSON.parse(rawDraft);
           if (draft && draft.synced === false) {
             setDraftToast('Mạng đã khôi phục • Đang tự động đồng bộ bản nháp...');
-            setTimeout(() => setDraftToast(null), 4000);
+            if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+            toastTimerRef.current = setTimeout(() => setDraftToast(null), 4000);
             performSaveChapter(currentActiveCh.id, draft.title, draft.content);
           }
         }
@@ -151,6 +176,7 @@ export function useAutoSaveDraft({
 
   const selectCh = useCallback((ch: any) => {
     activeChRef.current = ch;
+    activeChIdRef.current = ch?.id || null;
     setTitle(ch.title);
     const chContent = ch.content || '';
     setContent(chContent);
@@ -165,5 +191,7 @@ export function useAutoSaveDraft({
     performSaveChapter,
     persistDraftToLocal,
     lastSavedWordCountRef,
+    activeChIdRef,
+    saveSeqRef,
   };
 }
