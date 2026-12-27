@@ -1502,24 +1502,12 @@ const handleSaveSeriesTitle = async () => {
           )}
         </div>
         <div className="flex items-center gap-2 whitespace-nowrap shrink-0">
-          <button
-            onClick={() => setIsAiModalOpen(true)}
-            className="bg-amber-600 hover:bg-amber-500 text-white px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-xs"
-            title="Cài đặt AI Key"
-          >
-            <span className={`inline-block w-2 h-2 rounded-full ${apiKey.trim() ? 'bg-emerald-300' : 'bg-rose-300'}`}></span>
-            <span>⚙️ Cài đặt AI</span>
-          </button>
         </div>
       </div>
 
       {/* AI Settings Modal */}
       
       <WorkspaceModals
-        isAiModalOpen={isAiModalOpen}
-        onCloseAiModal={() => setIsAiModalOpen(false)}
-        apiKey={apiKey}
-        onSaveApiKey={handleSaveApiKey}
         isTranslateModalOpen={isTranslateModalOpen}
         onCloseTranslateModal={() => setIsTranslateModalOpen(false)}
         translateDirection={translateDirection}

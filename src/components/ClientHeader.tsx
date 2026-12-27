@@ -122,13 +122,13 @@ export default function ClientHeader({ user, version }: { user: any; version: st
         <a href="/ideas" className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl font-bold transition flex items-center gap-1 shrink-0">
           🌱 <span className="hidden md:inline">Hạt giống ý tưởng</span><span className="md:hidden">Ý tưởng</span>
         </a>
-        <button
-          onClick={() => setIsGuideModalOpen(true)}
+        <a
+          href="/guide"
           className="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl font-bold transition flex items-center gap-1 shrink-0 whitespace-nowrap"
           title="Mẹo dùng nhanh & Hướng dẫn trực quan"
         >
           ❓ <span className="hidden md:inline">Mẹo dùng nhanh</span><span className="md:hidden">Mẹo</span>
-        </button>
+        </a>
         <a href="/upgrade" className="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl font-bold transition flex items-center gap-1 shrink-0">
           👑 <span className="hidden sm:inline">Nâng cấp PRO</span><span className="sm:hidden">PRO</span>
         </a>
@@ -205,16 +205,14 @@ export default function ClientHeader({ user, version }: { user: any; version: st
                       )}
                     </div>
                   )}
-                  <button
-                    onClick={() => {
-                      setMenuOpen(false);
-                      setIsAchievementsOpen(true);
-                    }}
+                  <a
+                    href="/achievements"
+                    onClick={() => setMenuOpen(false)}
                     className="w-full text-left px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-xl font-bold transition flex items-center justify-between border border-amber-200/60"
                   >
                     <span>🏆 Thành tích cá nhân & Thống kê</span>
                     <span className="text-xs text-amber-600 font-extrabold">&rarr;</span>
-                  </button>
+                  </a>
                 </>
               )}
               {/* Phần Cài đặt AI */}
