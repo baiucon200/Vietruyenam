@@ -67,7 +67,7 @@ export async function POST(request: Request) {
         finalChapterId = chapter.id;
         finalChapterTitle = chapter.title;
       } else {
-        finalChapterId = chapterId;
+        finalChapterId = null;
       }
     }
     if (chapterTitle && typeof chapterTitle === 'string') {

@@ -3,10 +3,20 @@ import { cookies } from 'next/headers';
 import crypto from 'crypto';
 
 const SESSION_COOKIE_NAME = 'vietruyenam_session';
-const SESSION_SECRET = process.env.SESSION_SECRET || 'vietruyenam_default_session_secret_change_me';
+
+function getSessionSecret(): string {
+  const secret = process.env.SESSION_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('SESSION_SECRET is required in production');
+    }
+    return 'vietruyenam_default_session_secret_change_me';
+  }
+  return secret;
+}
 
 function signData(data: string): string {
-  const hmac = crypto.createHmac('sha256', SESSION_SECRET);
+  const hmac = crypto.createHmac('sha256', getSessionSecret());
   hmac.update(data);
   return hmac.digest('hex');
 }
@@ -29,6 +39,10 @@ export async function GET(request: Request) {
   }
 
   try {
+    if (process.env.NODE_ENV === 'production' && !process.env.SESSION_SECRET) {
+      return NextResponse.json({ error: 'Internal Server Error: SESSION_SECRET is not configured' }, { status: 500 });
+    }
+
     // 1. Exchange authorization code for tokens
     const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
       method: 'POST',
@@ -83,6 +97,9 @@ export async function GET(request: Request) {
     return NextResponse.redirect(new URL('/', urlObj.origin));
   } catch (err) {
     console.error('Google callback exception:', err);
+    if (process.env.NODE_ENV === 'production' && !process.env.SESSION_SECRET) {
+      return NextResponse.json({ error: 'Internal Server Error: SESSION_SECRET is not configured' }, { status: 500 });
+    }
     return NextResponse.redirect(new URL('/api/auth/login?error=auth_exception', urlObj.origin));
   }
 }
