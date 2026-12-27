@@ -4,7 +4,7 @@ import { getAiConfig, saveAiConfig, getAiUsage, resetAiUsage, AiConfig, AiUsage 
 import QuickGuideModal from '@/components/workspace/QuickGuideModal';
 import AchievementsPanel from '@/components/AchievementsPanel';
 
-export default function ClientHeader({ user, version }: { user: any; version: string }) {
+export default function ClientHeader({ user, version, onToggleLeft }: { user: any; version?: string; onToggleLeft?: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [isAchievementsOpen, setIsAchievementsOpen] = useState(false);
   const [statsData, setStatsData] = useState<any>(null);
@@ -12,6 +12,7 @@ export default function ClientHeader({ user, version }: { user: any; version: st
   const [fsz, setFsz] = useState('18px');
   const [avatarError, setAvatarError] = useState(false);
   const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
+  const [isWorkspacePage, setIsWorkspacePage] = useState(false);
   const [aiConfig, setAiConfigState] = useState<AiConfig>({
     provider: 'gemini',
     geminiKey: '',
@@ -25,6 +26,28 @@ export default function ClientHeader({ user, version }: { user: any; version: st
     estimatedChars: 0,
   });
   const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const checkPath = () => {
+        const path = window.location.pathname;
+        setIsWorkspacePage(/^\/series\/[^/]+$/.test(path));
+      };
+      checkPath();
+      window.addEventListener('popstate', checkPath);
+      return () => window.removeEventListener('popstate', checkPath);
+    }
+  }, []);
+
+  const showToggle = onToggleLeft || isWorkspacePage;
+
+  const handleToggle = () => {
+    if (onToggleLeft) {
+      onToggleLeft();
+    } else {
+      window.dispatchEvent(new CustomEvent('vietruyenam_toggle_left'));
+    }
+  };
 
   useEffect(() => {
     if (!user) return;
@@ -114,10 +137,22 @@ export default function ClientHeader({ user, version }: { user: any; version: st
   const hasConfigured = aiConfig.provider === 'openai' ? !!aiConfig.openaiKey.trim() && !!aiConfig.openaiModel.trim() : !!aiConfig.geminiKey.trim();
   return (
     <header className="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-50 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between shadow-xs">
-      <a href="/series" className="flex items-center gap-2 font-extrabold text-amber-600 text-xl sm:text-2xl shrink-0">
-        <img src="/images/logo-vietruyenam.png" alt="Vietruyenam" className="w-7 h-7 rounded-lg object-cover" />
-        <span>Vietruyenam</span>
-      </a>
+      <div className="flex items-center gap-2 shrink-0">
+        {showToggle && (
+          <button
+            type="button"
+            onClick={handleToggle}
+            className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 p-2 rounded-xl border border-slate-200 transition flex items-center justify-center shrink-0 shadow-2xs"
+            title="Mở/đóng danh sách Tập & chương"
+          >
+            ☰
+          </button>
+        )}
+        <a href="/series" className="flex items-center gap-2 font-extrabold text-amber-600 text-xl sm:text-2xl shrink-0">
+          <img src="/images/logo-vietruyenam.png" alt="Vietruyenam" className="w-7 h-7 rounded-lg object-cover" />
+          <span>Vietruyenam</span>
+        </a>
+      </div>
       <div className="flex items-center gap-1.5 sm:gap-3 text-xs">
         <a href="/ideas" className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl font-bold transition flex items-center gap-1 shrink-0">
           🌱 <span className="hidden md:inline">Hạt giống ý tưởng</span><span className="md:hidden">Ý tưởng</span>

@@ -151,25 +151,11 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
       <aside
         className={`${
           isLeftOpen
-            ? 'fixed inset-y-0 left-0 z-40 w-72 sm:w-80 lg:static lg:w-1/5 shrink-0 p-4 shadow-2xl lg:shadow-none'
+            ? 'fixed inset-y-0 left-0 z-40 w-72 sm:w-80 lg:static lg:w-1/5 shrink-0 shadow-2xl lg:shadow-none'
             : 'w-0 overflow-hidden p-0 border-0 lg:w-0'
-        } transition-all duration-200 bg-slate-900/95 lg:bg-slate-900/90 border-r border-slate-800 overflow-y-auto overflow-x-hidden space-y-4`}
+        } transition-all duration-200 bg-slate-900/95 lg:bg-slate-900/90 border-r border-slate-800 lg:sticky lg:top-[65px] lg:h-[calc(100vh-65px)] lg:self-start flex flex-col`}
       >
-      <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-        <div className="flex items-center gap-2 truncate">
-          <span className="text-xs font-bold text-amber-400 truncate">
-            📖 {series?.title}
-          </span>
-        </div>
-        <div className="shrink-0">
-          <SeriesPublicToggle
-            seriesId={seriesId}
-            isPublic={!!series?.isPublic}
-            onUpdate={onReloadSeries}
-          />
-        </div>
-      </div>
-
+      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 space-y-4">
       <div className="flex items-center justify-between">
         <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
           TẬP & CHƯƠNG
@@ -528,6 +514,7 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
           </div>
         </div>
       )}
+      </div>
       </aside>
     </div>
   );

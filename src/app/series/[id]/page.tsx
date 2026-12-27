@@ -63,7 +63,12 @@ export default function Workspace() {
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    const handleToggleLeftEvent = () => setIsLeftOpen((prev) => !prev);
+    window.addEventListener('vietruyenam_toggle_left', handleToggleLeftEvent);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('vietruyenam_toggle_left', handleToggleLeftEvent);
+    };
   }, []);
 
   const handleToggleRightTab = (tab: RightTabKey) => {
@@ -1464,47 +1469,7 @@ const handleSaveSeriesTitle = async () => {
   if (!s) return <div className="text-center py-20 text-slate-500 font-sans">Đang tải...</div>;
 
   return (
-    <div className="h-screen overflow-hidden flex flex-col bg-slate-50 text-slate-900 font-sans">
-      {/* Top Header */}
-      <div className="bg-white border-b border-slate-200 px-6 py-2.5 flex justify-between items-center shrink-0 shadow-xs">
-        <div className="flex items-center gap-2 min-w-0">
-          {isEditingSeriesTitle ? (
-            <div className="flex items-center gap-2">
-              <span className="text-base">📖</span>
-              <input
-                type="text"
-                value={seriesTitleDraft}
-                onChange={(e) => setSeriesTitleDraft(e.target.value)}
-                onBlur={handleSaveSeriesTitle}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') handleSaveSeriesTitle();
-                  if (e.key === 'Escape') setIsEditingSeriesTitle(false);
-                }}
-                autoFocus
-                disabled={isSavingSeriesTitle}
-                className="text-base font-bold text-slate-900 bg-slate-50 border border-amber-500 rounded-lg px-2 py-0.5 outline-none min-w-[180px] sm:min-w-[260px]"
-              />
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={handleStartRenameSeries}
-              title="Bấm để đổi tên bộ truyện"
-              className="group flex items-center gap-1.5 text-left min-w-0"
-            >
-              <h1 className="text-base font-bold text-slate-900 truncate max-w-sm sm:max-w-md group-hover:text-amber-700 transition">
-                📖 {s.title}
-              </h1>
-              <span className="text-xs text-slate-400 opacity-0 group-hover:opacity-100 transition">
-                ✏️
-              </span>
-            </button>
-          )}
-        </div>
-        <div className="flex items-center gap-2 whitespace-nowrap shrink-0">
-        </div>
-      </div>
-
+    <div className="min-h-screen overflow-x-hidden flex flex-col bg-slate-50 text-slate-900 font-sans min-w-0">
       {/* AI Settings Modal */}
       
       <WorkspaceModals
@@ -1530,7 +1495,7 @@ const handleSaveSeriesTitle = async () => {
         onReplaceNext={handleReplaceNext}
         onReplaceAll={handleReplaceAll}
       />
-    <div className="flex-1 min-h-0 flex overflow-hidden">
+    <div className="flex-1 min-h-0 min-w-0 flex overflow-x-clip">
         <LeftSidebarPanel
           seriesId={String(id ?? s?.id ?? '')}
           series={s}
@@ -1614,8 +1579,7 @@ const handleSaveSeriesTitle = async () => {
 
         <CenterEditorPanel
           activeChapter={activeCh}
-          isLeftOpen={isLeftOpen}
-          onToggleLeft={() => setIsLeftOpen(!isLeftOpen)}
+          seriesTitle={s?.title}
           title={title}
           onChangeTitle={setTitle}
           content={content}

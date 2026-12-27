@@ -5,8 +5,7 @@ import type { RightTabKey } from '@/components/workspace/RightSidebarPanel';
 
 export interface CenterEditorPanelProps {
   activeChapter: any;
-  isLeftOpen: boolean;
-  onToggleLeft: () => void;
+  seriesTitle?: string;
 
   title: string;
   onChangeTitle: (value: string) => void;
@@ -75,8 +74,7 @@ function getLineHeight(fontSize: string): string {
 export default function CenterEditorPanel(props: CenterEditorPanelProps) {
   const {
     activeChapter,
-    isLeftOpen,
-    onToggleLeft,
+    seriesTitle,
     title,
     onChangeTitle,
     content,
@@ -116,28 +114,30 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
   const isOfflineSave = saveStatus.includes('Mất mạng');
 
   return (
-    <section className="flex-1 min-w-[240px] flex flex-col bg-slate-950 overflow-hidden">
+    <section className="flex-1 min-w-[240px] flex flex-col bg-slate-950">
       {activeChapter ? (
-        <div className="flex-1 flex flex-col h-full">
-          <div className="border-b border-slate-800 px-4 lg:px-6 py-3 flex flex-col lg:flex-row lg:justify-between items-stretch lg:items-center gap-3 bg-slate-900/40 shrink-0">
-            <div className="flex items-center gap-2 w-full lg:w-auto lg:flex-1 lg:min-w-[200px]">
-              <button
-                type="button"
-                onClick={onToggleLeft}
-                className="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 p-2 rounded-lg border border-slate-700 transition flex items-center justify-center shrink-0 shadow"
-                title="Mở/đóng danh sách Tập & chương"
-              >
-                ☰
-              </button>
+        <div className="flex-1 flex flex-col h-auto">
+          <div className="sticky top-0 z-20 border-b border-slate-800 px-4 lg:px-6 py-3 flex flex-col lg:flex-row lg:justify-between items-stretch lg:items-center gap-3 bg-slate-950/95 backdrop-blur shrink-0">
+            <div className="flex items-center gap-2 w-full lg:w-auto lg:flex-1 lg:min-w-[200px] text-xs sm:text-sm truncate">
+              {seriesTitle ? (
+                <span className="text-slate-400 font-medium truncate shrink-0">
+                  📖 {seriesTitle} ›
+                </span>
+              ) : (
+                <span className="text-slate-400 font-medium truncate shrink-0">
+                  📖
+                </span>
+              )}
               <input
                 type="text"
                 value={title}
                 onChange={(e) => onChangeTitle(e.target.value)}
-                className="bg-transparent text-lg font-bold text-white focus:outline-none flex-1 min-w-[140px] truncate"
+                className="bg-transparent text-sm lg:text-base font-bold text-white focus:outline-none flex-1 min-w-[120px] truncate"
+                title="Tên chương"
               />
             </div>
 
-            <div className="flex items-center gap-2 text-xs overflow-x-auto no-scrollbar py-1 shrink-0 w-full lg:w-auto">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0 py-1 shrink-0 w-full lg:w-auto">
               {/* Cụm 2: Xử lý văn bản */}
               <div className="relative" ref={group2Ref}>
                 <button
@@ -345,7 +345,7 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
             </div>
           </div>
 
-          <div className="flex-1 p-8 min-h-0 flex flex-col overflow-hidden relative">
+          <div className="p-8 min-h-[75vh] flex flex-col relative">
             {draftToast && (
               <div className="absolute top-4 right-8 z-50 bg-amber-600 text-white px-4 py-2 rounded-xl shadow-xl font-medium text-sm flex items-center gap-2 animate-bounce">
                 ⚠️ {draftToast}
@@ -356,17 +356,18 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
               value={content}
               onChange={(e) => onChangeContent(e.target.value)}
               placeholder="Viết nội dung chương..."
+              rows={Math.max(25, (content.match(/\n/g) || []).length + 5)}
               style={{
                 fontFamily: "var(--font-lora), 'Times New Roman', serif",
                 fontSize: editorFontSize,
                 lineHeight: getLineHeight(editorFontSize),
               }}
-              className="w-full flex-1 min-h-0 overflow-y-auto bg-transparent text-slate-100 focus:outline-none resize-none tracking-wide"
+              className="w-full bg-transparent text-slate-100 focus:outline-none resize-y tracking-wide min-h-[75vh]"
             />
           </div>
         </div>
       ) : (
-        <div className="flex-1 flex items-center justify-center text-slate-500 text-sm">
+        <div className="flex-1 flex items-center justify-center text-slate-500 text-sm py-32">
           Chọn chương để viết
         </div>
       )}
