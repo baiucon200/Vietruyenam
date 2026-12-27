@@ -5,6 +5,11 @@ import { PLANS } from '@/lib/plans';
 
 export async function POST(request: Request) {
   try {
+    const adminSecret = request.headers.get('x-admin-secret');
+    if (!process.env.ADMIN_PLAN_SECRET || adminSecret !== process.env.ADMIN_PLAN_SECRET) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
     const session = await getServerSession();
     if (!session) {
       return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 });

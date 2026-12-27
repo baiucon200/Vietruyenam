@@ -14,6 +14,10 @@ function generateTransferContent(userId?: string | null): string {
 export async function POST(request: Request) {
   try {
     const session = await getServerSession();
+    if (!session?.userId) {
+      return NextResponse.json({ error: 'Chưa đăng nhập' }, { status: 401 });
+    }
+
     const body = await request.json().catch(() => ({}));
 
     const bankId = process.env.VIETQR_BANK_ID || 'MB';
@@ -21,9 +25,10 @@ export async function POST(request: Request) {
     const accountName = process.env.VIETQR_ACCOUNT_NAME || 'VIETRUYENAM';
     const amount = parseInt(process.env.PRO_PRICE_VND || '59000', 10) || 59000;
 
-    // Ưu tiên nội dung tùy chỉnh từ body, nếu không thì tự sinh mã ngắn gọn theo session/body userId
-    const effectiveUserId = session?.userId || body?.userId || null;
-    const transferContent: string = (body?.content || body?.transferContent || generateTransferContent(effectiveUserId)).trim();
+    const rawContent = body?.content || body?.transferContent;
+    const transferContent: string = rawContent 
+      ? String(rawContent).trim().slice(0, 40) 
+      : generateTransferContent(session.userId);
 
     // Template compact2 là template chuẩn VietQR hiển thị đầy đủ thông tin tài khoản và logo
     const template = 'compact2';
