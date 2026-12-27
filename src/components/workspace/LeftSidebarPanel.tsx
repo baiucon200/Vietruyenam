@@ -117,6 +117,11 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
     currentUserId,
   } = props;
 
+  const [isNewSeriesModalOpen, setIsNewSeriesModalOpen] = React.useState(false);
+  const [newSeriesTitle, setNewSeriesTitle] = React.useState('');
+  const [newSeriesDesc, setNewSeriesDesc] = React.useState('');
+  const [isCreatingSeries, setIsCreatingSeries] = React.useState(false);
+  const [newSeriesError, setNewSeriesError] = React.useState<string | null>(null);
   const handleSelectChapterMobile = (chapter: any) => {
     onSelectChapter(chapter);
     if (typeof window !== 'undefined' && window.innerWidth < 1024) {
@@ -157,6 +162,19 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
       >
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 space-y-4">
       <div className="flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => {
+            setNewSeriesTitle('');
+            setNewSeriesDesc('');
+            setNewSeriesError(null);
+            setIsNewSeriesModalOpen(true);
+          }}
+          className="bg-amber-600 hover:bg-amber-500 text-white px-2 py-1 rounded-lg text-[11px] font-bold transition shadow-sm flex items-center gap-1 shrink-0"
+          title="Tạo bộ truyện mới"
+        >
+          + Tạo truyện mới
+        </button>
         <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
           TẬP & CHƯƠNG
         </span>
@@ -504,6 +522,135 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
                           className="text-red-400 opacity-0 group-hover:opacity-100 px-1 hover:text-red-300"
                         >
                           ✕
+      {isNewSeriesModalOpen && (
+        <div className="fixed inset-0 z-50 bg-[#060913]/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md p-5 space-y-4 animate-fadeIn text-slate-100">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-amber-400">✨ Tạo bộ truyện mới</h3>
+              <button
+                type="button"
+                onClick={() => setIsNewSeriesModalOpen(false)}
+                disabled={isCreatingSeries}
+                className="text-slate-400 hover:text-white font-bold text-base"
+              >
+                ×
+              </button>
+            </div>
+
+            {newSeriesError && (
+              <div className="bg-red-500/10 border border-red-500/30 text-red-300 px-3 py-2 rounded-xl text-xs space-y-2">
+                <p>{newSeriesError}</p>
+                {newSeriesError.includes('/upgrade') && (
+                  <div>
+                    <a
+                      href="/upgrade"
+                      className="inline-block bg-amber-600 hover:bg-amber-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs transition"
+                    >
+                      🚀 Nâng cấp PRO ngay
+                    </a>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                const trimmedTitle = newSeriesTitle.trim();
+                if (!trimmedTitle) {
+                  setNewSeriesError('Vui lòng nhập tên bộ truyện.');
+                  return;
+                }
+                setIsCreatingSeries(true);
+                setNewSeriesError(null);
+                try {
+                  const res = await fetch('/api/series', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      title: trimmedTitle,
+                      description: newSeriesDesc.trim() || undefined,
+                    }),
+                  });
+                  const data = await res.json().catch(() => ({}));
+                  if (!res.ok) {
+                    setNewSeriesError(data.error || 'Lỗi khi tạo bộ truyện mới.');
+                    setIsCreatingSeries(false);
+                    return;
+                  }
+                  const newSeriesId = data.id || data.series?.id;
+                  if (!newSeriesId) {
+                    setNewSeriesError('Không nhận được ID bộ truyện từ server.');
+                    setIsCreatingSeries(false);
+                    return;
+                  }
+                  setIsNewSeriesModalOpen(false);
+                  window.location.assign(`/series/${newSeriesId}`);
+                } catch (err) {
+                  console.error(err);
+                  setNewSeriesError('Lỗi kết nối khi gửi yêu cầu tạo bộ truyện.');
+                  setIsCreatingSeries(false);
+                }
+              }}
+              className="space-y-3"
+            >
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-slate-300">
+                  Tên bộ truyện <span className="text-red-400">*</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder="Ví dụ: Đại Đạo Tiên Tôn..."
+                  value={newSeriesTitle}
+                  onChange={(e) => setNewSeriesTitle(e.target.value)}
+                  disabled={isCreatingSeries}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 disabled:opacity-50"
+                  required
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-slate-300">
+                  Mô tả ngắn <span className="text-slate-500">(tùy chọn)</span>
+                </label>
+                <textarea
+                  placeholder="Giới thiệu sơ lược về cốt truyện, bối cảnh..."
+                  value={newSeriesDesc}
+                  onChange={(e) => setNewSeriesDesc(e.target.value)}
+                  disabled={isCreatingSeries}
+                  rows={3}
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 resize-none disabled:opacity-50"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsNewSeriesModalOpen(false)}
+                  disabled={isCreatingSeries}
+                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-semibold transition disabled:opacity-50"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  disabled={isCreatingSeries}
+                  className="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold transition shadow-sm disabled:opacity-50 flex items-center gap-1.5"
+                >
+                  {isCreatingSeries ? (
+                    <>
+                      <span className="animate-spin inline-block w-3 h-3 border-2 border-white border-t-transparent rounded-full" />
+                      Đang tạo...
+                    </>
+                  ) : (
+                    '✨ Tạo truyện'
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
                         </button>
                       </div>
                     </div>
