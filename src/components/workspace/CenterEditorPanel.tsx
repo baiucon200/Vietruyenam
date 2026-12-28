@@ -114,9 +114,9 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
   const isOfflineSave = saveStatus.includes('Mất mạng');
 
   return (
-    <section className="flex-1 min-w-[240px] flex flex-col bg-slate-950">
+    <section className="flex-1 min-w-[240px] flex flex-col bg-slate-950 min-h-0 overflow-hidden">
       {activeChapter ? (
-        <div className="flex-1 flex flex-col h-auto">
+        <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
           <div className="sticky top-0 z-20 border-b border-slate-800 px-4 lg:px-6 py-3 flex flex-col lg:flex-row lg:justify-between items-stretch lg:items-center gap-3 bg-slate-950/95 backdrop-blur shrink-0">
             <div className="flex items-center gap-2 w-full lg:w-auto lg:flex-1 lg:min-w-[200px] text-xs sm:text-sm truncate">
               {seriesTitle ? (
@@ -345,7 +345,7 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
             </div>
           </div>
 
-          <div className="p-8 min-h-[75vh] flex flex-col relative">
+          <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-8 flex flex-col relative">
             {draftToast && (
               <div className="absolute top-4 right-8 z-50 bg-amber-600 text-white px-4 py-2 rounded-xl shadow-xl font-medium text-sm flex items-center gap-2 animate-bounce">
                 ⚠️ {draftToast}
@@ -362,7 +362,7 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
                 fontSize: editorFontSize,
                 lineHeight: getLineHeight(editorFontSize),
               }}
-              className="w-full bg-transparent text-slate-100 focus:outline-none resize-y tracking-wide min-h-[75vh]"
+              className="w-full flex-1 min-h-[500px] bg-transparent text-slate-100 focus:outline-none resize-none tracking-wide"
             />
           </div>
         </div>

@@ -30,6 +30,31 @@ export default function Workspace() {
   
   const [isLeftOpen, setIsLeftOpen] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1024 : true));
   const [isRightOpen, setIsRightOpen] = useState(false);
+  const [collapsedBookIds, setCollapsedBookIds] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    if (s && s.books && activeCh) {
+      const nextCollapsed: Record<string, boolean> = {};
+      for (const b of s.books) {
+        const hasActive = b.chapters?.some((ch: any) => ch.id === activeCh.id);
+        nextCollapsed[b.id] = !hasActive;
+      }
+      setCollapsedBookIds(nextCollapsed);
+    } else if (s && s.books && !activeCh && s.books.length > 0) {
+      const nextCollapsed: Record<string, boolean> = {};
+      s.books.forEach((b: any, idx: number) => {
+        nextCollapsed[b.id] = idx !== 0;
+      });
+      setCollapsedBookIds(nextCollapsed);
+    }
+  }, [s, activeCh]);
+
+  const handleToggleBookCollapse = (bookId: string) => {
+    setCollapsedBookIds((prev) => ({
+      ...prev,
+      [bookId]: !prev[bookId],
+    }));
+  };
 
   // 4 dropdown groups state for center toolbar & click outside handler
   const [isGroup1Open, setIsGroup1Open] = useState(false);
@@ -1469,7 +1494,7 @@ const handleSaveSeriesTitle = async () => {
   if (!s) return <div className="text-center py-20 text-slate-500 font-sans">Đang tải...</div>;
 
   return (
-    <div className="min-h-screen overflow-x-hidden flex flex-col bg-slate-50 text-slate-900 font-sans min-w-0">
+    <div className="h-screen overflow-hidden flex flex-col bg-slate-50 text-slate-900 font-sans min-w-0">
       {/* AI Settings Modal */}
       
       <WorkspaceModals
@@ -1495,7 +1520,7 @@ const handleSaveSeriesTitle = async () => {
         onReplaceNext={handleReplaceNext}
         onReplaceAll={handleReplaceAll}
       />
-    <div className="flex-1 min-h-0 min-w-0 flex overflow-x-clip">
+    <div className="flex-1 min-h-0 flex overflow-hidden">
         <LeftSidebarPanel
           seriesId={String(id ?? s?.id ?? '')}
           series={s}
@@ -1503,6 +1528,8 @@ const handleSaveSeriesTitle = async () => {
           content={content}
           isLeftOpen={isLeftOpen}
           onCollapseLeft={() => setIsLeftOpen(false)}
+          collapsedBookIds={collapsedBookIds}
+          onToggleBookCollapse={handleToggleBookCollapse}
           onReloadSeries={load}
           fileInputRef={fileInputRef}
           multiFileInputRef={multiFileInputRef}

@@ -67,6 +67,10 @@ export interface LeftSidebarPanelProps {
   productTab?: 'all' | 'my';
   onChangeProductTab?: (tab: 'all' | 'my') => void;
   currentUserId?: string | null;
+
+  // Book collapse & tree
+  collapsedBookIds?: Record<string, boolean>;
+  onToggleBookCollapse?: (bookId: string) => void;
 }
 
 export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
@@ -115,6 +119,8 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
     productTab,
     onChangeProductTab,
     currentUserId,
+    collapsedBookIds = {},
+    onToggleBookCollapse,
   } = props;
 
   const [isNewSeriesModalOpen, setIsNewSeriesModalOpen] = React.useState(false);
@@ -156,12 +162,12 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
       <aside
         className={`${
           isLeftOpen
-            ? 'fixed inset-y-0 left-0 z-40 w-72 sm:w-80 lg:static lg:w-1/5 shrink-0 shadow-2xl lg:shadow-none'
+            ? 'fixed inset-y-0 left-0 z-40 w-72 sm:w-80 lg:w-64 xl:w-72 shrink-0 shadow-2xl lg:shadow-none'
             : 'w-0 overflow-hidden p-0 border-0 lg:w-0'
-        } transition-all duration-200 bg-slate-900/95 lg:bg-slate-900/90 border-r border-slate-800 lg:sticky lg:top-[65px] lg:h-[calc(100vh-65px)] lg:self-start flex flex-col`}
+        } transition-all duration-200 bg-slate-900/95 lg:bg-slate-900/90 border-r border-slate-800 h-full flex flex-col`}
       >
-      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 space-y-4">
-      <div className="flex items-center justify-between">
+        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 space-y-4">
+          <div className="flex items-center justify-between">
         <button
           type="button"
           onClick={() => {
@@ -394,51 +400,72 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
           </form>
 
           <div className="space-y-4">
-            {books.map((b: any) => (
-              <div
-                key={b.id}
-                className="space-y-2 bg-slate-950/40 p-2.5 rounded-xl border border-slate-800"
-              >
-                <div className="flex justify-between items-center gap-1">
-                  <span className="text-xs font-bold text-amber-400 truncate">
-                    📖 {b.title}
-                  </span>
-                  <div className="flex items-center gap-1 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => onAiSummarizeBook(b)}
-                      disabled={aiBookLoadingId === b.id}
-                      title="AI Gộp tóm tắt tập"
-                      className="text-[10px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-medium disabled:opacity-50"
-                    >
-                      {aiBookLoadingId === b.id ? '🤖 Đang gộp...' : '✨ AI Gộp tập'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onStartEditBookSummary(b)}
-                      className="text-[10px] text-slate-400"
-                      title="Sửa tóm tắt tập"
-                    >
-                      📝
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onToggleTargetBook(b.id)}
-                      className="text-[10px] bg-slate-800 text-slate-300 px-1.5 rounded"
-                      title="Thêm chương"
-                    >
-                      + Chương
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onDeleteBook(b.id)}
-                      className="text-[10px] text-red-400"
-                      title="Xóa tập"
-                    >
-                      ✕
-                    </button>
+            {books.map((b: any) => {
+              const isCollapsed = collapsedBookIds[b.id] ?? false;
+              const chCount = b.chapters?.length || 0;
+              return (
+                <div
+                  key={b.id}
+                  className="space-y-2 bg-slate-950/40 p-2.5 rounded-xl border border-slate-800"
+                >
+                  <div
+                    onClick={() => onToggleBookCollapse?.(b.id)}
+                    className="flex justify-between items-center gap-1 cursor-pointer select-none group/book"
+                  >
+                    <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                      <span className="text-slate-400 text-xs font-bold transition">
+                        {isCollapsed ? '▶' : '▼'}
+                      </span>
+                      <span className="text-xs font-bold text-amber-400 truncate" title={b.title}>
+                        📖 {b.title} ({chCount})
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        onClick={() => onToggleTargetBook(b.id)}
+                        className="text-[10px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded font-semibold transition"
+                        title="Thêm chương mới"
+                      >
+                        + Chương
+                      </button>
+
+                      <div className="relative group/menu">
+                        <button
+                          type="button"
+                          className="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 px-1.5 py-0.5 rounded transition"
+                          title="Tùy chọn tập"
+                        >
+                          ⚙️
+                        </button>
+                        <div className="absolute right-0 top-full mt-1 hidden group-hover/menu:block bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-30 p-1.5 min-w-36 space-y-1">
+                          <button
+                            type="button"
+                            onClick={() => onAiSummarizeBook(b)}
+                            disabled={aiBookLoadingId === b.id}
+                            className="w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-amber-300 hover:bg-slate-800 transition flex items-center gap-1.5 disabled:opacity-50"
+                          >
+                            {aiBookLoadingId === b.id ? '🤖 Đang gộp...' : '✨ AI Gộp tập'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onStartEditBookSummary(b)}
+                            className="w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-200 hover:bg-slate-800 transition flex items-center gap-1.5"
+                          >
+                            📝 Sửa tóm tắt
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onDeleteBook(b.id)}
+                            className="w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-red-400 hover:bg-slate-800 transition flex items-center gap-1.5"
+                          >
+                            ✕ Xóa tập
+                          </button>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                </div>
 
                 {editingBookId === b.id && (
                   <div className="space-y-2 pt-1">
@@ -468,7 +495,7 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
                   </div>
                 )}
 
-                {b.summary && editingBookId !== b.id && (
+                {b.summary && editingBookId !== b.id && !isCollapsed && (
                   <p className="text-[11px] text-slate-400 italic line-clamp-2">
                     Tóm tắt: {b.summary}
                   </p>
@@ -492,36 +519,52 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
                   </form>
                 )}
 
-                <div className="pl-2 space-y-1 border-l border-slate-800 mt-2">
-                  {(b.chapters || []).map((x: any) => (
-                    <div
-                      key={x.id}
-                      onClick={() => handleSelectChapterMobile(x)}
-                      className={`group flex justify-between text-xs px-2.5 py-1.5 rounded-lg cursor-pointer ${
-                        activeChapter?.id === x.id
-                          ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
-                          : 'text-slate-300 hover:bg-slate-800'
-                      }`}
-                    >
-                      <span className="truncate flex-1">{x.title}</span>
+                {!isCollapsed && (
+                  <div className="pl-2 space-y-1 border-l border-slate-800 mt-2">
+                    {(b.chapters || []).map((x: any) => (
                       <div
-                        className="flex items-center gap-1.5 shrink-0"
-                        onClick={(e) => e.stopPropagation()}
+                        key={x.id}
+                        onClick={() => handleSelectChapterMobile(x)}
+                        className={`group flex justify-between text-xs px-2.5 py-1.5 rounded-lg cursor-pointer ${
+                          activeChapter?.id === x.id
+                            ? 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
+                            : 'text-slate-300 hover:bg-slate-800'
+                        }`}
                       >
-                        <ChapterPublicToggle
-                          chapterId={x.id}
-                          isPublic={!!x.isPublic}
-                          onUpdate={onReloadSeries}
-                        />
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onDeleteChapter(x.id);
-                          }}
-                          className="text-red-400 opacity-0 group-hover:opacity-100 px-1 hover:text-red-300"
+                        <span className="truncate flex-1">{x.title}</span>
+                        <div
+                          className="flex items-center gap-1.5 shrink-0"
+                          onClick={(e) => e.stopPropagation()}
                         >
-                          ✕
+                          <ChapterPublicToggle
+                            chapterId={x.id}
+                            isPublic={!!x.isPublic}
+                            onUpdate={onReloadSeries}
+                          />
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onDeleteChapter(x.id);
+                            }}
+                            className="text-red-400 opacity-0 group-hover:opacity-100 px-1 hover:text-red-300"
+                            title="Xóa chương"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          </div>
+        </div>
+      )}
+    </div>
+  </aside>
       {isNewSeriesModalOpen && (
         <div className="fixed inset-0 z-50 bg-[#060913]/80 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md p-5 space-y-4 animate-fadeIn text-slate-100">
@@ -651,18 +694,6 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
           </div>
         </div>
       )}
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-      </div>
-      </aside>
     </div>
   );
 }
