@@ -1520,7 +1520,7 @@ const handleSaveSeriesTitle = async () => {
         onReplaceNext={handleReplaceNext}
         onReplaceAll={handleReplaceAll}
       />
-    <div className="flex-1 min-h-0 flex overflow-hidden">
+    <div className="flex-1 min-h-0 flex relative overflow-hidden">
         <LeftSidebarPanel
           seriesId={String(id ?? s?.id ?? '')}
           series={s}
