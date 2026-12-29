@@ -162,9 +162,9 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
       <aside
         className={`${
           isLeftOpen
-            ? 'fixed inset-y-0 left-0 z-40 w-72 sm:w-80 lg:w-64 xl:w-72 shrink-0 shadow-2xl lg:shadow-none'
-            : 'w-0 overflow-hidden p-0 border-0 lg:w-0'
-        } transition-all duration-200 bg-slate-900/95 lg:bg-slate-900/90 border-r border-slate-800 h-full flex flex-col`}
+            ? 'fixed inset-y-0 left-0 z-40 w-72 sm:w-80 lg:static lg:w-64 xl:w-72 shrink-0 shadow-2xl lg:shadow-none'
+            : 'w-0 overflow-hidden p-0 border-0 lg:static lg:w-0'
+        } transition-all duration-200 bg-slate-950 border-r border-slate-800 h-full flex flex-col`}
       >
         <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 space-y-4">
           <div className="flex items-center justify-between">
