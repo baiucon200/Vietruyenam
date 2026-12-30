@@ -78,6 +78,7 @@ model Series {
   anchorEvents AnchorEvent[]
 
   @@index([userId])
+  @@index([isPublic])
 }
 
 model PlotThread {
@@ -88,6 +89,8 @@ model PlotThread {
   status       String   @default("OPEN") // "OPEN" | "PLANTED" | "RESOLVED"
   chapterLabel String?  // optional — nhãn chương gài
   createdAt    DateTime @default(now())
+
+  @@index([seriesId])
 }
 
 model Book {
@@ -101,6 +104,8 @@ model Book {
   updatedAt  DateTime          @updatedAt @default(now())
   chapters   Chapter[]
   activities WritingActivity[]
+
+  @@index([seriesId])
 }
 
 model Chapter {
@@ -126,6 +131,8 @@ model Chapter {
 
   @@index([authorId])
   @@index([anchorEventId])
+  @@index([bookId])
+  @@index([isPublic])
 }
 
 model WritingActivity {
@@ -166,6 +173,9 @@ model CodexEntry {
   spoilerLevel    String   @default("AUTHOR_ONLY")
 
   timelineNotes   CodexTimelineNote[]
+
+  @@index([seriesId])
+  @@index([category])
 }
 
 model CodexTimelineNote {
@@ -176,6 +186,8 @@ model CodexTimelineNote {
   chapterLabel String
   note         String
   createdAt    DateTime   @default(now())
+
+  @@index([codexEntryId])
 }
 
 model IdeaPost {
@@ -201,6 +213,8 @@ model IdeaCritique {
   authorId    String    @default("default_user")
   authorName  String    @default("Tác giả ẩn danh")
   createdAt   DateTime  @default(now())
+
+  @@index([postId])
 }
 
 model ReaderNote {
@@ -215,6 +229,10 @@ model ReaderNote {
   content       String
   status        String    @default("NEW") // "NEW" | "DONE"
   createdAt     DateTime  @default(now())
+
+  @@index([seriesId])
+  @@index([chapterId])
+  @@index([status])
 }
 
 

@@ -25,7 +25,14 @@ export const metadata: Metadata = {
 };
 
 const SESSION_COOKIE_NAME = 'vietruyenam_session';
-const SESSION_SECRET = process.env.SESSION_SECRET || 'vietruyenam_default_session_secret_change_me';
+const DEFAULT_SESSION_SECRET = 'vietruyenam_default_session_secret_change_me';
+const SESSION_SECRET = process.env.SESSION_SECRET || DEFAULT_SESSION_SECRET;
+
+if (process.env.NODE_ENV === 'production') {
+  if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET === DEFAULT_SESSION_SECRET) {
+    throw new Error('FATAL: SESSION_SECRET environment variable is missing or using the insecure default value in production!');
+  }
+}
 
 export default async function RootLayout({
   children,

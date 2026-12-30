@@ -5,9 +5,10 @@ interface SeriesPublicToggleProps {
   seriesId: string;
   isPublic: boolean;
   onUpdate: () => void;
+  hasPublicChapters?: boolean;
 }
 
-export function SeriesPublicToggle({ seriesId, isPublic, onUpdate }: SeriesPublicToggleProps) {
+export function SeriesPublicToggle({ seriesId, isPublic, onUpdate, hasPublicChapters = true }: SeriesPublicToggleProps) {
   const [loading, setLoading] = React.useState(false);
 
   const handleToggle = async () => {
@@ -40,29 +41,37 @@ export function SeriesPublicToggle({ seriesId, isPublic, onUpdate }: SeriesPubli
   };
 
   return (
-    <div className="flex items-center gap-2 bg-slate-900/80 border border-slate-800 px-2 py-1 rounded-lg text-xs">
-      <span className="text-slate-400 font-medium hidden sm:inline">Trạng thái:</span>
-      <button
-        onClick={handleToggle}
-        disabled={loading}
-        className={`px-2 py-0.5 rounded-md font-medium transition flex items-center gap-1 disabled:opacity-50 ${
-          isPublic
-            ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/30'
-            : 'bg-slate-800 text-slate-400 border border-slate-700 hover:bg-slate-700'
-        }`}
-      >
-        <span>{isPublic ? '🌐 Công khai' : '🔒 Riêng tư'}</span>
-      </button>
-
-      {isPublic && (
-        <Link
-          href={`/read/${seriesId}`}
-          target="_blank"
-          className="text-amber-400 hover:text-amber-300 bg-amber-500/10 border border-amber-500/30 px-1.5 py-0.5 rounded-md transition flex items-center gap-1 font-medium"
-          title="Mở trang đọc công khai"
+    <div className="flex flex-col gap-1.5 items-end">
+      <div className="flex items-center gap-2 bg-slate-900/80 border border-slate-800 px-2 py-1 rounded-lg text-xs">
+        <span className="text-slate-400 font-medium hidden sm:inline">Trạng thái:</span>
+        <button
+          onClick={handleToggle}
+          disabled={loading}
+          className={`px-2 py-0.5 rounded-md font-medium transition flex items-center gap-1 disabled:opacity-50 ${
+            isPublic
+              ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/30'
+              : 'bg-slate-800 text-slate-400 border border-slate-700 hover:bg-slate-700'
+          }`}
         >
-          <span>🔗 Đọc</span>
-        </Link>
+          <span>{isPublic ? '🌐 Công khai' : '🔒 Riêng tư'}</span>
+        </button>
+
+        {isPublic && (
+          <Link
+            href={`/story/${seriesId}`}
+            target="_blank"
+            className="text-amber-400 hover:text-amber-300 bg-amber-500/10 border border-amber-500/30 px-1.5 py-0.5 rounded-md transition flex items-center gap-1 font-medium"
+            title="Mở trang tổng quan công khai"
+          >
+            <span>🔗 Xem</span>
+          </Link>
+        )}
+      </div>
+
+      {isPublic && !hasPublicChapters && (
+        <div className="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/30 px-2 py-1 rounded-lg max-w-[240px] text-right leading-tight">
+          ⚠️ Bộ truyện đã công khai nhưng chưa có chương nào được bật công khai (🌐).
+        </div>
       )}
     </div>
   );
@@ -122,3 +131,4 @@ export function ChapterPublicToggle({ chapterId, isPublic, onUpdate }: ChapterPu
     </button>
   );
 }
+

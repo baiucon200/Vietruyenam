@@ -81,90 +81,119 @@ function handleUpstreamError(resStatus: number, errorText: string): NextResponse
   );
 }
 
+function handleFetchError(error: any): NextResponse {
+  console.error('AI Fetch Error:', error);
+  if (error?.name === 'AbortError' || error?.code === 20) {
+    return NextResponse.json(
+      {
+        error: 'TIMEOUT',
+        message: 'Yêu cầu tới nhà cung cấp AI đã quá thời gian chờ (timeout 60s). Vui lòng thử lại.',
+      },
+      { status: 504 }
+    );
+  }
+  return NextResponse.json(
+    { error: `Không thể kết nối đến nhà cung cấp AI: ${error?.message || 'Lỗi mạng'}` },
+    { status: 502 }
+  );
+}
+
 export async function generateAiText(
   config: AiConfig,
   prompt: string,
   systemInstruction?: string
 ): Promise<Response | NextResponse> {
-  if (config.provider === 'gemini') {
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      config.model
-    )}:generateContent?key=${encodeURIComponent(config.apiKey)}`;
+  const controller = new AbortController();
+  const timeoutMs = 60000;
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
-    let contents: any;
-    if (systemInstruction) {
-      contents = [
-        {
-          role: 'user',
-          parts: [{ text: `${systemInstruction}\n\n${prompt}` }],
+  try {
+    if (config.provider === 'gemini') {
+      const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        config.model
+      )}:generateContent?key=${encodeURIComponent(config.apiKey)}`;
+
+      let contents: any;
+      if (systemInstruction) {
+        contents = [
+          {
+            role: 'user',
+            parts: [{ text: `${systemInstruction}\n\n${prompt}` }],
+          },
+        ];
+      } else {
+        contents = [
+          {
+            role: 'user',
+            parts: [{ text: prompt }],
+          },
+        ];
+      }
+
+      const res = await fetch(geminiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
         },
-      ];
+        body: JSON.stringify({ contents }),
+        signal: controller.signal,
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        return handleUpstreamError(res.status, errText);
+      }
+
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (text === undefined || text === null) {
+        return NextResponse.json(
+          { error: 'Không nhận được kết quả phản hồi từ Gemini API.' },
+          { status: 502 }
+        );
+      }
+      return NextResponse.json({ text });
     } else {
-      contents = [
-        {
-          role: 'user',
-          parts: [{ text: prompt }],
+      const url = `${config.baseUrl}/chat/completions`;
+      const messages: any[] = [];
+      if (systemInstruction) {
+        messages.push({ role: 'system', content: systemInstruction });
+      }
+      messages.push({ role: 'user', content: prompt });
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${config.apiKey}`,
         },
-      ];
-    }
+        body: JSON.stringify({
+          model: config.model,
+          messages,
+          stream: false,
+        }),
+        signal: controller.signal,
+      });
 
-    const res = await fetch(geminiUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ contents }),
-    });
+      if (!res.ok) {
+        const errText = await res.text();
+        return handleUpstreamError(res.status, errText);
+      }
 
-    if (!res.ok) {
-      const errText = await res.text();
-      return handleUpstreamError(res.status, errText);
+      const data = await res.json();
+      const text = data?.choices?.[0]?.message?.content;
+      if (text === undefined || text === null) {
+        return NextResponse.json(
+          { error: 'Không nhận được kết quả phản hồi từ OpenAI-compatible API.' },
+          { status: 502 }
+        );
+      }
+      return NextResponse.json({ text });
     }
-
-    const data = await res.json();
-    const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (text === undefined || text === null) {
-      return NextResponse.json(
-        { error: 'Không nhận được kết quả phản hồi từ Gemini API.' },
-        { status: 502 }
-      );
-    }
-    return NextResponse.json({ text });
-  } else {
-    const url = `${config.baseUrl}/chat/completions`;
-    const messages: any[] = [];
-    if (systemInstruction) {
-      messages.push({ role: 'system', content: systemInstruction });
-    }
-    messages.push({ role: 'user', content: prompt });
-
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${config.apiKey}`,
-      },
-      body: JSON.stringify({
-        model: config.model,
-        messages,
-        stream: false,
-      }),
-    });
-
-    if (!res.ok) {
-      const errText = await res.text();
-      return handleUpstreamError(res.status, errText);
-    }
-
-    const data = await res.json();
-    const text = data?.choices?.[0]?.message?.content;
-    if (text === undefined || text === null) {
-      return NextResponse.json(
-        { error: 'Không nhận được kết quả phản hồi từ OpenAI-compatible API.' },
-        { status: 502 }
-      );
-    }
-    return NextResponse.json({ text });
+  } catch (error: any) {
+    return handleFetchError(error);
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
@@ -177,179 +206,194 @@ export async function streamAiText(
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
 
-  if (config.provider === 'gemini') {
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      config.model
-    )}:streamGenerateContent?alt=sse&key=${encodeURIComponent(config.apiKey)}`;
+  const controller = new AbortController();
+  const timeoutMs = 60000;
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
-    let contents: any;
-    if (systemInstruction) {
-      contents = [
-        {
-          role: 'user',
-          parts: [{ text: `${systemInstruction}\n\n${prompt}` }],
+  try {
+    if (config.provider === 'gemini') {
+      const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        config.model
+      )}:streamGenerateContent?alt=sse&key=${encodeURIComponent(config.apiKey)}`;
+
+      let contents: any;
+      if (systemInstruction) {
+        contents = [
+          {
+            role: 'user',
+            parts: [{ text: `${systemInstruction}\n\n${prompt}` }],
+          },
+        ];
+      } else {
+        contents = [
+          {
+            role: 'user',
+            parts: [{ text: prompt }],
+          },
+        ];
+      }
+
+      const geminiRes = await fetch(geminiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
         },
-      ];
+        body: JSON.stringify({ contents }),
+        signal: controller.signal,
+      });
+
+      clearTimeout(timeoutId);
+
+      if (!geminiRes.ok) {
+        const errText = await geminiRes.text();
+        return handleUpstreamError(geminiRes.status, errText);
+      }
+
+      const stream = new ReadableStream({
+        async start(clientController) {
+          const reader = geminiRes.body?.getReader();
+          if (!reader) {
+            clientController.enqueue(encoder.encode('data: [DONE]\n\n'));
+            clientController.close();
+            return;
+          }
+
+          try {
+            let buffer = '';
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+
+              buffer += decoder.decode(value, { stream: true });
+              const lines = buffer.split('\n');
+              buffer = lines.pop() || '';
+
+              for (const line of lines) {
+                const trimmedLine = line.trim();
+                if (trimmedLine.startsWith('data:')) {
+                  const jsonStr = trimmedLine.slice(5).trim();
+                  if (jsonStr) {
+                    try {
+                      const parsed = JSON.parse(jsonStr);
+                      const chunkText = parsed?.candidates?.[0]?.content?.parts?.[0]?.text;
+                      if (chunkText) {
+                        const ssePayload = `data: ${JSON.stringify({ text: chunkText })}\n\n`;
+                        clientController.enqueue(encoder.encode(ssePayload));
+                      }
+                    } catch (e) {
+                      // Ignore JSON parse errors on partial chunks
+                    }
+                  }
+                }
+              }
+            }
+            clientController.enqueue(encoder.encode('data: [DONE]\n\n'));
+          } catch (error) {
+            console.error('Streaming error in Gemini adapter:', error);
+            clientController.error(error);
+          } finally {
+            clientController.close();
+          }
+        },
+      });
+
+      return new Response(stream, {
+        headers: {
+          'Content-Type': 'text/event-stream; charset=utf-8',
+          'Cache-Control': 'no-cache, no-transform',
+          'Connection': 'keep-alive',
+        },
+      });
     } else {
-      contents = [
-        {
-          role: 'user',
-          parts: [{ text: prompt }],
+      const url = `${config.baseUrl}/chat/completions`;
+      const messages: any[] = [];
+      if (systemInstruction) {
+        messages.push({ role: 'system', content: systemInstruction });
+      }
+      messages.push({ role: 'user', content: prompt });
+
+      const openAiRes = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${config.apiKey}`,
         },
-      ];
-    }
+        body: JSON.stringify({
+          model: config.model,
+          messages,
+          stream: true,
+        }),
+        signal: controller.signal,
+      });
 
-    const geminiRes = await fetch(geminiUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ contents }),
-    });
+      clearTimeout(timeoutId);
 
-    if (!geminiRes.ok) {
-      const errText = await geminiRes.text();
-      return handleUpstreamError(geminiRes.status, errText);
-    }
+      if (!openAiRes.ok) {
+        const errText = await openAiRes.text();
+        return handleUpstreamError(openAiRes.status, errText);
+      }
 
-    const stream = new ReadableStream({
-      async start(controller) {
-        const reader = geminiRes.body?.getReader();
-        if (!reader) {
-          controller.enqueue(encoder.encode('data: [DONE]\n\n'));
-          controller.close();
-          return;
-        }
+      const stream = new ReadableStream({
+        async start(clientController) {
+          const reader = openAiRes.body?.getReader();
+          if (!reader) {
+            clientController.enqueue(encoder.encode('data: [DONE]\n\n'));
+            clientController.close();
+            return;
+          }
 
-        try {
-          let buffer = '';
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
+          try {
+            let buffer = '';
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
 
-            buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split('\n');
-            buffer = lines.pop() || '';
+              buffer += decoder.decode(value, { stream: true });
+              const lines = buffer.split('\n');
+              buffer = lines.pop() || '';
 
-            for (const line of lines) {
-              const trimmedLine = line.trim();
-              if (trimmedLine.startsWith('data:')) {
-                const jsonStr = trimmedLine.slice(5).trim();
-                if (jsonStr) {
-                  try {
-                    const parsed = JSON.parse(jsonStr);
-                    const chunkText = parsed?.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (chunkText) {
-                      const ssePayload = `data: ${JSON.stringify({ text: chunkText })}\n\n`;
-                      controller.enqueue(encoder.encode(ssePayload));
+              for (const line of lines) {
+                const trimmedLine = line.trim();
+                if (trimmedLine.startsWith('data:')) {
+                  const dataStr = trimmedLine.slice(5).trim();
+                  if (dataStr === '[DONE]') {
+                    continue;
+                  }
+                  if (dataStr) {
+                    try {
+                      const parsed = JSON.parse(dataStr);
+                      const deltaText = parsed?.choices?.[0]?.delta?.content;
+                      if (deltaText) {
+                        const ssePayload = `data: ${JSON.stringify({ text: deltaText })}\n\n`;
+                        clientController.enqueue(encoder.encode(ssePayload));
+                      }
+                    } catch (e) {
+                      // Ignore JSON parse errors on partial chunks
                     }
-                  } catch (e) {
-                    // Ignore JSON parse errors on partial chunks
                   }
                 }
               }
             }
+            clientController.enqueue(encoder.encode('data: [DONE]\n\n'));
+          } catch (error) {
+            console.error('Streaming error in OpenAI-compatible adapter:', error);
+            clientController.error(error);
+          } finally {
+            clientController.close();
           }
-          controller.enqueue(encoder.encode('data: [DONE]\n\n'));
-        } catch (error) {
-          console.error('Streaming error in Gemini adapter:', error);
-          controller.error(error);
-        } finally {
-          controller.close();
-        }
-      },
-    });
+        },
+      });
 
-    return new Response(stream, {
-      headers: {
-        'Content-Type': 'text/event-stream; charset=utf-8',
-        'Cache-Control': 'no-cache, no-transform',
-        'Connection': 'keep-alive',
-      },
-    });
-  } else {
-    const url = `${config.baseUrl}/chat/completions`;
-    const messages: any[] = [];
-    if (systemInstruction) {
-      messages.push({ role: 'system', content: systemInstruction });
+      return new Response(stream, {
+        headers: {
+          'Content-Type': 'text/event-stream; charset=utf-8',
+          'Cache-Control': 'no-cache, no-transform',
+          'Connection': 'keep-alive',
+        },
+      });
     }
-    messages.push({ role: 'user', content: prompt });
-
-    const openAiRes = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${config.apiKey}`,
-      },
-      body: JSON.stringify({
-        model: config.model,
-        messages,
-        stream: true,
-      }),
-    });
-
-    if (!openAiRes.ok) {
-      const errText = await openAiRes.text();
-      return handleUpstreamError(openAiRes.status, errText);
-    }
-
-    const stream = new ReadableStream({
-      async start(controller) {
-        const reader = openAiRes.body?.getReader();
-        if (!reader) {
-          controller.enqueue(encoder.encode('data: [DONE]\n\n'));
-          controller.close();
-          return;
-        }
-
-        try {
-          let buffer = '';
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-
-            buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split('\n');
-            buffer = lines.pop() || '';
-
-            for (const line of lines) {
-              const trimmedLine = line.trim();
-              if (trimmedLine.startsWith('data:')) {
-                const dataStr = trimmedLine.slice(5).trim();
-                if (dataStr === '[DONE]') {
-                  continue;
-                }
-                if (dataStr) {
-                  try {
-                    const parsed = JSON.parse(dataStr);
-                    const deltaText = parsed?.choices?.[0]?.delta?.content;
-                    if (deltaText) {
-                      const ssePayload = `data: ${JSON.stringify({ text: deltaText })}\n\n`;
-                      controller.enqueue(encoder.encode(ssePayload));
-                    }
-                  } catch (e) {
-                    // Ignore JSON parse errors on partial chunks
-                  }
-                }
-              }
-            }
-          }
-          controller.enqueue(encoder.encode('data: [DONE]\n\n'));
-        } catch (error) {
-          console.error('Streaming error in OpenAI-compatible adapter:', error);
-          controller.error(error);
-        } finally {
-          controller.close();
-        }
-      },
-    });
-
-    return new Response(stream, {
-      headers: {
-        'Content-Type': 'text/event-stream; charset=utf-8',
-        'Cache-Control': 'no-cache, no-transform',
-        'Connection': 'keep-alive',
-      },
-    });
+  } catch (error: any) {
+    clearTimeout(timeoutId);
+    return handleFetchError(error);
   }
 }

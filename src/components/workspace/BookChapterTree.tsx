@@ -18,12 +18,18 @@ export default function BookChapterTree(props: any) {
   } = props;
 
   const showHint = (s?.books?.length === 1 && s?.books[0]?.chapters?.length === 1 && (!content || !content.trim())) && !dismissedImportHint && !isGroup1Open;
+  
+  const totalPublicChapters = (s?.books || []).reduce(
+    (acc: number, b: any) => acc + (b.chapters?.filter((ch: any) => ch.isPublic).length || 0),
+    0
+  );
+  const hasPublicChapters = totalPublicChapters > 0;
 
   return (
     <div className={`${isLeftOpen ? 'w-48 sm:w-56 lg:w-1/5 shrink-0' : 'w-0 overflow-hidden p-0 border-0'} transition-all duration-200 bg-slate-900/90 border-r border-slate-800 p-4 overflow-y-auto space-y-4`}>
       <div className="flex items-center justify-between pb-2 border-b border-slate-800">
         <span className="text-xs font-bold text-amber-400 truncate">📖 {s.title}</span>
-        <SeriesPublicToggle seriesId={id as string} isPublic={!!s.isPublic} onUpdate={load} />
+        <SeriesPublicToggle seriesId={id as string} isPublic={!!s.isPublic} onUpdate={load} hasPublicChapters={hasPublicChapters} />
       </div>
 
       <div className="flex items-center justify-between">
@@ -82,3 +88,4 @@ export default function BookChapterTree(props: any) {
     </div>
   );
 }
+

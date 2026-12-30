@@ -39,12 +39,16 @@ export default function ConsistencyCheckPanel({
     }
     const headers = buildAiHeaders();
     if (!headers['x-ai-key'] && !apiKey.trim()) {
-      alert('Vui lòng cài đặt Gemini API Key trước khi sử dụng AI.');
+      alert('Chưa cấu hình AI API Key. Vui lòng nhập API Key ở phần Cài đặt AI.');
       setIsAiModalOpen(true);
       return;
     }
-    if (!content.trim() || content.trim().length < 20) {
-      alert('Nội dung chương quá ngắn để kiểm tra nhất quán.');
+    if (!content.trim() || content.trim().length < 10) {
+      alert('Bản thảo chương đang trống hoặc quá ngắn (dưới 10 ký tự). Vui lòng viết nội dung chương trước khi chạy kiểm tra nhất quán AI.');
+      return;
+    }
+    if (!seriesCodex || seriesCodex.length === 0) {
+      alert('Truyện chưa có mục Codex nào. Vui lòng thêm các nhân vật/địa điểm vào Codex trước để AI có dữ liệu đối soát độ nhất quán.');
       return;
     }
 
@@ -132,12 +136,12 @@ export default function ConsistencyCheckPanel({
     }
     const headers = buildAiHeaders();
     if (!headers['x-ai-key'] && !apiKey.trim()) {
-      alert('Vui lòng cài đặt Gemini API Key trước khi sử dụng AI.');
+      alert('Chưa cấu hình AI API Key. Vui lòng nhập API Key ở phần Cài đặt AI.');
       setIsAiModalOpen(true);
       return;
     }
-    if (!content.trim() || content.trim().length < 20) {
-      alert('Nội dung chương quá ngắn để trích xuất Codex.');
+    if (!content.trim() || content.trim().length < 10) {
+      alert('Bản thảo chương đang trống hoặc quá ngắn (dưới 10 ký tự). Vui lòng viết nội dung chương trước khi trích xuất Codex.');
       return;
     }
 

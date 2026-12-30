@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 import { getAiConfig, saveAiConfig, getAiUsage, resetAiUsage, AiConfig, AiUsage } from '@/lib/aiClient';
 import QuickGuideModal from '@/components/workspace/QuickGuideModal';
 import AchievementsPanel from '@/components/AchievementsPanel';
+import AiConfigModal from '@/components/AiConfigModal';
 
 export default function ClientHeader({ user, version, onToggleLeft }: { user: any; version?: string; onToggleLeft?: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -11,6 +12,7 @@ export default function ClientHeader({ user, version, onToggleLeft }: { user: an
   const [statsLoading, setStatsLoading] = useState(false);
   const [fsz, setFsz] = useState('18px');
   const [avatarError, setAvatarError] = useState(false);
+  const [isAiConfigModalOpen, setIsAiConfigModalOpen] = useState(false);
   const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
   const [isWorkspacePage, setIsWorkspacePage] = useState(false);
   const [aiConfig, setAiConfigState] = useState<AiConfig>({
@@ -153,27 +155,24 @@ export default function ClientHeader({ user, version, onToggleLeft }: { user: an
           <span>Vietruyenam</span>
         </a>
       </div>
-      <div className="flex items-center gap-1.5 sm:gap-3 text-xs">
-        <a href="/series" className="bg-amber-600 hover:bg-amber-500 text-white px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition flex items-center gap-1 shrink-0 shadow-2xs">
+      <div className="flex items-center gap-1.5 sm:gap-2.5 text-xs">
+        <a href="/series" className="bg-amber-600 hover:bg-amber-500 text-white px-2.5 sm:px-3 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0 shadow-2xs">
           ✍️ <span className="hidden sm:inline">My product</span><span className="sm:hidden">Workspace</span>
         </a>
-        <a href="/ideas" className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl font-bold transition flex items-center gap-1 shrink-0">
+        <a href="/ideas" className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 sm:px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0">
           🌱 <span className="hidden md:inline">Hạt giống ý tưởng</span><span className="md:hidden">Ý tưởng</span>
         </a>
       </div>
-      <div className="flex items-center gap-1.5 sm:gap-3 text-xs">
-        <a href="/ideas" className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl font-bold transition flex items-center gap-1 shrink-0">
-          🌱 <span className="hidden md:inline">Hạt giống ý tưởng</span><span className="md:hidden">Ý tưởng</span>
-        </a>
+      <div className="flex items-center gap-1.5 sm:gap-2.5 text-xs">
         <a
           href="/guide"
-          className="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl font-bold transition flex items-center gap-1 shrink-0 whitespace-nowrap"
+          className="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2 sm:px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0 whitespace-nowrap"
           title="Mẹo dùng nhanh & Hướng dẫn trực quan"
         >
           ❓ <span className="hidden md:inline">Mẹo dùng nhanh</span><span className="md:hidden">Mẹo</span>
         </a>
-        <a href="/upgrade" className="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl font-bold transition flex items-center gap-1 shrink-0">
-          👑 <span className="hidden sm:inline">Nâng cấp PRO</span><span className="sm:hidden">PRO</span>
+        <a href="/upgrade" className="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2 sm:px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0">
+          👑 <span className="hidden sm:inline">Nâng cấp PRO</span><span className="md:hidden">PRO</span>
         </a>
         {/* Khối thống nhất Nút Tài khoản & Cài đặt AI */}
         <div className="relative shrink-0" ref={menuRef}>
@@ -258,73 +257,45 @@ export default function ClientHeader({ user, version, onToggleLeft }: { user: an
                   </a>
                 </>
               )}
-              {/* Phần Cài đặt AI */}
-              <div className="border-t pt-3 space-y-2.5">
-                <div className="font-bold text-slate-900 flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 font-bold">
-                    <span className={`w-2 h-2 rounded-full inline-block ${hasConfigured ? 'bg-emerald-500' : 'bg-rose-500'}`}></span>
-                    ⚙️ Cấu hình AI (Gemini / OpenAI)
-                  </span>
-                </div>
-                <select
-                  value={aiConfig.provider}
-                  onChange={e => {
-                    const provider = e.target.value;
-                    if (provider === 'gemini' || provider === 'openai') {
-                      setAiConfigState({...aiConfig, provider});
-                    }
+              {/* Các nút điều hướng trong popover: Cài đặt AI, Hướng dẫn, Thành tựu */}
+              <div className="space-y-2 pt-1 border-t">
+                <button
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setIsAiConfigModalOpen(true);
                   }}
-                  className="w-full bg-slate-50 border border-slate-200 p-2 rounded-xl text-xs font-semibold"
+                  className="w-full text-left px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-bold transition flex items-center justify-between"
                 >
-                  <option value="gemini">Gemini (Mặc định)</option>
-                  <option value="openai">OpenAI-compatible</option>
-                </select>
-
-                {aiConfig.provider === 'gemini' ? (
-                  <input
-                    type="password"
-                    placeholder="Nhập Gemini API Key"
-                    value={aiConfig.geminiKey}
-                    onChange={e => setAiConfigState({...aiConfig, geminiKey: e.target.value})}
-                    className="w-full bg-slate-50 border border-slate-200 p-2 rounded-xl text-xs"
-                  />
-                ) : (
-                  <div className="space-y-2">
-                    <input
-                      type="text"
-                      placeholder="Base URL (vd: https://api.openai.com/v1)"
-                      value={aiConfig.openaiBaseUrl}
-                      onChange={e => setAiConfigState({...aiConfig, openaiBaseUrl: e.target.value})}
-                      className="w-full bg-slate-50 border border-slate-200 p-2 rounded-xl text-xs"
-                    />
-                    <input
-                      type="password"
-                      placeholder="API Key"
-                      value={aiConfig.openaiKey}
-                      onChange={e => setAiConfigState({...aiConfig, openaiKey: e.target.value})}
-                      className="w-full bg-slate-50 border border-slate-200 p-2 rounded-xl text-xs"
-                    />
-                    <input
-                      type="text"
-                      placeholder="Model Name (vd: gpt-4o)"
-                      value={aiConfig.openaiModel}
-                      onChange={e => setAiConfigState({...aiConfig, openaiModel: e.target.value})}
-                      className="w-full bg-slate-50 border border-slate-200 p-2 rounded-xl text-xs"
-                    />
-                  </div>
-                )}
-
-                <div className="bg-amber-50/80 border border-amber-200/50 p-2 rounded-xl text-amber-900 text-[11px] flex justify-between items-center">
-                  <span>Hôm nay: {aiUsage.calls} lượt</span>
-                  <span>~{Math.round(aiUsage.estimatedChars/1000)}k ký tự</span>
-                </div>
+                  <span className="flex items-center gap-2">
+                    <span className={`w-2 h-2 rounded-full inline-block ${hasConfigured ? 'bg-emerald-500' : 'bg-rose-500'}`}></span>
+                    ⚙️ Cài đặt AI (Gemini / OpenAI)
+                  </span>
+                  <span className="text-xs text-slate-500">&rarr;</span>
+                </button>
 
                 <button
-                  onClick={handleSaveConfig}
-                  className="w-full bg-amber-600 hover:bg-amber-500 text-white py-2 rounded-xl font-bold transition shadow-xs"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setIsGuideModalOpen(true);
+                  }}
+                  className="w-full text-left px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-bold transition flex items-center justify-between"
                 >
-                  Lưu cấu hình AI
+                  <span className="flex items-center gap-2">❓ Hướng dẫn & Mẹo dùng nhanh</span>
+                  <span className="text-xs text-slate-500">&rarr;</span>
                 </button>
+
+                {user && (
+                  <button
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setIsAchievementsOpen(true);
+                    }}
+                    className="w-full text-left px-3 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-xl font-bold transition flex items-center justify-between border border-amber-200/60"
+                  >
+                    <span className="flex items-center gap-2">🏆 Thành tích cá nhân & Thống kê</span>
+                    <span className="text-xs text-amber-600 font-extrabold">&rarr;</span>
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -337,6 +308,13 @@ export default function ClientHeader({ user, version, onToggleLeft }: { user: an
       <AchievementsPanel
         isOpen={isAchievementsOpen}
         onClose={() => setIsAchievementsOpen(false)}
+      />
+      <AiConfigModal
+        isOpen={isAiConfigModalOpen}
+        onClose={() => setIsAiConfigModalOpen(false)}
+        onSaved={() => {
+          setAiConfigState(getAiConfig());
+        }}
       />
     </header>
   );
