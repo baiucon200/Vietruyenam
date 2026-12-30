@@ -64,7 +64,7 @@ model UserProfile {
 
 model Series {
   id           String           @id @default(cuid())
-  userId       String           @default("default_user")
+  userId       String           
   title        String
   description  String?
   isPublic     Boolean          @default(false)
@@ -121,7 +121,7 @@ model Chapter {
   updatedAt  DateTime          @updatedAt @default(now())
   activities WritingActivity[]
   readerNotes ReaderNote[]
-  authorId       String       @default("default_user")
+  authorId       String       
   entryType      String       @default("CANON_CORE") // "CANON_CORE" | "SPINOFF" | "FAN_ACT" | "DOSSIER"
   perspective    String?      // "OMNISCIENT" | "WITNESS" | "RUMOR" | "REDACTED"
   reliability    String       @default("CONFIRMED") // "CONFIRMED" | "DISPUTED" | "UNVERIFIED"
@@ -137,7 +137,7 @@ model Chapter {
 
 model WritingActivity {
   id        String   @id @default(cuid())
-  userId    String   @default("default_user")
+  userId    String   
   seriesId  String?
   series    Series?  @relation(fields: [seriesId], references: [id], onDelete: SetNull)
   bookId    String?
@@ -197,7 +197,7 @@ model IdeaPost {
   stuckPoint  String
   genre       String
   status      String          @default("OPEN")
-  authorId    String          @default("default_user")
+  authorId    String          
   authorName  String          @default("Tác giả ẩn danh")
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
@@ -210,7 +210,7 @@ model IdeaCritique {
   post        IdeaPost  @relation(fields: [postId], references: [id], onDelete: Cascade)
   label       String
   content     String
-  authorId    String    @default("default_user")
+  authorId    String    
   authorName  String    @default("Tác giả ẩn danh")
   createdAt   DateTime  @default(now())
 
