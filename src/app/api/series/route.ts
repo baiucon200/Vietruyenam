@@ -95,6 +95,7 @@ export async function POST(request: Request) {
                 title: 'Chương 1',
                 orderIndex: 0,
                 content: '',
+                authorId: session.userId,
               },
             },
           },
