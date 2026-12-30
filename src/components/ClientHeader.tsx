@@ -1,19 +1,15 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import { getAiConfig, saveAiConfig, getAiUsage, resetAiUsage, AiConfig, AiUsage } from '@/lib/aiClient';
-import QuickGuideModal from '@/components/workspace/QuickGuideModal';
-import AchievementsPanel from '@/components/AchievementsPanel';
 import AiConfigModal from '@/components/AiConfigModal';
 
 export default function ClientHeader({ user, version, onToggleLeft }: { user: any; version?: string; onToggleLeft?: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [isAchievementsOpen, setIsAchievementsOpen] = useState(false);
   const [statsData, setStatsData] = useState<any>(null);
   const [statsLoading, setStatsLoading] = useState(false);
   const [fsz, setFsz] = useState('18px');
   const [avatarError, setAvatarError] = useState(false);
   const [isAiConfigModalOpen, setIsAiConfigModalOpen] = useState(false);
-  const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
   const [isWorkspacePage, setIsWorkspacePage] = useState(false);
   const [aiConfig, setAiConfigState] = useState<AiConfig>({
     provider: 'gemini',
@@ -164,13 +160,6 @@ export default function ClientHeader({ user, version, onToggleLeft }: { user: an
         </a>
       </div>
       <div className="flex items-center gap-1.5 sm:gap-2.5 text-xs">
-        <a
-          href="/guide"
-          className="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2 sm:px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0 whitespace-nowrap"
-          title="Mẹo dùng nhanh & Hướng dẫn trực quan"
-        >
-          ❓ <span className="hidden md:inline">Mẹo dùng nhanh</span><span className="md:hidden">Mẹo</span>
-        </a>
         <a href="/upgrade" className="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2 sm:px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0">
           👑 <span className="hidden sm:inline">Nâng cấp PRO</span><span className="md:hidden">PRO</span>
         </a>
@@ -273,42 +262,19 @@ export default function ClientHeader({ user, version, onToggleLeft }: { user: an
                   <span className="text-xs text-slate-500">&rarr;</span>
                 </button>
 
-                <button
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setIsGuideModalOpen(true);
-                  }}
-                  className="w-full text-left px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-bold transition flex items-center justify-between"
+                <a
+                  href="/guide"
+                  onClick={() => setMenuOpen(false)}
+                  className="w-full text-left px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-bold transition flex items-center justify-between block"
                 >
                   <span className="flex items-center gap-2">❓ Hướng dẫn & Mẹo dùng nhanh</span>
                   <span className="text-xs text-slate-500">&rarr;</span>
-                </button>
-
-                {user && (
-                  <button
-                    onClick={() => {
-                      setMenuOpen(false);
-                      setIsAchievementsOpen(true);
-                    }}
-                    className="w-full text-left px-3 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-xl font-bold transition flex items-center justify-between border border-amber-200/60"
-                  >
-                    <span className="flex items-center gap-2">🏆 Thành tích cá nhân & Thống kê</span>
-                    <span className="text-xs text-amber-600 font-extrabold">&rarr;</span>
-                  </button>
-                )}
+                </a>
               </div>
             </div>
           )}
         </div>
       </div>
-      <QuickGuideModal
-        isOpen={isGuideModalOpen}
-        onClose={() => setIsGuideModalOpen(false)}
-      />
-      <AchievementsPanel
-        isOpen={isAchievementsOpen}
-        onClose={() => setIsAchievementsOpen(false)}
-      />
       <AiConfigModal
         isOpen={isAiConfigModalOpen}
         onClose={() => setIsAiConfigModalOpen(false)}
