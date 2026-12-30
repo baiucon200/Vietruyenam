@@ -141,8 +141,25 @@ export default function Workspace() {
   // Find & Replace Modal State
   const [isFindReplaceOpen, setIsFindReplaceOpen] = useState(false);
   const [dismissedImportHint, setDismissedImportHint] = useState(false);
-  // Toast notification state for draft restoration & sync
-  const [draftToast, setDraftToast] = useState<string | null>(null);
+  // Toast notification state for PRO upgrade & general notices
+  const [proToastData, setProToastData] = useState<{ message: string; upgradeUrl: string } | null>(null);
+  const proToastTimerRef = useRef<any>(null);
+
+  useEffect(() => {
+    const handleProToastEvent = (e: Event) => {
+      const customEvent = e as CustomEvent<{ message: string; upgradeUrl: string }>;
+      if (customEvent.detail) {
+        setProToastData(customEvent.detail);
+        if (proToastTimerRef.current) clearTimeout(proToastTimerRef.current);
+        proToastTimerRef.current = setTimeout(() => setProToastData(null), 6000);
+      }
+    };
+    window.addEventListener('vietruyenam_toast', handleProToastEvent as EventListener);
+    return () => {
+      window.removeEventListener('vietruyenam_toast', handleProToastEvent as EventListener);
+      if (proToastTimerRef.current) clearTimeout(proToastTimerRef.current);
+    };
+  }, []);
   // AI key missing banner / toast state
   const [aiKeyToast, setAiKeyToast] = useState<string | null>(null);
   const aiKeyToastTimerRef = useRef<any>(null);
@@ -1600,6 +1617,24 @@ const handleSaveSeriesTitle = async () => {
         {aiKeyToast && (
           <div className="absolute top-16 right-8 z-50 bg-amber-600 text-white px-4 py-2.5 rounded-xl shadow-xl font-medium text-sm flex items-center gap-2 animate-bounce">
             ⚠️ {aiKeyToast}
+          </div>
+        )}
+
+        {proToastData && (
+          <div className="absolute top-16 right-8 z-50 bg-amber-600 border border-amber-500 text-white px-5 py-3 rounded-xl shadow-2xl font-medium text-sm flex items-center gap-3 animate-bounce">
+            <span>⚠️ {proToastData.message}</span>
+            <Link
+              href={proToastData.upgradeUrl}
+              className="bg-white text-amber-950 px-3 py-1 rounded-lg font-bold text-xs hover:bg-amber-100 transition shadow"
+            >
+              Nâng cấp ngay &rarr;
+            </Link>
+            <button
+              onClick={() => setProToastData(null)}
+              className="text-amber-200 hover:text-white font-bold px-1 text-base ml-1"
+            >
+              ×
+            </button>
           </div>
         )}
 

@@ -24,9 +24,10 @@ export function SeriesPublicToggle({ seriesId, isPublic, onUpdate }: SeriesPubli
       } else if (res.status === 403 || data.code === 'PRO_REQUIRED') {
         const upgradeUrl = data.upgradeUrl || '/upgrade';
         const errorMsg = data.error || 'Tính năng công khai bộ truyện yêu cầu tài khoản PRO.';
-        if (confirm(`${errorMsg}\n\nBạn có muốn chuyển đến trang Nâng cấp PRO ngay không?`)) {
-          window.location.href = upgradeUrl;
-        }
+        const event = new CustomEvent('vietruyenam_toast', {
+          detail: { message: errorMsg, upgradeUrl }
+        });
+        window.dispatchEvent(event);
       } else {
         alert(data.error || 'Lỗi khi cập nhật trạng thái công khai');
       }
@@ -91,9 +92,10 @@ export function ChapterPublicToggle({ chapterId, isPublic, onUpdate }: ChapterPu
       } else if (res.status === 403 || data.code === 'PRO_REQUIRED') {
         const upgradeUrl = data.upgradeUrl || '/upgrade';
         const errorMsg = data.error || 'Tính năng yêu cầu tài khoản PRO.';
-        if (confirm(`${errorMsg}\n\nBạn có muốn chuyển đến trang Nâng cấp PRO ngay không?`)) {
-          window.location.href = upgradeUrl;
-        }
+        const event = new CustomEvent('vietruyenam_toast', {
+          detail: { message: errorMsg, upgradeUrl }
+        });
+        window.dispatchEvent(event);
       } else {
         alert(data.error || 'Lỗi khi cập nhật trạng thái chương');
       }
