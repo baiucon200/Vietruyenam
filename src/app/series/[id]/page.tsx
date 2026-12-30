@@ -1653,7 +1653,7 @@ const handleSaveSeriesTitle = async () => {
           editorTextAreaRef={editorTextAreaRef}
           wordCount={wordCount}
           saveStatus={saveStatus}
-          draftToast={draftToast}
+          draftToast={null}
           group2Ref={group2Ref}
           isGroup2Open={isGroup2Open}
           onToggleGroup2={(nextState) => {
