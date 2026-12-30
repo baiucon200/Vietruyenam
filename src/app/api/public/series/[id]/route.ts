@@ -63,7 +63,7 @@ export async function GET(
     const userProfile = await prisma.userProfile.findUnique({
       where: { userId: series.userId },
     });
-    const authorName = userProfile?.displayName || series.userId || 'Tác giả';
+    const authorName = userProfile?.displayName?.trim() || 'Tác giả';
 
     const safeSeries = {
       id: series.id,
