@@ -148,9 +148,17 @@ export default function ClientHeader({ user, version, onToggleLeft }: { user: an
             ☰
           </button>
         )}
-        <a href="/series" className="flex items-center gap-2 font-extrabold text-amber-600 text-xl sm:text-2xl shrink-0">
+        <a href="/" className="flex items-center gap-2 font-extrabold text-amber-600 text-xl sm:text-2xl shrink-0">
           <img src="/images/logo-vietruyenam.png" alt="Vietruyenam" className="w-7 h-7 rounded-lg object-cover" />
           <span>Vietruyenam</span>
+        </a>
+      </div>
+      <div className="flex items-center gap-1.5 sm:gap-3 text-xs">
+        <a href="/series" className="bg-amber-600 hover:bg-amber-500 text-white px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition flex items-center gap-1 shrink-0 shadow-2xs">
+          ✍️ <span className="hidden sm:inline">My product</span><span className="sm:hidden">Workspace</span>
+        </a>
+        <a href="/ideas" className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl font-bold transition flex items-center gap-1 shrink-0">
+          🌱 <span className="hidden md:inline">Hạt giống ý tưởng</span><span className="md:hidden">Ý tưởng</span>
         </a>
       </div>
       <div className="flex items-center gap-1.5 sm:gap-3 text-xs">
