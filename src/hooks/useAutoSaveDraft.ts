@@ -1,5 +1,5 @@
 import { useEffect, useRef, useCallback, useState } from 'react';
-import { pruneExpiredDrafts, saveDraftBackup, loadDraftBackup, clearDraftBackup, shouldRestoreDraft, pruneDraftBackups } from '@/lib/draftBackup';
+import { saveDraftBackup, loadDraftBackup, clearDraftBackup, shouldRestoreDraft, pruneDraftBackups } from '@/lib/draftBackup';
 
 interface UseAutoSaveDraftParams {
   activeCh: any;
