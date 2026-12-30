@@ -1,5 +1,5 @@
 import { useEffect, useRef, useCallback, useState } from 'react';
-import { pruneExpiredDrafts } from '@/lib/draftBackup';
+import { pruneExpiredDrafts, saveDraftBackup, loadDraftBackup, clearDraftBackup, shouldRestoreDraft, pruneDraftBackups } from '@/lib/draftBackup';
 
 interface UseAutoSaveDraftParams {
   activeCh: any;
@@ -61,21 +61,17 @@ export function useAutoSaveDraft({
 
   // Prune expired drafts on mount once
   useEffect(() => {
-    pruneExpiredDrafts();
+    pruneDraftBackups();
   }, []);
 
   const persistDraftToLocal = useCallback((chId: string, currentTitle: string, currentContent: string, syncedState: boolean) => {
     if (!chId) return;
-    try {
-      localStorage.setItem(`vietruyenam_draft_${chId}`, JSON.stringify({
-        title: currentTitle,
-        content: currentContent,
-        updatedAt: Date.now(),
-        synced: syncedState,
-      }));
-    } catch (e) {
-      console.error('Failed to save draft to localStorage', e);
-    }
+    saveDraftBackup({
+      chapterId: chId,
+      title: currentTitle,
+      content: currentContent,
+      synced: syncedState,
+    });
   }, []);
 
   const performSaveChapter = useCallback(async (chId: string, chTitle: string, chContent: string) => {
@@ -93,7 +89,7 @@ export function useAutoSaveDraft({
       }
       if (res.ok) {
         setSaveStatus('Đã lưu');
-        persistDraftToLocal(chId, chTitle, chContent, true);
+        clearDraftBackup(chId);
         const currentWordCount = chContent.trim() ? chContent.trim().split(/\s+/).length : 0;
         if (currentWordCount > lastSavedWordCountRef.current) {
           const deltaWords = currentWordCount - lastSavedWordCountRef.current;
@@ -108,9 +104,14 @@ export function useAutoSaveDraft({
         return;
       }
       setSaveStatus('Mất mạng • Đã lưu tạm trên máy');
-      persistDraftToLocal(chId, chTitle, chContent, false);
+      saveDraftBackup({
+        chapterId: chId,
+        title: chTitle,
+        content: chContent,
+        synced: false,
+      });
     }
-  }, [setSaveStatus, persistDraftToLocal, trackStat]);
+  }, [setSaveStatus, trackStat]);
 
   useEffect(() => {
     const currentActiveCh = activeChRef.current;
@@ -241,6 +242,15 @@ export function useAutoSaveDraft({
   }, [performSaveChapter, showDraftToast]);
 
   const selectCh = useCallback((ch: any) => {
+    const prev = activeChRef.current;
+    if (prev && prev.id && prev.id !== ch?.id) {
+      saveDraftBackup({
+        chapterId: prev.id,
+        title: titleRef.current,
+        content: contentRef.current,
+        synced: false,
+      });
+    }
     activeChRef.current = ch;
     activeChIdRef.current = ch?.id || null;
     setConflictData(null);
