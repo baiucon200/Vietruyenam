@@ -1081,14 +1081,18 @@ const handleSaveSeriesTitle = async () => {
     setIsAiModalOpen(false);
   };
 
-  const { selectCh, hasConflict, conflictData, resolveConflict } = useAutoSaveDraft({
+ const { selectCh, hasConflict, conflictData, resolveConflict } = useAutoSaveDraft({
     activeCh,
     title,
     content,
     setTitle,
     setContent,
     setSaveStatus,
-    setDraftToast,
+    setDraftToast: (msg: string | null) => {
+      if (msg) {
+        window.dispatchEvent(new CustomEvent('vietruyenam_toast', { detail: { message: msg } }));
+      }
+    },
     setChapterSummary,
     seriesId: String(id ?? s?.id ?? ''),
     trackStat,
