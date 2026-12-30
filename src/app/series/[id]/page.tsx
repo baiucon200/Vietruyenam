@@ -8,6 +8,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import mammoth from 'mammoth';
 import { loadResumePoint, saveResumePoint, loadCollapsedBookIds, saveCollapsedBookIds } from '@/lib/editorPrefs';
+import { normalizeVietnameseText } from '@/lib/vietnamese-clean';
 import { SeriesPublicToggle, ChapterPublicToggle } from '@/components/workspace/PublicToggles';
 import { removeVietnameseTonesAndLower, getSnippet, getSnippetAroundIndex, computeCodexBacklinks, filterCodexSuggestions } from '@/lib/codexHelpers';
 import CodexDetailModal from '@/components/workspace/CodexDetailModal';
