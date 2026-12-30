@@ -7,7 +7,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import mammoth from 'mammoth';
-import { normalizeVietnameseText } from '@/lib/vietnamese-clean';
+import { loadResumePoint, saveResumePoint, loadCollapsedBookIds, saveCollapsedBookIds } from '@/lib/editorPrefs';
 import { SeriesPublicToggle, ChapterPublicToggle } from '@/components/workspace/PublicToggles';
 import { removeVietnameseTonesAndLower, getSnippet, getSnippetAroundIndex, computeCodexBacklinks, filterCodexSuggestions } from '@/lib/codexHelpers';
 import CodexDetailModal from '@/components/workspace/CodexDetailModal';
@@ -30,31 +30,55 @@ export default function Workspace() {
   
   const [isLeftOpen, setIsLeftOpen] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1024 : true));
   const [isRightOpen, setIsRightOpen] = useState(false);
-  const [collapsedBookIds, setCollapsedBookIds] = useState<Record<string, boolean>>({});
+  const [collapsedBookIds, setCollapsedBookIds] = useState<Record<string, boolean>>(() => {
+    if (id) {
+      return loadCollapsedBookIds(String(id)) || {};
+    }
+    return {};
+  });
 
   useEffect(() => {
-    if (s && s.books && activeCh) {
-      const nextCollapsed: Record<string, boolean> = {};
-      for (const b of s.books) {
-        const hasActive = b.chapters?.some((ch: any) => ch.id === activeCh.id);
-        nextCollapsed[b.id] = !hasActive;
+    if (!id || !s || !s.books) return;
+    const seriesId = String(id);
+    const saved = loadCollapsedBookIds(seriesId) || {};
+    const nextCollapsed: Record<string, boolean> = { ...saved };
+
+    for (const b of s.books) {
+      if (nextCollapsed[b.id] === undefined) {
+        if (activeCh) {
+          const hasActive = b.chapters?.some((ch: any) => ch.id === activeCh.id);
+          nextCollapsed[b.id] = !hasActive;
+        } else {
+          const idx = s.books.indexOf(b);
+          nextCollapsed[b.id] = idx !== 0;
+        }
       }
-      setCollapsedBookIds(nextCollapsed);
-    } else if (s && s.books && !activeCh && s.books.length > 0) {
-      const nextCollapsed: Record<string, boolean> = {};
-      s.books.forEach((b: any, idx: number) => {
-        nextCollapsed[b.id] = idx !== 0;
-      });
-      setCollapsedBookIds(nextCollapsed);
     }
-  }, [s, activeCh]);
+    setCollapsedBookIds(nextCollapsed);
+  }, [s, activeCh, id]);
 
   const handleToggleBookCollapse = (bookId: string) => {
-    setCollapsedBookIds((prev) => ({
-      ...prev,
-      [bookId]: !prev[bookId],
-    }));
+    setCollapsedBookIds((prev) => {
+      const next = {
+        ...prev,
+        [bookId]: !prev[bookId],
+      };
+      if (id) {
+        saveCollapsedBookIds(String(id), next);
+      }
+      return next;
+    });
   };
+
+  useEffect(() => {
+    if (activeCh && id) {
+      saveResumePoint({
+        seriesId: String(id),
+        bookId: activeCh.bookId,
+        chapterId: activeCh.id,
+      });
+    }
+  }, [activeCh, id]);
 
   // 4 dropdown groups state for center toolbar & click outside handler
   const [isGroup1Open, setIsGroup1Open] = useState(false);
