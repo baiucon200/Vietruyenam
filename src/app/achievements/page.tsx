@@ -14,20 +14,42 @@ interface AchievementItem {
 
 export default function AchievementsPage() {
   const [achievements, setAchievements] = useState<AchievementItem[]>([]);
+  const [statsData, setStatsData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  const getSuggestionByStyle = (style: string) => {
+    switch (style) {
+      case 'WRITER':
+        return 'Ngòi bút đang rất mượt mà! Hãy tiếp tục duy trì đà sáng tác ấn tượng này.';
+      case 'UPLOADER':
+        return 'Tốc độ lên chương thần tốc! Đừng quên kiểm tra lại cấu trúc và chính tả nhé.';
+      case 'BALANCED':
+        return 'Cân bằng hoàn hảo giữa sáng tác và cập nhật! Bạn đang đi đúng hướng.';
+      case 'NEWBIE':
+      default:
+        return 'Khởi đầu là bước chân quan trọng nhất. Hãy viết vài dòng hoặc nhập chương đầu tiên ngay hôm nay!';
+    }
+  };
+
   useEffect(() => {
-    async function fetchAchievements() {
+    async function fetchData() {
       setLoading(true);
       setError('');
       try {
-        const res = await fetch('/api/achievements');
-        if (res.ok) {
-          const data = await res.json();
-          setAchievements(data.achievements || []);
+        const [achRes, statsRes] = await Promise.all([
+          fetch('/api/achievements'),
+          fetch('/api/stats/daily')
+        ]);
+        if (achRes.ok) {
+          const achData = await achRes.json();
+          setAchievements(achData.achievements || []);
         } else {
           setError('Không thể tải thành tích cá nhân');
+        }
+        if (statsRes.ok) {
+          const stData = await statsRes.json();
+          setStatsData(stData);
         }
       } catch {
         setError('Lỗi kết nối khi tải thành tích');
@@ -35,7 +57,7 @@ export default function AchievementsPage() {
         setLoading(false);
       }
     }
-    fetchAchievements();
+    fetchData();
   }, []);
 
   const unlockedCount = achievements.filter(a => a.unlocked).length;
@@ -59,6 +81,20 @@ export default function AchievementsPage() {
           &larr; Quay lại danh sách truyện
         </Link>
       </div>
+
+      {statsData && (
+        <div className="bg-amber-50/75 border border-amber-200/80 p-4 rounded-2xl space-y-2 shadow-xs">
+          <div className="font-bold text-amber-900 flex items-center justify-between">
+            <span className="text-sm">⚡ Thói quen hôm nay</span>
+            <span className="bg-amber-200/80 px-2.5 py-0.5 rounded-full text-xs text-amber-900 font-extrabold">Streak: {statsData.streak} ngày</span>
+          </div>
+          {(statsData.today?.wordsWritten || 0) > 0 && (
+            <div className="text-slate-700 bg-white/90 p-3 rounded-xl border border-amber-100 text-xs leading-relaxed italic">
+              💡 {getSuggestionByStyle(statsData.authorStyle)}
+            </div>
+          )}
+        </div>
+      )}
 
       {loading && (
         <div className="py-20 text-center text-slate-400 text-sm font-medium animate-pulse">

@@ -5,8 +5,6 @@ import AiConfigModal from '@/components/AiConfigModal';
 
 export default function ClientHeader({ user, version, onToggleLeft }: { user: any; version?: string; onToggleLeft?: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [statsData, setStatsData] = useState<any>(null);
-  const [statsLoading, setStatsLoading] = useState(false);
   const [fsz, setFsz] = useState('18px');
   const [avatarError, setAvatarError] = useState(false);
   const [isAiConfigModalOpen, setIsAiConfigModalOpen] = useState(false);
@@ -89,23 +87,8 @@ export default function ClientHeader({ user, version, onToggleLeft }: { user: an
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleToggleMenu = async () => {
-    const nextOpen = !menuOpen;
-    setMenuOpen(nextOpen);
-    if (nextOpen && user) {
-      setStatsLoading(true);
-      try {
-        const res = await fetch('/api/stats/daily');
-        if (res.ok) {
-          const data = await res.json();
-          setStatsData(data);
-        }
-      } catch {
-        // bỏ qua êm ái
-      } finally {
-        setStatsLoading(false);
-      }
-    }
+  const handleToggleMenu = () => {
+    setMenuOpen(!menuOpen);
   };
 
   const handleSaveConfig = () => {
@@ -118,19 +101,7 @@ export default function ClientHeader({ user, version, onToggleLeft }: { user: an
     alert('Đã lưu cấu hình AI!');
   };
 
-  const getSuggestionByStyle = (style: string) => {
-    switch (style) {
-      case 'WRITER':
-        return 'Ngòi bút đang rất mượt mà! Hãy tiếp tục duy trì đà sáng tác ấn tượng này.';
-      case 'UPLOADER':
-        return 'Tốc độ lên chương thần tốc! Đừng quên kiểm tra lại cấu trúc và chính tả nhé.';
-      case 'BALANCED':
-        return 'Cân bằng hoàn hảo giữa sáng tác và cập nhật! Bạn đang đi đúng hướng.';
-      case 'NEWBIE':
-      default:
-        return 'Khởi đầu là bước chân quan trọng nhất. Hãy viết vài dòng hoặc nhập chương đầu tiên ngay hôm nay!';
-    }
-  };
+
 
   const hasConfigured = aiConfig.provider === 'openai' ? !!aiConfig.openaiKey.trim() && !!aiConfig.openaiModel.trim() : !!aiConfig.geminiKey.trim();
   return (
@@ -221,30 +192,14 @@ export default function ClientHeader({ user, version, onToggleLeft }: { user: an
 
               {/* Thống kê thói quen (nếu có user) */}
               {user && (
-                <>
-                  {statsLoading && <div className="text-slate-400 py-1 text-center">Đang tải thống kê...</div>}
-                  {statsData && !statsLoading && (
-                    <div className="bg-amber-50/70 border border-amber-200/60 p-3 rounded-xl space-y-2">
-                      <div className="font-bold text-amber-900 flex items-center justify-between">
-                        <span>⚡ Thói quen hôm nay</span>
-                        <span className="bg-amber-200/70 px-2 py-0.5 rounded-full text-[11px] text-amber-900 font-extrabold">Streak: {statsData.streak} ngày</span>
-                      </div>
-                      {(statsData.today?.wordsWritten || 0) > 0 && (
-                        <div className="text-slate-700 bg-white/90 p-2 rounded-lg border border-amber-100 text-[11px] leading-relaxed italic">
-                          💡 {getSuggestionByStyle(statsData.authorStyle)}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                  <a
-                    href="/achievements"
-                    onClick={() => setMenuOpen(false)}
-                    className="w-full text-left px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-xl font-bold transition flex items-center justify-between border border-amber-200/60"
-                  >
-                    <span>🏆 Thành tích cá nhân & Thống kê</span>
-                    <span className="text-xs text-amber-600 font-extrabold">&rarr;</span>
-                  </a>
-                </>
+                <a
+                  href="/achievements"
+                  onClick={() => setMenuOpen(false)}
+                  className="w-full text-left px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 rounded-xl font-bold transition flex items-center justify-between border border-amber-200/60"
+                >
+                  <span>🏆 Thành tích cá nhân & Thống kê</span>
+                  <span className="text-xs text-amber-600 font-extrabold">&rarr;</span>
+                </a>
               )}
               {/* Các nút điều hướng trong popover: Cài đặt AI, Hướng dẫn, Thành tựu */}
               <div className="space-y-2 pt-1 border-t">
