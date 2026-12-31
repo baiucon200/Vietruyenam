@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import NewSeriesModal from '@/components/NewSeriesModal';
+import { loadLastActiveSeriesId, loadResumePoint } from '@/lib/editorPrefs';
 
 export default function SeriesDashboardClient() {
   const [tab, setTab] = useState<'all' | 'mine'>('all');
@@ -12,6 +13,32 @@ export default function SeriesDashboardClient() {
   const [loadingMine, setLoadingMine] = useState(false);
   const [mineError, setMineError] = useState<string | null>(null);
   const [isNewModalOpen, setIsNewModalOpen] = useState(false);
+
+  const continueTarget = React.useMemo(() => {
+    if (!mySeries || mySeries.length === 0) return null;
+    const lastId = loadLastActiveSeriesId();
+    if (lastId) {
+      const found = mySeries.find((s) => s.id === lastId);
+      if (found) {
+        const resume = loadResumePoint(lastId);
+        return {
+          seriesId: found.id,
+          seriesTitle: found.title,
+          chapterId: resume?.chapterId,
+        };
+      }
+    }
+    // Fallback theo updatedAt mới nhất của mySeries
+    const sorted = [...mySeries].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+    const top = sorted[0];
+    if (!top) return null;
+    const resume = loadResumePoint(top.id);
+    return {
+      seriesId: top.id,
+      seriesTitle: top.title,
+      chapterId: resume?.chapterId,
+    };
+  }, [mySeries]);
 
   useEffect(() => {
     fetchAll();
@@ -174,6 +201,24 @@ export default function SeriesDashboardClient() {
                 Làm mới
               </button>
             </div>
+
+            {continueTarget && (
+              <div className="bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border border-amber-500/30 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <span className="text-[10px] font-bold tracking-wider uppercase bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded">
+                    Tiếp tục viết
+                  </span>
+                  <h2 className="text-base font-bold text-white line-clamp-1">{continueTarget.seriesTitle}</h2>
+                  <p className="text-xs text-slate-400">Trở lại không gian sáng tác bộ truyện bạn đang viết dở.</p>
+                </div>
+                <Link
+                  href={`/series/${continueTarget.seriesId}`}
+                  className="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-5 py-2.5 rounded-xl transition shadow shrink-0 flex items-center gap-1.5"
+                >
+                  <span>Vào viết ngay &rarr;</span>
+                </Link>
+              </div>
+            )}
 
             {loadingMine ? (
               <div className="text-center py-20 text-slate-500 text-sm">Đang tải truyện của bạn...</div>

@@ -7,7 +7,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import mammoth from 'mammoth';
-import { loadResumePoint, saveResumePoint, loadCollapsedBookIds, saveCollapsedBookIds } from '@/lib/editorPrefs';
+import { loadResumePoint, saveResumePoint, loadCollapsedBookIds, saveCollapsedBookIds, saveLastActiveSeriesId } from '@/lib/editorPrefs';
 import { normalizeVietnameseText } from '@/lib/vietnamese-clean';
 import { SeriesPublicToggle, ChapterPublicToggle } from '@/components/workspace/PublicToggles';
 import { removeVietnameseTonesAndLower, getSnippet, getSnippetAroundIndex, computeCodexBacklinks, filterCodexSuggestions } from '@/lib/codexHelpers';
@@ -73,11 +73,13 @@ export default function Workspace() {
 
   useEffect(() => {
     if (activeCh && id) {
+      const sId = String(id);
       saveResumePoint({
-        seriesId: String(id),
+        seriesId: sId,
         bookId: activeCh.bookId,
         chapterId: activeCh.id,
       });
+      saveLastActiveSeriesId(sId);
     }
   }, [activeCh, id]);
 

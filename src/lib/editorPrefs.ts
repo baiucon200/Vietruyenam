@@ -8,9 +8,28 @@ export interface ResumePoint {
 
 const RESUME_PREFIX = 'vietruyenam_resume_v1:';
 const COLLAPSE_PREFIX = 'vietruyenam_collapsed_books_v1:';
+export const LAST_SERIES_KEY = 'vietruyenam_last_series_v1';
 
 function hasStorage(): boolean {
   return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
+}
+
+export function loadLastActiveSeriesId(): string | null {
+  if (!hasStorage()) return null;
+  try {
+    return window.localStorage.getItem(LAST_SERIES_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function saveLastActiveSeriesId(seriesId: string): void {
+  if (!hasStorage() || !seriesId) return;
+  try {
+    window.localStorage.setItem(LAST_SERIES_KEY, seriesId);
+  } catch {
+    // Bỏ qua nếu localStorage bị chặn
+  }
 }
 
 export function loadResumePoint(seriesId: string): ResumePoint | null {
