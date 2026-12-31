@@ -105,6 +105,7 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
     onDismissImportHint,
     onFileChange,
     onMultiFilesChange,
+    group2Ref,
     isGroup2Open,
     onToggleGroup2,
     onCloseGroup2,
