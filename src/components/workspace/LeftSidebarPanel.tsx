@@ -1,6 +1,7 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'next/navigation';
 import { SeriesPublicToggle, ChapterPublicToggle } from '@/components/workspace/PublicToggles';
 import type { RightTabKey } from '@/components/workspace/RightSidebarPanel';
 
@@ -74,6 +75,29 @@ export interface LeftSidebarPanelProps {
 }
 
 export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
+  const params = useParams();
+  const currentSeriesId = typeof params?.id === 'string' ? params.id : '';
+  const [seriesOptions, setSeriesOptions] = useState<Array<{ id: string; title: string }>>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/series')
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (!active || !Array.isArray(data)) return;
+        setSeriesOptions(
+          data.map((s: { id: string; title?: string }) => ({
+            id: s.id,
+            title: s.title || 'Chưa đặt tên',
+          }))
+        );
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [currentSeriesId]);
+
   const {
     seriesId,
     series,
@@ -185,6 +209,26 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
           TẬP & CHƯƠNG
         </span>
       </div>
+
+      {seriesOptions.length > 0 && (
+        <select
+          aria-label="Chuyển bộ truyện"
+          value={currentSeriesId}
+          onChange={(e) => {
+            const nextId = e.target.value;
+            if (nextId && nextId !== currentSeriesId) {
+              window.location.assign(`/series/${nextId}`);
+            }
+          }}
+          className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-200 outline-none focus:border-amber-500"
+        >
+          {seriesOptions.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.title}
+            </option>
+          ))}
+        </select>
+      )}
 
       <input
         ref={fileInputRef}
