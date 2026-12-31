@@ -90,17 +90,17 @@ export default function SeriesDashboardClient() {
             Vietruyenam
           </Link>
           <nav className="flex items-center gap-2 bg-slate-800/60 p-1 rounded-xl border border-slate-700/50">
-            <button
-              type="button"
-              onClick={() => setTab('all')}
-              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
-                tab === 'all'
-                  ? 'bg-amber-500 text-slate-950 shadow'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              All product
-            </button>
+              <button
+                type="button"
+                onClick={() => setTab('all')}
+                className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
+                  tab === 'all'
+                    ? 'bg-amber-500 text-slate-950 shadow'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Bản xem thử
+              </button>
             <button
               type="button"
               onClick={() => {
