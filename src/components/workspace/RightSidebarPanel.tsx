@@ -491,12 +491,14 @@ export default function RightSidebarPanel(props: RightSidebarPanelProps) {
               <AnchorTimelineView
                 series={series}
                 anchorEvents={anchorEvents}
+                seriesId={seriesId || series?.id}
                 activeChapterId={activeChapter?.id}
                 onSelectChapter={(chId: string) => {
                   const ch = seriesChaptersList.find(c => c.id === chId) || { id: chId };
                   onSelectChapter(ch);
                   onCloseRight();
                 }}
+                onReloadSeries={onReloadSeries}
               />
             </div>
           ) : (
