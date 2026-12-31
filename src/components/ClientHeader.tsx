@@ -134,7 +134,7 @@ export default function ClientHeader({ user, version, onToggleLeft }: { user: an
         </a>
       </div>
       <div className="flex items-center gap-1.5 sm:gap-2.5 text-xs">
-        <a href="/series" className="bg-amber-600 hover:bg-amber-500 text-white px-2.5 sm:px-3 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0 shadow-2xs">
+        <a href="/series?tab=mine" className="bg-amber-600 hover:bg-amber-500 text-white px-2.5 sm:px-3 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0 shadow-2xs">
           ✍️ <span className="hidden sm:inline">My product</span><span className="sm:hidden">Workspace</span>
         </a>
         <button

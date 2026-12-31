@@ -42,9 +42,20 @@ export default function SeriesDashboardClient() {
   }, [mySeries]);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get('tab');
+    if (tabParam === 'mine') {
+      setTab('mine');
+    }
     fetchAll();
     fetchMine();
   }, []);
+
+  const handleTabChange = (newTab: 'all' | 'mine') => {
+    setTab(newTab);
+    const url = newTab === 'mine' ? '/series?tab=mine' : '/series';
+    window.history.replaceState({}, '', url);
+  };
 
   const fetchAll = async () => {
     setLoadingAll(true);
@@ -92,7 +103,7 @@ export default function SeriesDashboardClient() {
           <nav className="flex items-center gap-2 bg-slate-800/60 p-1 rounded-xl border border-slate-700/50">
               <button
                 type="button"
-                onClick={() => setTab('all')}
+                onClick={() => handleTabChange('all')}
                 className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
                   tab === 'all'
                     ? 'bg-amber-500 text-slate-950 shadow'
@@ -104,7 +115,7 @@ export default function SeriesDashboardClient() {
             <button
               type="button"
               onClick={() => {
-                setTab('mine');
+                handleTabChange('mine');
                 if (mineError === 'UNAUTHENTICATED') {
                   fetchMine();
                 }
