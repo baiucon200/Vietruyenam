@@ -89,6 +89,14 @@ export default function ClientHeader({ user, version, onToggleLeft }: { user: an
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    const handleOpenModal = () => setIsNewSeriesOpen(true);
+    window.addEventListener('open-new-series-modal', handleOpenModal);
+    return () => {
+      window.removeEventListener('open-new-series-modal', handleOpenModal);
+    };
+  }, []);
+
   const handleToggleMenu = () => {
     setMenuOpen(!menuOpen);
   };
@@ -130,7 +138,10 @@ export default function ClientHeader({ user, version, onToggleLeft }: { user: an
         </a>
         <button
           type="button"
-          onClick={() => setIsNewSeriesOpen(true)}
+          onClick={() => {
+            setIsNewSeriesOpen(true);
+            window.dispatchEvent(new Event('open-new-series-modal'));
+          }}
           className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 sm:px-3 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0 shadow-2xs"
           title="Tạo bộ truyện mới"
         >
@@ -239,10 +250,6 @@ export default function ClientHeader({ user, version, onToggleLeft }: { user: an
             </div>
           )}
         </div>
-      <NewSeriesModal
-        isOpen={isNewSeriesOpen}
-        onClose={() => setIsNewSeriesOpen(false)}
-      />
       </div>
       <AiConfigModal
         isOpen={isAiConfigModalOpen}
@@ -252,5 +259,9 @@ export default function ClientHeader({ user, version, onToggleLeft }: { user: an
         }}
       />
     </header>
+    <NewSeriesModal
+      isOpen={isNewSeriesOpen}
+      onClose={() => setIsNewSeriesOpen(false)}
+    />
   );
 }
