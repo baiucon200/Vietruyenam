@@ -172,7 +172,7 @@ export default function RightSidebarPanel(props: RightSidebarPanelProps) {
           transition-all duration-200 bg-slate-900/95 md:bg-slate-900/60 border-l border-slate-800 flex flex-col overflow-hidden
         `}
       >
-        <div className="flex border-b border-slate-800 bg-slate-950 shrink-0 items-center justify-between px-2">
+        <div className="flex border-b border-slate-800 bg-slate-950 shrink-0 items-center justify-between px-2 relative">
           <div className="flex flex-1 min-w-0">
             <button
               type="button"
@@ -195,17 +195,6 @@ export default function RightSidebarPanel(props: RightSidebarPanelProps) {
               }`}
             >
               ✍️ Viết tiếp
-            </button>
-            <button
-              type="button"
-              onClick={() => onChangeRightTab('comic')}
-              className={`flex-1 py-3 text-[11px] font-semibold text-center truncate px-1 ${
-                rightTab === 'comic'
-                  ? 'text-amber-400 border-b-2 border-amber-500 bg-slate-900'
-                  : 'text-slate-400'
-              }`}
-            >
-              🎨 Truyện tranh
             </button>
             <button
               type="button"
@@ -240,11 +229,47 @@ export default function RightSidebarPanel(props: RightSidebarPanelProps) {
             >
               ⏱️ Dòng thời gian
             </button>
+
+            {/* Menu ⋮ chứa Truyện tranh và các tab phụ */}
+            <div className="relative flex items-center">
+              <button
+                type="button"
+                onClick={() => {
+                  const menuEl = document.getElementById('right-sidebar-overflow-menu');
+                  if (menuEl) menuEl.classList.toggle('hidden');
+                }}
+                className={`px-2 py-3 text-sm font-bold transition-colors ${
+                  ['comic'].includes(rightTab)
+                    ? 'text-amber-400 bg-slate-900'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+                title="Thêm tab"
+              >
+                ⋮
+              </button>
+              <div
+                id="right-sidebar-overflow-menu"
+                className="absolute right-0 top-full mt-1 w-44 bg-slate-900 border border-slate-700 rounded-lg shadow-xl z-50 hidden py-1"
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    onChangeRightTab('comic');
+                    document.getElementById('right-sidebar-overflow-menu')?.classList.add('hidden');
+                  }}
+                  className={`w-full text-left px-3 py-2 text-xs flex items-center gap-2 hover:bg-slate-800 ${
+                    rightTab === 'comic' ? 'text-amber-400 font-semibold bg-slate-800/50' : 'text-slate-300'
+                  }`}
+                >
+                  <span>🎨 Truyện tranh</span>
+                </button>
+              </div>
+            </div>
           </div>
           <button
             type="button"
             onClick={onCloseRight}
-            className="text-slate-400 hover:text-white px-2.5 py-1 text-sm font-bold shrink-0"
+            className="text-slate-400 hover:text-white px-2.5 py-1 text-sm font-bold shrink-0 ml-1"
             title="Đóng cột phải"
           >
             &times;
