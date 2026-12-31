@@ -170,16 +170,6 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
                     >
                       🔍 Tìm & thay thế nhanh
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onCloseGroup2();
-                        onOpenTranslateModal();
-                      }}
-                      className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-sky-300 hover:bg-slate-800 transition flex items-center gap-2"
-                    >
-                      🌐 Việt ↔ Anh
-                    </button>
                   </div>
                 )}
               </div>
@@ -268,6 +258,16 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
                     >
                       ✍️ Viết tiếp
                     </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onCloseAiMenu();
+                          onOpenTranslateModal();
+                        }}
+                        className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-sky-300 hover:bg-slate-800 transition flex items-center gap-2"
+                      >
+                        🌐 Việt ↔ Anh
+                      </button>
                     <button
                       type="button"
                       onClick={() => {
