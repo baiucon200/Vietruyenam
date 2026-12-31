@@ -128,7 +128,6 @@ export default function ClientHeader({ user, version, onToggleLeft }: { user: an
         <a href="/series" className="bg-amber-600 hover:bg-amber-500 text-white px-2.5 sm:px-3 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0 shadow-2xs">
           ✍️ <span className="hidden sm:inline">My product</span><span className="sm:hidden">Workspace</span>
         </a>
-        <a href="/ideas" className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 sm:px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0">
         <button
           type="button"
           onClick={() => setIsNewSeriesOpen(true)}
@@ -137,6 +136,7 @@ export default function ClientHeader({ user, version, onToggleLeft }: { user: an
         >
           + <span className="hidden md:inline">Tạo truyện mới</span><span className="md:hidden">Tạo truyện</span>
         </button>
+        <a href="/ideas" className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 sm:px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0">
           🌱 <span className="hidden md:inline">Hạt giống ý tưởng</span><span className="md:hidden">Ý tưởng</span>
         </a>
       </div>
