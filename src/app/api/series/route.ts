@@ -48,7 +48,6 @@ export async function GET(request: Request) {
             id: true,
             title: true,
             orderIndex: true,
-            isPublic: true,
             updatedAt: true,
             chapters: {
               orderBy: { orderIndex: 'asc' },
