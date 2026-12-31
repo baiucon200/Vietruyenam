@@ -43,10 +43,22 @@ export async function GET(request: Request) {
           select: { books: true, codexEntries: true },
         },
         books: {
-          include: {
+          orderBy: { orderIndex: 'asc' },
+          select: {
+            id: true,
+            title: true,
+            orderIndex: true,
+            isPublic: true,
+            updatedAt: true,
             chapters: {
-              orderBy: { updatedAt: 'desc' },
-              take: 1,
+              orderBy: { orderIndex: 'asc' },
+              select: {
+                id: true,
+                title: true,
+                orderIndex: true,
+                isPublic: true,
+                updatedAt: true,
+              },
             },
           },
         },

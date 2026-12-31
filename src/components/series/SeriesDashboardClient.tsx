@@ -13,6 +13,11 @@ export default function SeriesDashboardClient() {
   const [mineError, setMineError] = useState<string | null>(null);
   const [isNewModalOpen, setIsNewModalOpen] = useState(false);
 
+  useEffect(() => {
+    fetchAll();
+    fetchMine();
+  }, []);
+
   const fetchAll = async () => {
     setLoadingAll(true);
     try {
@@ -41,6 +46,14 @@ export default function SeriesDashboardClient() {
         setMySeries(Array.isArray(data) ? data : []);
       } else {
         setMySeries([]);
+      }
+    } catch (err) {
+      console.error(err);
+      setMySeries([]);
+    } finally {
+      setLoadingMine(false);
+    }
+  };
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
       <header className="border-b border-slate-800 bg-slate-900/60 backdrop-blur sticky top-0 z-30 px-6 py-4 flex items-center justify-between">
@@ -145,11 +158,7 @@ export default function SeriesDashboardClient() {
           </div>
         )}
 
-      }
-    } catch (err) {
-      console.error(err);
-      setMySeries([]);
-    } finally {
+
         {tab === 'mine' && (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
@@ -250,12 +259,3 @@ export default function SeriesDashboardClient() {
     </div>
   );
 }
-
-      setLoadingMine(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchAll();
-    fetchMine();
-  }, []);
