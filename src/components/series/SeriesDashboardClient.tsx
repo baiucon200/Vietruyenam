@@ -13,6 +13,7 @@ export default function SeriesDashboardClient() {
   const [loadingMine, setLoadingMine] = useState(false);
   const [mineError, setMineError] = useState<string | null>(null);
   const [isNewModalOpen, setIsNewModalOpen] = useState(false);
+  const [expandedSeriesIds, setExpandedSeriesIds] = useState<Record<string, boolean>>({});
 
   const continueTarget = React.useMemo(() => {
     if (!mySeries || mySeries.length === 0) return null;
@@ -252,14 +253,35 @@ export default function SeriesDashboardClient() {
                     key={s.id}
                     className="group bg-slate-900/80 border border-slate-800 hover:border-slate-700 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-sm transition"
                   >
-                    <div className="space-y-2">
+                    <div className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
-                        <Link
-                          href={`/series/${s.id}`}
-                          className="text-base font-bold text-slate-100 hover:text-amber-400 transition line-clamp-1"
-                        >
-                          {s.title}
-                        </Link>
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 font-bold flex items-center justify-center shrink-0 text-base">
+                            {s.title ? s.title.charAt(0).toUpperCase() : '?'}
+                          </div>
+                          <div className="min-w-0">
+                            <Link
+                              href={`/series/${s.id}`}
+                              className="text-base font-bold text-slate-100 hover:text-amber-400 transition block truncate"
+                            >
+                              {s.title}
+                            </Link>
+                            <div className="text-[11px] text-slate-400 mt-0.5">
+                              {(() => {
+                                const books = s.books || [];
+                                const bookCount = books.length;
+                                let totalCh = 0;
+                                let publicCh = 0;
+                                for (const b of books) {
+                                  const chs = b.chapters || [];
+                                  totalCh += chs.length;
+                                  publicCh += chs.filter((c: any) => c.isPublic).length;
+                                }
+                                return `${bookCount} tập · ${publicCh}/${totalCh} chương public`;
+                              })()}
+                            </div>
+                          </div>
+                        </div>
                         {s.isPublic ? (
                           <span className="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-md font-semibold shrink-0">
                             Công khai
@@ -273,15 +295,42 @@ export default function SeriesDashboardClient() {
                       <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
                         {s.description || 'Chưa có mô tả ngắn cho bộ truyện này.'}
                       </p>
+
+                      {expandedSeriesIds[s.id] && (
+                        <div className="mt-3 pt-3 border-t border-slate-800 space-y-2 max-h-48 overflow-y-auto">
+                          {(s.books || []).map((b: any) => (
+                            <div key={b.id} className="text-xs space-y-1">
+                              <div className="font-bold text-amber-400">📖 {b.title} ({b.chapters?.length || 0})</div>
+                              <div className="pl-3 space-y-1 border-l border-slate-800">
+                                {(b.chapters || []).map((ch: any) => (
+                                  <div key={ch.id} className="text-slate-300 truncate flex items-center justify-between">
+                                    <span className="truncate pr-2">- {ch.title}</span>
+                                    {ch.isPublic && <span className="text-[9px] text-emerald-400 shrink-0">public</span>}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                      <Link
-                        href={`/series/${s.id}`}
-                        className="text-amber-400 hover:underline font-bold flex items-center gap-1"
-                      >
-                        Vào viết &rarr;
-                      </Link>
+                      <div className="flex items-center gap-3">
+                        <Link
+                          href={`/series/${s.id}`}
+                          className="text-amber-400 hover:underline font-bold flex items-center gap-1"
+                        >
+                          Vào viết &rarr;
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => setExpandedSeriesIds(prev => ({ ...prev, [s.id]: !prev[s.id] }))}
+                          className="text-slate-300 hover:text-white font-medium bg-slate-800 px-2.5 py-1 rounded-lg transition"
+                        >
+                          {expandedSeriesIds[s.id] ? 'Thu gọn' : 'Chi tiết'}
+                        </button>
+                      </div>
                       {s.isPublic && (
                         <Link
                           href={`/story/${s.id}`}

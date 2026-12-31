@@ -60,6 +60,11 @@ export interface LeftSidebarPanelProps {
   // Book collapse & tree
   collapsedBookIds?: Record<string, boolean>;
   onToggleBookCollapse?: (bookId: string) => void;
+
+  // Save status & mobile actions
+  saveStatus?: string;
+  isOfflineSave?: boolean;
+  mobileToolbarActions?: React.ReactNode;
 }
 
 export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
@@ -123,6 +128,9 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
     currentUserId,
     collapsedBookIds = {},
     onToggleBookCollapse,
+    saveStatus,
+    isOfflineSave,
+    mobileToolbarActions,
   } = props;
 
   const [isNewSeriesModalOpen, setIsNewSeriesModalOpen] = React.useState(false);
@@ -169,49 +177,68 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
       >
         <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 space-y-4">
           <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-          TẬP & CHƯƠNG
-        </span>
-        <div className="relative flex-1 max-w-[170px]">
-          <input
-            type="text"
-            placeholder="🔍 Tìm nhanh..."
-            value={quickQuery}
-            onChange={(e) => onChangeQuickQuery(e.target.value)}
-            className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-2.5 pr-6 py-1 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
-          />
-          {quickQuery && (
-            <button
-              type="button"
-              onClick={() => onChangeQuickQuery('')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-[11px] font-bold"
-              title="Xóa nhanh"
-            >
-              ×
-            </button>
-          )}
-        </div>
-      </div>
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400 shrink-0">
+                TẬP & CHƯƠNG
+              </span>
+              {saveStatus && (
+                <span
+                  className={`text-[10px] px-2 py-0.5 rounded-full font-medium truncate shrink-0 ${
+                    isOfflineSave
+                      ? 'bg-amber-950 text-amber-300 border border-amber-600 animate-pulse'
+                      : 'bg-emerald-950 text-emerald-400 border border-emerald-800'
+                  }`}
+                >
+                  {saveStatus}
+                </span>
+              )}
+            </div>
+            <div className="relative flex-1 max-w-[170px]">
+              <input
+                type="text"
+                placeholder="🔍 Tìm nhanh..."
+                value={quickQuery}
+                onChange={(e) => onChangeQuickQuery(e.target.value)}
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-2.5 pr-6 py-1 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+              />
+              {quickQuery && (
+                <button
+                  type="button"
+                  onClick={() => onChangeQuickQuery('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-[11px] font-bold"
+                  title="Xóa nhanh"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+          </div>
 
-      {seriesOptions.length > 0 && (
-        <select
-          aria-label="Chuyển bộ truyện"
-          value={currentSeriesId}
-          onChange={(e) => {
-            const nextId = e.target.value;
-            if (nextId && nextId !== currentSeriesId) {
-              window.location.assign(`/series/${nextId}`);
-            }
-          }}
-          className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-200 outline-none focus:border-amber-500"
-        >
-          {seriesOptions.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.title}
-            </option>
-          ))}
-        </select>
-      )}
+          {seriesOptions.length > 0 && (
+            <select
+              aria-label="Chuyển bộ truyện"
+              value={currentSeriesId}
+              onChange={(e) => {
+                const nextId = e.target.value;
+                if (nextId && nextId !== currentSeriesId) {
+                  window.location.assign(`/series/${nextId}`);
+                }
+              }}
+              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-200 outline-none focus:border-amber-500"
+            >
+              {seriesOptions.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.title}
+                </option>
+              ))}
+            </select>
+          )}
+
+          {mobileToolbarActions && (
+            <div className="lg:hidden pt-2 border-t border-slate-800/80">
+              {mobileToolbarActions}
+            </div>
+          )}
 
 
 

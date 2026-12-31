@@ -28,6 +28,7 @@ export default function Workspace() {
   const [content, setContent] = useState('');
   const [chapterSummary, setChapterSummary] = useState('');
   const [saveStatus, setSaveStatus] = useState<string>('Đã lưu');
+  const isOfflineSave = saveStatus.includes('Mất mạng');
   
   const [isLeftOpen, setIsLeftOpen] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 1024 : true));
   const [isRightOpen, setIsRightOpen] = useState(false);
@@ -1622,6 +1623,49 @@ const handleSaveSeriesTitle = async () => {
           searchResults={searchResults}
           onSelectRightTab={setRightTab}
           onHighlightCodex={setHighlightCodexId}
+          saveStatus={saveStatus}
+          isOfflineSave={isOfflineSave}
+          mobileToolbarActions={
+            <div className="flex flex-wrap items-center gap-1.5 py-1">
+              <button
+                type="button"
+                onClick={() => {
+                  if (fileInputRef.current) fileInputRef.current.click();
+                }}
+                className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 py-1 rounded-lg text-xs font-medium"
+              >
+                📥 Nhập file
+              </button>
+              <button
+                type="button"
+                onClick={handleNormalizeContent}
+                className="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 px-2.5 py-1 rounded-lg text-xs font-medium"
+              >
+                🧹 Chuẩn hóa
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsFindReplaceOpen(true)}
+                className="bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 px-2.5 py-1 rounded-lg text-xs font-medium"
+              >
+                🔍 Tìm/Thay thế
+              </button>
+              <button
+                type="button"
+                onClick={() => handleToggleRightTab('continue')}
+                className="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 px-2.5 py-1 rounded-lg text-xs font-medium"
+              >
+                ⚡ AI Viết tiếp
+              </button>
+              <button
+                type="button"
+                onClick={() => handleToggleRightTab('codex')}
+                className="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 px-2.5 py-1 rounded-lg text-xs font-medium"
+              >
+                📜 Codex ({s?.codexEntries?.length || 0})
+              </button>
+            </div>
+          }
           onSelectChapter={selectCh}
           bookTitle={bTitle}
           onChangeBookTitle={setBTitle}

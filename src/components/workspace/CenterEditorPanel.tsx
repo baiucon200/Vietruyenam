@@ -159,7 +159,7 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0 py-1 shrink-0 w-full lg:w-auto">
+            <div className="hidden lg:flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0 py-1 shrink-0">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -436,7 +436,7 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
                 )}
               </div>
               <span
-                className={`border px-2.5 py-1 rounded-full font-medium ${
+                className={`hidden lg:inline-block border px-2.5 py-1 rounded-full font-medium ${
                   isOfflineSave
                     ? 'bg-amber-950 text-amber-300 border-amber-600 animate-pulse'
                     : 'bg-emerald-950 text-emerald-400 border-emerald-800'
