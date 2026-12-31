@@ -235,7 +235,7 @@ export default function LeftSidebarPanel(props: LeftSidebarPanelProps) {
           )}
 
           {mobileToolbarActions && (
-            <div className="lg:hidden pt-2 border-t border-slate-800/80">
+            <div className="pt-2 border-t border-slate-800/80">
               {mobileToolbarActions}
             </div>
           )}

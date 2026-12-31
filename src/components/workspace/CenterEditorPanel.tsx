@@ -6,6 +6,7 @@ import type { RightTabKey } from '@/components/workspace/RightSidebarPanel';
 export interface CenterEditorPanelProps {
   activeChapter: any;
   seriesTitle?: string;
+  onToggleLeft?: () => void;
 
   title: string;
   onChangeTitle: (value: string) => void;
@@ -87,6 +88,7 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
   const {
     activeChapter,
     seriesTitle,
+    onToggleLeft,
     title,
     onChangeTitle,
     content,
@@ -141,25 +143,6 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
         <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
           <div className="sticky top-0 z-20 border-b border-slate-800 px-4 lg:px-6 py-3 flex flex-col lg:flex-row lg:justify-between items-stretch lg:items-center gap-3 bg-slate-950/95 backdrop-blur shrink-0">
             <div className="flex items-center gap-2 w-full lg:w-auto lg:flex-1 lg:min-w-[200px] text-xs sm:text-sm truncate">
-              {seriesTitle ? (
-                <span className="text-slate-400 font-medium truncate shrink-0">
-                  📖 {seriesTitle} ›
-                </span>
-              ) : (
-                <span className="text-slate-400 font-medium truncate shrink-0">
-                  📖
-                </span>
-              )}
-              <input
-                type="text"
-                value={title}
-                onChange={(e) => onChangeTitle(e.target.value)}
-                className="bg-transparent text-sm lg:text-base font-bold text-white focus:outline-none flex-1 min-w-[120px] truncate"
-                title="Tên chương"
-              />
-            </div>
-
-            <div className="hidden lg:flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0 py-1 shrink-0">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -175,8 +158,34 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
                 className="hidden"
                 onChange={onMultiFilesChange}
               />
-
-              {/* Cụm 📥 Nhập file / Nhiều file */}
+              {seriesTitle ? (
+                <button
+                  type="button"
+                  onClick={onToggleLeft}
+                  className="text-slate-400 font-medium truncate shrink-0 hover:text-amber-400 transition cursor-pointer text-left"
+                  title="Đóng/mở sidebar trái"
+                >
+                  📖 {seriesTitle} ›
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onToggleLeft}
+                  className="text-slate-400 font-medium truncate shrink-0 hover:text-amber-400 transition cursor-pointer text-left"
+                  title="Đóng/mở sidebar trái"
+                >
+                  📖
+                </button>
+              )}
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => onChangeTitle(e.target.value)}
+                className="bg-transparent text-sm lg:text-base font-bold text-white focus:outline-none flex-1 min-w-[120px] truncate"
+                title="Tên chương"
+              />
+            </div>
+          </div>
               <div className="relative" ref={group1Ref}>
                 <button
                   type="button"

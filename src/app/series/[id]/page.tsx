@@ -1626,43 +1626,43 @@ const handleSaveSeriesTitle = async () => {
           saveStatus={saveStatus}
           isOfflineSave={isOfflineSave}
           mobileToolbarActions={
-            <div className="flex flex-wrap items-center gap-1.5 py-1">
+            <div className="flex flex-col gap-1.5 py-1">
               <button
                 type="button"
                 onClick={() => {
                   if (fileInputRef.current) fileInputRef.current.click();
                 }}
-                className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 py-1 rounded-lg text-xs font-medium"
+                className="w-full text-left bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 px-2.5 py-1.5 rounded-xl text-xs font-medium transition"
               >
-                📥 Nhập file
+                📥 Nhập file / Nhiều file
               </button>
               <button
                 type="button"
                 onClick={handleNormalizeContent}
-                className="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 px-2.5 py-1 rounded-lg text-xs font-medium"
+                className="w-full text-left bg-slate-900 hover:bg-slate-800 text-amber-300 border border-slate-800 px-2.5 py-1.5 rounded-xl text-xs font-medium transition"
               >
-                🧹 Chuẩn hóa
+                ✨ Xử lý văn bản
               </button>
               <button
                 type="button"
-                onClick={() => setIsFindReplaceOpen(true)}
-                className="bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 px-2.5 py-1 rounded-lg text-xs font-medium"
+                onClick={() => setIsFontSizeMenuOpen((v) => !v)}
+                className="w-full text-left bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 px-2.5 py-1.5 rounded-xl text-xs font-medium transition"
               >
-                🔍 Tìm/Thay thế
+                Aa Cỡ chữ ({editorFontSize})
               </button>
               <button
                 type="button"
                 onClick={() => handleToggleRightTab('continue')}
-                className="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 px-2.5 py-1 rounded-lg text-xs font-medium"
+                className="w-full text-left bg-slate-900 hover:bg-slate-800 text-amber-300 border border-slate-800 px-2.5 py-1.5 rounded-xl text-xs font-medium transition"
               >
-                ⚡ AI Viết tiếp
+                ⚡ Tác vụ AI
               </button>
               <button
                 type="button"
                 onClick={() => handleToggleRightTab('codex')}
-                className="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 px-2.5 py-1 rounded-lg text-xs font-medium"
+                className="w-full text-left bg-slate-900 hover:bg-slate-800 text-amber-300 border border-slate-800 px-2.5 py-1.5 rounded-xl text-xs font-medium transition"
               >
-                📜 Codex ({s?.codexEntries?.length || 0})
+                📜 Dữ liệu truyện ({s?.codexEntries?.length || 0})
               </button>
             </div>
           }
@@ -1736,6 +1736,7 @@ const handleSaveSeriesTitle = async () => {
         <CenterEditorPanel
           activeChapter={activeCh}
           seriesTitle={s?.title}
+          onToggleLeft={() => setIsLeftOpen((v) => !v)}
           title={title}
           onChangeTitle={setTitle}
           content={content}
