@@ -1537,7 +1537,15 @@ const handleSaveSeriesTitle = async () => {
     alert('Đã chèn đoạn viết vào bản thảo! Hệ thống sẽ tự động lưu.');
   };
 
-  if (!s) return <div className="text-center py-20 text-slate-500 font-sans">Đang tải...</div>;
+  const books = s?.books || [];
+  const totalBooks = books.length;
+  const totalChapters = books.reduce(
+    (acc: number, b: any) => acc + (b.chapters?.length || 0),
+    0
+  );
+  const isSingleChapterEmpty =
+    totalBooks === 1 && totalChapters === 1 && (!content || !content.trim());
+  const showImportHint = isSingleChapterEmpty && !dismissedImportHint && !isGroup1Open;
 
   return (
     <div className="h-screen overflow-hidden flex flex-col bg-slate-50 text-slate-900 font-sans min-w-0">
@@ -1577,25 +1585,6 @@ const handleSaveSeriesTitle = async () => {
           collapsedBookIds={collapsedBookIds}
           onToggleBookCollapse={handleToggleBookCollapse}
           onReloadSeries={load}
-          fileInputRef={fileInputRef}
-          multiFileInputRef={multiFileInputRef}
-          group1Ref={group1Ref}
-          isGroup1Open={isGroup1Open}
-          onToggleGroup1={(nextState) => {
-            setIsGroup1Open(nextState);
-            if (nextState) {
-              setDismissedImportHint(true);
-              setIsGroup2Open(false);
-              setIsFontSizeMenuOpen(false);
-              setIsAiMenuOpen(false);
-              setIsStoryToolsMenuOpen(false);
-            }
-          }}
-          onCloseGroup1={() => setIsGroup1Open(false)}
-          dismissedImportHint={dismissedImportHint}
-          onDismissImportHint={() => setDismissedImportHint(true)}
-          onFileChange={handleFileChange}
-          onMultiFilesChange={handleMultiFilesChange}
           quickQuery={quickQuery}
           onChangeQuickQuery={setQuickQuery}
           searchResults={searchResults}
@@ -1679,6 +1668,25 @@ const handleSaveSeriesTitle = async () => {
           wordCount={wordCount}
           saveStatus={saveStatus}
           draftToast={null}
+          fileInputRef={fileInputRef}
+          multiFileInputRef={multiFileInputRef}
+          group1Ref={group1Ref}
+          isGroup1Open={isGroup1Open}
+          onToggleGroup1={(nextState) => {
+            setIsGroup1Open(nextState);
+            if (nextState) {
+              setDismissedImportHint(true);
+              setIsGroup2Open(false);
+              setIsFontSizeMenuOpen(false);
+              setIsAiMenuOpen(false);
+              setIsStoryToolsMenuOpen(false);
+            }
+          }}
+          onCloseGroup1={() => setIsGroup1Open(false)}
+          showImportHint={showImportHint}
+          onDismissImportHint={() => setDismissedImportHint(true)}
+          onFileChange={handleFileChange}
+          onMultiFilesChange={handleMultiFilesChange}
           group2Ref={group2Ref}
           isGroup2Open={isGroup2Open}
           onToggleGroup2={(nextState) => {

@@ -2,11 +2,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { getAiConfig, saveAiConfig, getAiUsage, resetAiUsage, AiConfig, AiUsage } from '@/lib/aiClient';
 import AiConfigModal from '@/components/AiConfigModal';
+import NewSeriesModal from '@/components/NewSeriesModal';
 
 export default function ClientHeader({ user, version, onToggleLeft }: { user: any; version?: string; onToggleLeft?: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [fsz, setFsz] = useState('18px');
   const [avatarError, setAvatarError] = useState(false);
+  const [isNewSeriesOpen, setIsNewSeriesOpen] = useState(false);
   const [isAiConfigModalOpen, setIsAiConfigModalOpen] = useState(false);
   const [isWorkspacePage, setIsWorkspacePage] = useState(false);
   const [aiConfig, setAiConfigState] = useState<AiConfig>({
@@ -127,6 +129,14 @@ export default function ClientHeader({ user, version, onToggleLeft }: { user: an
           ✍️ <span className="hidden sm:inline">My product</span><span className="sm:hidden">Workspace</span>
         </a>
         <a href="/ideas" className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 sm:px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0">
+        <button
+          type="button"
+          onClick={() => setIsNewSeriesOpen(true)}
+          className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 sm:px-3 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0 shadow-2xs"
+          title="Tạo bộ truyện mới"
+        >
+          + <span className="hidden md:inline">Tạo truyện mới</span><span className="md:hidden">Tạo truyện</span>
+        </button>
           🌱 <span className="hidden md:inline">Hạt giống ý tưởng</span><span className="md:hidden">Ý tưởng</span>
         </a>
       </div>
@@ -229,6 +239,10 @@ export default function ClientHeader({ user, version, onToggleLeft }: { user: an
             </div>
           )}
         </div>
+      <NewSeriesModal
+        isOpen={isNewSeriesOpen}
+        onClose={() => setIsNewSeriesOpen(false)}
+      />
       </div>
       <AiConfigModal
         isOpen={isAiConfigModalOpen}
