@@ -84,6 +84,10 @@ export interface RightSidebarPanelProps {
   aiRateWarning?: boolean;
   aiQuotaError?: string | null;
   onClearAiQuotaError?: () => void;
+
+  // Codex spoiler level update
+  onCodexUpdated?: (updatedEntry: any) => void;
+  onRefreshCodex?: () => void;
 }
 
 export default function RightSidebarPanel(props: RightSidebarPanelProps) {
@@ -149,7 +153,41 @@ export default function RightSidebarPanel(props: RightSidebarPanelProps) {
     aiRateWarning,
     aiQuotaError,
     onClearAiQuotaError,
+    onCodexUpdated,
+    onRefreshCodex,
   } = props;
+
+  const [savingSpoilerId, setSavingSpoilerId] = useState<string | null>(null);
+
+  const handleSpoilerLevelChange = async (entry: any, nextLevel: string) => {
+    const prevLevel = entry.spoilerLevel || 'AUTHOR_ONLY';
+    if (prevLevel === nextLevel) return;
+
+    setSavingSpoilerId(entry.id);
+    // Optimistic update if series/codex entries are mutable or via callback
+    try {
+      const res = await fetch('/api/codex', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: entry.id, spoilerLevel: nextLevel }),
+      });
+      if (!res.ok) {
+        throw new Error('Failed to update spoilerLevel');
+      }
+      const updated = await res.json();
+      if (onCodexUpdated) {
+        onCodexUpdated(updated);
+      }
+      if (onRefreshCodex) {
+        onRefreshCodex();
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Không thể cập nhật spoiler level!');
+    } finally {
+      setSavingSpoilerId(null);
+    }
+  };
 
   const codexEntries = series?.codexEntries || series?.codex || [];
 
@@ -609,7 +647,18 @@ export default function RightSidebarPanel(props: RightSidebarPanelProps) {
                         <span className="text-[10px] uppercase font-bold bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-full">
                           {c.category}
                         </span>
-                        <div className="flex gap-2">
+                        <div className="flex items-center gap-2">
+                          <select
+                            value={c.spoilerLevel || 'AUTHOR_ONLY'}
+                            onChange={(e) => handleSpoilerLevelChange(c, e.target.value)}
+                            disabled={savingSpoilerId === c.id}
+                            className="bg-slate-900 border border-slate-700 text-slate-200 text-[10px] rounded px-1.5 py-0.5 focus:outline-none focus:border-amber-500 disabled:opacity-50"
+                            title="Chọn mức độ spoiler"
+                          >
+                            <option value="AUTHOR_ONLY">AUTHOR_ONLY</option>
+                            <option value="FORESHADOW">FORESHADOW</option>
+                            <option value="REVEALED">REVEALED</option>
+                          </select>
                           <button
                             type="button"
                             onClick={() => onEditCodex(c)}
