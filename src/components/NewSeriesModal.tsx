@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { createPortal } from 'react-dom';
 
 interface NewSeriesModalProps {
   isOpen: boolean;
@@ -12,6 +13,11 @@ export default function NewSeriesModal({ isOpen, onClose }: NewSeriesModalProps)
   const [desc, setDesc] = React.useState('');
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   React.useEffect(() => {
     if (isOpen) {
@@ -22,11 +28,11 @@ export default function NewSeriesModal({ isOpen, onClose }: NewSeriesModalProps)
     }
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 bg-[#060913]/80 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md p-5 space-y-4 animate-fadeIn text-slate-100">
+  return createPortal(
+    <div className="fixed inset-0 z-[100] bg-[#060913]/80 backdrop-blur-sm flex overflow-y-auto items-start sm:items-center justify-center p-4 py-12">
+      <div className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md p-5 space-y-4 animate-fadeIn text-slate-100 max-h-[90vh] overflow-y-auto my-auto">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-amber-400">✨ Tạo bộ truyện mới</h3>
           <button
@@ -151,6 +157,7 @@ export default function NewSeriesModal({ isOpen, onClose }: NewSeriesModalProps)
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
