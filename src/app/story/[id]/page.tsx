@@ -114,7 +114,7 @@ export default function PublicStoryOverviewPage() {
             {firstChapterId && (
               <div className="ml-auto">
                 <Link
-                  href={`/read/${firstChapterId}`}
+                  href={`/read/${series.id}?chapter=${firstChapterId}`}
                   className="bg-amber-600 hover:bg-amber-500 text-slate-950 font-extrabold px-6 py-3 rounded-2xl text-sm transition shadow-lg flex items-center gap-2"
                 >
                   <span>⚡</span>
@@ -151,7 +151,7 @@ export default function PublicStoryOverviewPage() {
                       {book.chapters.map((ch: any) => (
                         <Link
                           key={ch.id}
-                          href={`/read/${ch.id}`}
+                          href={`/read/${series.id}?chapter=${ch.id}`}
                           className="bg-slate-950 border border-slate-800/80 hover:border-amber-500/50 hover:bg-slate-800/60 p-3 rounded-xl transition flex items-center justify-between gap-3 group"
                         >
                           <div className="min-w-0">
@@ -170,6 +170,40 @@ export default function PublicStoryOverviewPage() {
             </div>
           )}
         </div>
+
+        {series.codexEntries && series.codexEntries.length > 0 && (
+          <div className="space-y-6">
+            <h2 className="text-xl font-bold text-white flex items-center gap-2">
+              <span>🗂️</span>
+              <span>Codex công khai</span>
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {series.codexEntries.map((entry: any) => (
+                <div key={entry.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
+                  <div className="flex items-center gap-3">
+                    {entry.avatarUrl ? (
+                      <img src={entry.avatarUrl} alt={entry.name} className="w-12 h-12 rounded-xl object-cover border border-slate-700" />
+                    ) : (
+                      <div className="w-12 h-12 rounded-xl bg-slate-800 flex items-center justify-center text-lg text-slate-500">📜</div>
+                    )}
+                    <div>
+                      <span className="text-[10px] uppercase tracking-wider bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-md font-semibold">
+                        {entry.category}
+                      </span>
+                      <h3 className="text-sm font-bold text-white mt-1">{entry.name}</h3>
+                      {entry.aliases && <p className="text-xs text-slate-400">Bi danh: {entry.aliases}</p>}
+                    </div>
+                  </div>
+                  {entry.isRevealed && entry.description && (
+                    <p className="text-xs text-slate-300 pt-2 border-t border-slate-800 leading-relaxed">
+                      {entry.description}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );

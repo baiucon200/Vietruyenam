@@ -88,13 +88,8 @@ export async function GET(
           name: entry.name,
           aliases: entry.aliases,
           description: entry.spoilerLevel === 'REVEALED' ? entry.description : null,
-          publicClues: entry.publicClues,
-          pronounsRule: entry.pronounsRule,
-          statusNote: entry.statusNote,
           avatarUrl: entry.avatarUrl,
-          anomalyCode: entry.anomalyCode,
-          anchorChapters: entry.anchorChapters,
-          spoilerLevel: entry.spoilerLevel,
+          isRevealed: entry.spoilerLevel === 'REVEALED',
         };
       }),
     };
