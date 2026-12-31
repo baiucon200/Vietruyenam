@@ -1177,18 +1177,48 @@ const handleSaveSeriesTitle = async () => {
 
       const reader = res.body?.getReader();
       const decoder = new TextDecoder();
+      let sseBuffer = '';
       let accumulated = '';
+
+      const consumeSseLine = (rawLine: string) => {
+        const line = rawLine.trim();
+        if (!line) return;
+        if (line.startsWith('data:')) {
+          const payload = line.slice(5).trim();
+          if (!payload || payload === '[DONE]') return;
+          try {
+            const parsed = JSON.parse(payload);
+            if (typeof parsed?.text === 'string') {
+              accumulated += parsed.text;
+            }
+          } catch {
+            // Bỏ qua chunk JSON chưa đủ dòng
+          }
+          return;
+        }
+        // Fallback nếu server trả plain text không có prefix data:
+        accumulated += rawLine + '\n';
+      };
 
       if (reader) {
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
-          accumulated += decoder.decode(value, { stream: true });
+          sseBuffer += decoder.decode(value, { stream: true });
+          const lines = sseBuffer.split('\n');
+          sseBuffer = lines.pop() ?? '';
+          for (const line of lines) {
+            consumeSseLine(line);
+          }
           setChapterSummary(accumulated);
           if (summaryScrollRef.current) {
             summaryScrollRef.current.scrollTop = summaryScrollRef.current.scrollHeight;
           }
         }
+      }
+
+      if (sseBuffer.trim()) {
+        consumeSseLine(sseBuffer);
       }
 
       const finalSummary = accumulated.trim();
