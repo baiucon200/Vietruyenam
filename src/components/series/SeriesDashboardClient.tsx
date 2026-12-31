@@ -1,0 +1,261 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import NewSeriesModal from '@/components/NewSeriesModal';
+
+export default function SeriesDashboardClient() {
+  const [tab, setTab] = useState<'all' | 'mine'>('all');
+  const [allSeries, setAllSeries] = useState<any[]>([]);
+  const [mySeries, setMySeries] = useState<any[]>([]);
+  const [loadingAll, setLoadingAll] = useState(false);
+  const [loadingMine, setLoadingMine] = useState(false);
+  const [mineError, setMineError] = useState<string | null>(null);
+  const [isNewModalOpen, setIsNewModalOpen] = useState(false);
+
+  const fetchAll = async () => {
+    setLoadingAll(true);
+    try {
+      const res = await fetch('/api/series?scope=all');
+      if (res.ok) {
+        const data = await res.json();
+        setAllSeries(Array.isArray(data) ? data : []);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoadingAll(false);
+    }
+  };
+
+  const fetchMine = async () => {
+    setLoadingMine(true);
+    setMineError(null);
+    try {
+      const res = await fetch('/api/series?scope=mine');
+      if (res.status === 401) {
+        setMineError('UNAUTHENTICATED');
+        setMySeries([]);
+      } else if (res.ok) {
+        const data = await res.json();
+        setMySeries(Array.isArray(data) ? data : []);
+      } else {
+        setMySeries([]);
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+      <header className="border-b border-slate-800 bg-slate-900/60 backdrop-blur sticky top-0 z-30 px-6 py-4 flex items-center justify-between">
+        <div className="flex items-center gap-6">
+          <Link href="/" className="text-xl font-black bg-gradient-to-r from-amber-400 to-orange-500 bg-clip-text text-transparent">
+            Vietruyenam
+          </Link>
+          <nav className="flex items-center gap-2 bg-slate-800/60 p-1 rounded-xl border border-slate-700/50">
+            <button
+              type="button"
+              onClick={() => setTab('all')}
+              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
+                tab === 'all'
+                  ? 'bg-amber-500 text-slate-950 shadow'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              All product
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTab('mine');
+                if (mineError === 'UNAUTHENTICATED') {
+                  fetchMine();
+                }
+              }}
+              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
+                tab === 'mine'
+                  ? 'bg-amber-500 text-slate-950 shadow'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              My product
+            </button>
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setIsNewModalOpen(true)}
+            className="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition shadow flex items-center gap-1.5"
+          >
+            <span>+ Tạo truyện mới</span>
+          </button>
+        </div>
+      </header>
+
+      <main className="flex-1 max-w-7xl w-full mx-auto p-6 md:p-10 space-y-6">
+        {tab === 'all' && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-2xl font-black text-white">Tất cả truyện công khai</h1>
+                <p className="text-xs text-slate-400 mt-1">Khám phá các tác phẩm nổi bật từ cộng đồng tác giả.</p>
+              </div>
+              <button
+                type="button"
+                onClick={fetchAll}
+                className="text-xs text-amber-400 hover:underline font-semibold"
+              >
+                Làm mới
+              </button>
+            </div>
+
+            {loadingAll ? (
+              <div className="text-center py-20 text-slate-500 text-sm">Đang tải danh sách truyện...</div>
+            ) : allSeries.length === 0 ? (
+              <div className="text-center py-20 bg-slate-900/40 border border-slate-800 rounded-2xl p-8 space-y-3">
+                <p className="text-slate-400 text-sm">Chưa có bộ truyện công khai nào.</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {allSeries.map((s) => (
+                  <Link
+                    key={s.id}
+                    href={`/story/${s.id}`}
+                    className="group bg-slate-900/80 border border-slate-800 hover:border-amber-500/50 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-sm hover:shadow-md transition"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <h2 className="text-base font-bold text-slate-100 group-hover:text-amber-400 transition line-clamp-1">
+                          {s.title}
+                        </h2>
+                        <span className="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-md font-medium shrink-0">
+                          {s._count?.books || 0} tập
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                        {s.description || 'Chưa có mô tả ngắn cho bộ truyện này.'}
+                      </p>
+                    </div>
+                    <div className="flex items-center justify-between pt-3 border-t border-slate-800/80 text-[11px] text-slate-500">
+                      <span>Cập nhật: {new Date(s.updatedAt).toLocaleDateString('vi-VN')}</span>
+                      <span className="text-amber-400 font-semibold group-hover:underline">Đọc ngay &rarr;</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+      }
+    } catch (err) {
+      console.error(err);
+      setMySeries([]);
+    } finally {
+        {tab === 'mine' && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-2xl font-black text-white">Truyện của tôi</h1>
+                <p className="text-xs text-slate-400 mt-1">Quản lý và sáng tác các bộ truyện cá nhân của bạn.</p>
+              </div>
+              <button
+                type="button"
+                onClick={fetchMine}
+                className="text-xs text-amber-400 hover:underline font-semibold"
+              >
+                Làm mới
+              </button>
+            </div>
+
+            {loadingMine ? (
+              <div className="text-center py-20 text-slate-500 text-sm">Đang tải truyện của bạn...</div>
+            ) : mineError === 'UNAUTHENTICATED' ? (
+              <div className="text-center py-20 bg-slate-900/40 border border-slate-800 rounded-2xl p-8 space-y-4">
+                <p className="text-slate-300 text-sm font-medium">Bạn chưa đăng nhập hoặc phiên làm việc đã hết hạn.</p>
+                <div>
+                  <a
+                    href="/api/auth/login"
+                    className="inline-block bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-5 py-2.5 rounded-xl transition shadow"
+                  >
+                    Đăng nhập ngay
+                  </a>
+                </div>
+              </div>
+            ) : mySeries.length === 0 ? (
+              <div className="text-center py-20 bg-slate-900/40 border border-slate-800 rounded-2xl p-8 space-y-4">
+                <p className="text-slate-400 text-sm">Bạn chưa có bộ truyện nào.</p>
+                <button
+                  type="button"
+                  onClick={() => setIsNewModalOpen(true)}
+                  className="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition shadow inline-block"
+                >
+                  Tạo truyện ngay
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {mySeries.map((s) => (
+                  <div
+                    key={s.id}
+                    className="group bg-slate-900/80 border border-slate-800 hover:border-slate-700 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-sm transition"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <Link
+                          href={`/series/${s.id}`}
+                          className="text-base font-bold text-slate-100 hover:text-amber-400 transition line-clamp-1"
+                        >
+                          {s.title}
+                        </Link>
+                        {s.isPublic ? (
+                          <span className="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-md font-semibold shrink-0">
+                            Công khai
+                          </span>
+                        ) : (
+                          <span className="text-[10px] bg-slate-800 text-slate-400 border border-slate-700 px-2 py-0.5 rounded-md font-semibold shrink-0">
+                            Bản nháp
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                        {s.description || 'Chưa có mô tả ngắn cho bộ truyện này.'}
+                      </p>
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                      <Link
+                        href={`/series/${s.id}`}
+                        className="text-amber-400 hover:underline font-bold flex items-center gap-1"
+                      >
+                        Vào viết &rarr;
+                      </Link>
+                      {s.isPublic && (
+                        <Link
+                          href={`/story/${s.id}`}
+                          target="_blank"
+                          className="text-slate-400 hover:text-slate-200 text-[11px] underline"
+                        >
+                          Xem công khai
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </main>
+
+      <NewSeriesModal isOpen={isNewModalOpen} onClose={() => setIsNewModalOpen(false)} />
+    </div>
+  );
+}
+
+      setLoadingMine(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAll();
+    fetchMine();
+  }, []);

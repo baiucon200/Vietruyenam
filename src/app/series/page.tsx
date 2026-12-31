@@ -1,13 +1,6 @@
-import { redirect } from 'next/navigation';
-import { getServerSession } from '@/lib/auth';
-import { ensureDefaultSeries } from '@/lib/defaultSeries';
+import SeriesDashboardClient from '@/components/series/SeriesDashboardClient';
 
-export default async function SeriesIndexPage() {
-  const session = await getServerSession();
-  if (!session) {
-    redirect('/api/auth/login');
-  }
-
-  const series = await ensureDefaultSeries(session.userId);
-  redirect(`/series/${series.id}`);
+export default function SeriesIndexPage() {
+  return <SeriesDashboardClient />;
 }
+

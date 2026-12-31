@@ -17,18 +17,32 @@ export async function GET(request: Request) {
       }
     }
 
-    const whereCondition = scope === 'all'
-      ? { isPublic: true }
-      : { userId: session!.userId };
+    if (scope === 'all') {
+      const seriesList = await prisma.series.findMany({
+        where: { isPublic: true },
+        orderBy: { updatedAt: 'desc' },
+        select: {
+          id: true,
+          title: true,
+          description: true,
+          isPublic: true,
+          updatedAt: true,
+          _count: {
+            select: { books: true },
+          },
+        },
+      });
+      return NextResponse.json(seriesList);
+    }
 
     const seriesList = await prisma.series.findMany({
-      where: whereCondition,
+      where: { userId: session!.userId },
       orderBy: { updatedAt: 'desc' },
       include: {
         _count: {
           select: { books: true, codexEntries: true },
         },
-        books: scope === 'all' ? false : {
+        books: {
           include: {
             chapters: {
               orderBy: { updatedAt: 'desc' },
@@ -44,6 +58,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Lỗi khi tải danh sách series' }, { status: 500 });
   }
 }
+
 
 export async function POST(request: Request) {
   try {
@@ -130,6 +145,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Lỗi khi tạo series' }, { status: 500 });
   }
 }
+
 
 
 
