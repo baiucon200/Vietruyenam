@@ -41,6 +41,8 @@ export function useAutoSaveDraft({
   activeChIdRef.current = activeCh?.id || null;
 
   const saveSeqRef = useRef<number>(0);
+  const lastSavedSnapshotRef = useRef<{ id: string; title: string; content: string } | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   const activeChRef = useRef(activeCh);
   activeChRef.current = activeCh;
@@ -76,6 +78,21 @@ export function useAutoSaveDraft({
 
   const performSaveChapter = useCallback(async (chId: string, chTitle: string, chContent: string) => {
     if (!chId) return;
+    if (
+      lastSavedSnapshotRef.current &&
+      lastSavedSnapshotRef.current.id === chId &&
+      lastSavedSnapshotRef.current.title === chTitle &&
+      lastSavedSnapshotRef.current.content === chContent
+    ) {
+      return;
+    }
+
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     const seq = ++saveSeqRef.current;
     setSaveStatus('Đang lưu...');
     try {
@@ -83,11 +100,13 @@ export function useAutoSaveDraft({
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: chId, title: chTitle, content: chContent }),
+        signal: controller.signal,
       });
       if (activeChIdRef.current !== chId || seq !== saveSeqRef.current) {
         return;
       }
       if (res.ok) {
+        lastSavedSnapshotRef.current = { id: chId, title: chTitle, content: chContent };
         setSaveStatus('Đã lưu');
         clearDraftBackup(chId);
         const currentWordCount = chContent.trim() ? chContent.trim().split(/\s+/).length : 0;
@@ -99,7 +118,8 @@ export function useAutoSaveDraft({
       } else {
         throw new Error('API save failed');
       }
-    } catch (err) {
+    } catch (err: any) {
+      if (err?.name === 'AbortError') return;
       if (activeChIdRef.current !== chId || seq !== saveSeqRef.current) {
         return;
       }
@@ -139,7 +159,7 @@ export function useAutoSaveDraft({
       performSaveChapter(currentActiveCh.id, titleRef.current, contentRef.current);
     }, 1500);
     return () => { if (timer.current) clearTimeout(timer.current); };
-  }, [title, content, performSaveChapter, setSaveStatus]);
+  }, [title, content, activeCh?.id, performSaveChapter, setSaveStatus]);
 
   // Cleanup toastTimerRef and debounce timers on unmount
   useEffect(() => {
@@ -147,6 +167,7 @@ export function useAutoSaveDraft({
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
       if (timer.current) clearTimeout(timer.current);
       if (draftDebounceTimer.current) clearTimeout(draftDebounceTimer.current);
+      if (abortControllerRef.current) abortControllerRef.current.abort();
     };
   }, []);
 

@@ -165,24 +165,31 @@ export async function PUT(request: Request) {
     });
 
     try {
-      await prisma.writingActivity.create({
-        data: {
-          userId: session.userId,
-          seriesId: chapterRecord?.book?.seriesId,
-          bookId: chapterRecord?.bookId,
-          chapterId: chapter.id,
-          kind: 'CHAPTER',
-          action: 'SAVED',
-          label: chapter.title,
-        },
-      });
+      if (title !== undefined || content !== undefined) {
+        await prisma.writingActivity.create({
+          data: {
+            userId: session.userId,
+            seriesId: chapterRecord?.book?.seriesId,
+            bookId: chapterRecord?.bookId,
+            chapterId: chapter.id,
+            kind: 'CHAPTER',
+            action: 'SAVED',
+            label: chapter.title,
+          },
+        });
+      }
     } catch (logErr) {
       console.error('Error logging activity:', logErr);
     }
 
     return NextResponse.json(chapter);
-  } catch (error) {
-    console.error('Error updating chapter:', error);
+  } catch (error: any) {
+    console.error('Error updating chapter:', {
+      code: error?.code,
+      message: error?.message,
+      stack: error?.stack,
+      error,
+    });
     return NextResponse.json({ error: 'Lỗi khi cập nhật chương' }, { status: 500 });
   }
 }

@@ -115,7 +115,8 @@ export default function ClientHeader({ user, version, onToggleLeft }: { user: an
 
   const hasConfigured = aiConfig.provider === 'openai' ? !!aiConfig.openaiKey.trim() && !!aiConfig.openaiModel.trim() : !!aiConfig.geminiKey.trim();
   return (
-    <header className="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-50 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between shadow-xs">
+    <>
+      <header className="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-50 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between shadow-xs">
       <div className="flex items-center gap-2 shrink-0">
         {showToggle && (
           <button
@@ -263,5 +264,6 @@ export default function ClientHeader({ user, version, onToggleLeft }: { user: an
       isOpen={isNewSeriesOpen}
       onClose={() => setIsNewSeriesOpen(false)}
     />
+    </>
   );
 }
