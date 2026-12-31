@@ -29,8 +29,10 @@ export interface SeriesFlattenedChapter {
 interface AnchorTimelineViewProps {
   series: any;
   anchorEvents?: AnchorEventItem[];
+  seriesId?: string;
   activeChapterId?: string | null;
   onSelectChapter: (chapterId: string) => void | Promise<void>;
+  onReloadSeries?: () => void | Promise<void>;
 }
 
 const ENTRY_TYPE_LABELS: Record<EntryTypeFilter, { label: string; badgeColor: string }> = {
@@ -44,12 +46,63 @@ const ENTRY_TYPE_LABELS: Record<EntryTypeFilter, { label: string; badgeColor: st
 export default function AnchorTimelineView({
   series,
   anchorEvents = [],
+  seriesId,
   activeChapterId,
   onSelectChapter,
+  onReloadSeries,
 }: AnchorTimelineViewProps) {
   const [activeFilter, setActiveFilter] = useState<EntryTypeFilter>('ALL');
   const [searchTerm, setSearchTerm] = useState('');
   const [expandedAnchors, setExpandedAnchors] = useState<Record<string, boolean>>({});
+
+  // Quick create anchor form state
+  const [isCreatingAnchor, setIsCreatingAnchor] = useState(false);
+  const [newTitle, setNewTitle] = useState('');
+  const [newCode, setNewCode] = useState('');
+  const [newSummary, setNewSummary] = useState('');
+  const [isSubmittingAnchor, setIsSubmittingAnchor] = useState(false);
+  const [anchorError, setAnchorError] = useState<string | null>(null);
+
+  const resolvedSeriesId = seriesId || series?.id;
+
+  const handleCreateAnchor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTitle.trim() || !resolvedSeriesId) return;
+    setIsSubmittingAnchor(true);
+    setAnchorError(null);
+
+    try {
+      const res = await fetch(`/api/series/${resolvedSeriesId}/anchor-events`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: newTitle.trim(),
+          code: newCode.trim() || undefined,
+          summary: newSummary.trim() || undefined,
+          orderIndex: anchorEvents.length,
+        }),
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error || `Lỗi khi tạo mốc neo (HTTP ${res.status})`);
+      }
+
+      setNewTitle('');
+      setNewCode('');
+      setNewSummary('');
+      setIsCreatingAnchor(false);
+
+      if (onReloadSeries) {
+        await onReloadSeries();
+      }
+    } catch (err: any) {
+      console.error(err);
+      setAnchorError(err.message || 'Không thể tạo mốc neo');
+    } finally {
+      setIsSubmittingAnchor(false);
+    }
+  };
 
   const flattenedChapters = useMemo(() => {
     const list: SeriesFlattenedChapter[] = [];
@@ -200,31 +253,128 @@ export default function AnchorTimelineView({
           )}
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2 bg-slate-900/50 border border-slate-800/50 p-2.5 rounded-xl">
-        <span className="text-xs font-semibold text-slate-400 mr-1">Bộ lọc:</span>
-        {(['ALL', 'CANON_CORE', 'SPINOFF', 'FAN_ACT', 'DOSSIER'] as EntryTypeFilter[]).map((filterKey) => {
-          const meta = ENTRY_TYPE_LABELS[filterKey];
-          const isActive = activeFilter === filterKey;
-          const count = counts[filterKey];
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900/50 border border-slate-800/50 p-2.5 rounded-xl">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold text-slate-400 mr-1">Bộ lọc:</span>
+          {(['ALL', 'CANON_CORE', 'SPINOFF', 'FAN_ACT', 'DOSSIER'] as EntryTypeFilter[]).map((filterKey) => {
+            const meta = ENTRY_TYPE_LABELS[filterKey];
+            const isActive = activeFilter === filterKey;
+            const count = counts[filterKey];
 
-          return (
-            <button
-              key={filterKey}
-              onClick={() => setActiveFilter(filterKey)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition ${
-                isActive
-                  ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md font-semibold'
-                  : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:bg-slate-800 hover:text-white'
-              }`}
-            >
-              <span>{meta.label}</span>
-              <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${isActive ? 'bg-slate-950/20 text-slate-950 font-bold' : 'bg-slate-800 text-slate-300'}`}>
-                {count}
-              </span>
-            </button>
-          );
-        })}
+            return (
+              <button
+                key={filterKey}
+                onClick={() => setActiveFilter(filterKey)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition ${
+                  isActive
+                    ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md font-semibold'
+                    : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:bg-slate-800 hover:text-white'
+                }`}
+              >
+                <span>{meta.label}</span>
+                <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${isActive ? 'bg-slate-950/20 text-slate-950 font-bold' : 'bg-slate-800 text-slate-300'}`}>
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {!isCreatingAnchor && (
+          <button
+            type="button"
+            onClick={() => {
+              setIsCreatingAnchor(true);
+              setAnchorError(null);
+            }}
+            className="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 shadow shrink-0"
+          >
+            <span>+ Thêm mốc neo</span>
+          </button>
+        )}
       </div>
+
+      {isCreatingAnchor && (
+        <form
+          onSubmit={handleCreateAnchor}
+          className="bg-slate-900/90 border border-amber-500/40 rounded-2xl p-4 space-y-3 shadow-xl animate-fadeIn"
+        >
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-bold text-amber-300 uppercase flex items-center gap-1.5">
+              <span>📌</span> Thêm mốc neo mới
+            </h3>
+            <button
+              type="button"
+              onClick={() => {
+                setIsCreatingAnchor(false);
+                setAnchorError(null);
+              }}
+              className="text-slate-400 hover:text-white text-xs font-bold px-1.5 py-0.5 rounded"
+              title="Hủy"
+            >
+              &times;
+            </button>
+          </div>
+
+          {anchorError && (
+            <div className="bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs px-3 py-2 rounded-xl">
+              {anchorError}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div className="sm:col-span-2">
+              <input
+                type="text"
+                placeholder="Tiêu đề / Tên mốc neo *"
+                value={newTitle}
+                onChange={(e) => setNewTitle(e.target.value)}
+                className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+                autoFocus
+              />
+            </div>
+            <div>
+              <input
+                type="text"
+                placeholder="Nhãn / Mã (ví dụ: M1, Act I)"
+                value={newCode}
+                onChange={(e) => setNewCode(e.target.value)}
+                className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500"
+              />
+            </div>
+          </div>
+
+          <textarea
+            placeholder="Ghi chú ngắn / Tóm tắt mốc neo (tùy chọn)..."
+            value={newSummary}
+            onChange={(e) => setNewSummary(e.target.value)}
+            rows={2}
+            className="w-full bg-slate-950 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 resize-none"
+          />
+
+          <div className="flex items-center justify-end gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                setIsCreatingAnchor(false);
+                setAnchorError(null);
+              }}
+              disabled={isSubmittingAnchor}
+              className="bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold px-3 py-1.5 rounded-xl text-xs transition border border-slate-700 disabled:opacity-50"
+            >
+              Hủy
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmittingAnchor || !newTitle.trim()}
+              className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-1.5 rounded-xl text-xs transition shadow disabled:opacity-50 flex items-center gap-1.5"
+            >
+              {isSubmittingAnchor ? '⏳ Đang lưu...' : 'Lưu'}
+            </button>
+          </div>
+        </form>
+      )}
+
       <div className="space-y-4 pb-12">
         {sortedAnchorEvents.length === 0 && flattenedChapters.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center bg-slate-900/40 border border-dashed border-slate-800 rounded-2xl">
@@ -234,7 +384,7 @@ export default function AnchorTimelineView({
           </div>
         ) : (
           <div className="space-y-4">
-            <p className="text-xs text-slate-400">Danh sách mốc neo và sự kiện</p>
+            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Danh sách mốc neo và sự kiện</p>
           </div>
         )}
       </div>
