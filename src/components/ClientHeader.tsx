@@ -205,37 +205,37 @@ export default function ClientHeader({
   return (
     <>
       <header
-        className={`border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-50 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3 shadow-xs transition-transform duration-200 will-change-transform ${
+        className={`border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-50 max-w-full overflow-x-clip px-2.5 sm:px-6 py-2.5 sm:py-3.5 flex flex-wrap md:flex-nowrap items-center justify-between gap-2 sm:gap-3 shadow-xs transition-transform duration-200 will-change-transform ${
           headerHidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'
         }`}
       >
-        <div className="flex items-center gap-2 min-w-0 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
           {showToggle && (
             <button
               type="button"
               onClick={handleToggle}
               aria-label="Mở/đóng cây thư mục"
               title="Mở/đóng cây thư mục"
-              className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 p-2 rounded-xl border border-slate-200 transition flex items-center justify-center shrink-0 shadow-2xs"
+              className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 p-1.5 sm:p-2 rounded-xl border border-slate-200 transition flex items-center justify-center shrink-0 shadow-2xs"
             >
               ☰
             </button>
           )}
           <a
             href="/"
-            className="flex items-center gap-2 font-extrabold text-amber-600 text-xl sm:text-2xl shrink-0"
+            className="flex items-center gap-1.5 sm:gap-2 font-extrabold text-amber-600 text-lg sm:text-2xl shrink-0"
           >
             <img
               src="/images/logo-vietruyenam.png"
               alt="Vietruyenam"
-              className="w-7 h-7 rounded-lg object-cover"
+              className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg object-cover shrink-0"
             />
-            <span>Vietruyenam</span>
+            <span className="truncate max-w-[118px] sm:max-w-none">Vietruyenam</span>
           </a>
         </div>
 
         {hasChapterContext && (
-          <div className="hidden md:flex items-center gap-1.5 min-w-0 flex-1 max-w-xl px-3 py-1.5 rounded-xl bg-slate-100/90 border border-slate-200/80 text-xs sm:text-sm">
+          <div className="order-3 md:order-none w-full md:w-auto flex items-center gap-1.5 min-w-0 md:flex-1 max-w-full md:max-w-xl px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-slate-100/90 border border-slate-200/80 text-xs sm:text-sm">
             <button
               type="button"
               onClick={handleToggle}
@@ -243,7 +243,9 @@ export default function ClientHeader({
               title="Đóng/mở cây thư mục"
             >
               <span>📖</span>
-              {seriesTitle ? <span className="truncate max-w-[180px]">{seriesTitle}</span> : null}
+              {seriesTitle ? (
+                <span className="truncate max-w-[105px] sm:max-w-[180px]">{seriesTitle}</span>
+              ) : null}
               {seriesTitle && typeof chapterTitle === 'string' ? (
                 <span className="text-slate-400">›</span>
               ) : null}
@@ -253,7 +255,7 @@ export default function ClientHeader({
                 type="text"
                 value={chapterTitle}
                 onChange={(e) => onChangeChapterTitle(e.target.value)}
-                className="bg-transparent text-xs sm:text-sm font-bold text-slate-900 focus:outline-none flex-1 min-w-[100px] truncate"
+                className="bg-transparent text-xs sm:text-sm font-bold text-slate-900 focus:outline-none flex-1 min-w-[72px] truncate"
                 title="Tên chương"
                 placeholder="Tên chương..."
               />
@@ -265,11 +267,11 @@ export default function ClientHeader({
           </div>
         )}
 
-        <div className="flex items-center gap-1.5 sm:gap-2.5 text-xs shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 text-xs shrink-0">
           <div className="relative group">
             <a
               href="/series?tab=mine"
-              className="bg-amber-600 hover:bg-amber-500 text-white px-2.5 sm:px-3 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0 shadow-2xs"
+              className="bg-amber-600 hover:bg-amber-500 text-white px-2 sm:px-3 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0 shadow-2xs"
             >
               ✍️ <span className="hidden sm:inline">My product</span>
               <span className="sm:hidden">Workspace</span>
@@ -291,20 +293,19 @@ export default function ClientHeader({
 
           <a
             href="/ideas"
-            className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 sm:px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0"
+            className="hidden sm:flex bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 sm:px-2.5 py-1.5 rounded-xl font-bold transition items-center gap-1 shrink-0"
           >
             🌱 <span className="hidden md:inline">Hạt giống ý tưởng</span>
             <span className="md:hidden">Ý tưởng</span>
           </a>
-        </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2.5 text-xs shrink-0">
           <a
             href="/upgrade"
-            className="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2 sm:px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0"
+            className="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-1.5 sm:px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0"
+            title="Nâng cấp PRO"
           >
-            👑 <span className="hidden sm:inline">Nâng cấp PRO</span>
-            <span className="md:hidden">PRO</span>
+            👑 <span className="hidden md:inline">Nâng cấp PRO</span>
+            <span className="hidden sm:inline md:hidden">PRO</span>
           </a>
 
           {/* Khối thống nhất Nút Tài khoản & Cài đặt AI */}
@@ -312,10 +313,10 @@ export default function ClientHeader({
             <button
               type="button"
               onClick={handleToggleMenu}
-              className="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 px-2.5 sm:px-3 py-1.5 rounded-xl font-semibold text-slate-700 transition border border-slate-200/80 shadow-2xs"
+              className="flex items-center gap-1.5 sm:gap-2 bg-slate-100 hover:bg-slate-200 px-2 sm:px-3 py-1.5 rounded-xl font-semibold text-slate-700 transition border border-slate-200/80 shadow-2xs"
               title="Tài khoản & Cài đặt AI"
             >
-              <div className="relative flex items-center">
+              <div className="relative flex items-center shrink-0">
                 {user ? (
                   <div className="w-6 h-6 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-xs">
                     {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
@@ -332,14 +333,14 @@ export default function ClientHeader({
                   title={hasConfigured ? 'AI đã cấu hình' : 'AI chưa cấu hình'}
                 />
               </div>
-              <span className="truncate max-w-[90px] sm:max-w-[130px] font-bold">
+              <span className="hidden sm:inline truncate max-w-[90px] sm:max-w-[130px] font-bold">
                 {user ? user.name : 'Tài khoản & AI'}
               </span>
               <span className="text-slate-400 text-[10px]">&or;</span>
             </button>
 
             {menuOpen && (
-              <div className="absolute right-0 mt-2 w-76 sm:w-84 bg-white border border-slate-200 rounded-2xl p-4 space-y-4 shadow-2xl z-50 text-xs text-slate-800">
+              <div className="absolute right-0 mt-2 w-72 sm:w-84 bg-white border border-slate-200 rounded-2xl p-4 space-y-4 shadow-2xl z-50 text-xs text-slate-800">
                 <div className="flex justify-between items-center font-bold border-b pb-2.5">
                   <span className="text-sm text-slate-900">Tài khoản & Cài đặt AI</span>
                   <button
@@ -354,22 +355,22 @@ export default function ClientHeader({
                 {/* Phần thông tin tài khoản */}
                 {user ? (
                   <div className="space-y-2 bg-slate-50/80 p-3 rounded-xl border border-slate-100">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <div className="font-bold text-slate-900 text-sm">{user.name}</div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="font-bold text-slate-900 text-sm truncate">{user.name}</div>
                         <div className="text-slate-500 truncate text-[11px]">{user.email || ''}</div>
                       </div>
                       <a
                         href="/api/auth/logout"
-                        className="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2.5 py-1 rounded-lg font-bold text-[11px] transition"
+                        className="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2.5 py-1 rounded-lg font-bold text-[11px] transition shrink-0"
                       >
                         Đăng xuất
                       </a>
                     </div>
                   </div>
                 ) : (
-                  <div className="bg-amber-50/80 border border-amber-200/60 p-3 rounded-xl flex items-center justify-between">
-                    <div>
+                  <div className="bg-amber-50/80 border border-amber-200/60 p-3 rounded-xl flex items-center justify-between gap-2">
+                    <div className="min-w-0">
                       <div className="font-bold text-amber-900">Khách / Chưa đăng nhập</div>
                       <div className="text-[11px] text-amber-700">
                         Đăng nhập để đồng bộ thói quen và streak
