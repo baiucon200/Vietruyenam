@@ -316,12 +316,30 @@ export default function SeriesDashboardClient() {
             {/* Thanh khu mục với Quay lại, Breadcrumb, và + Tạo truyện mới */}
             <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3 flex-wrap">
-                <Link
-                  href="/"
-                  className="text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1 bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700/50"
-                >
-                  &larr; Quay lại
-                </Link>
+                {selectedBookId ? (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedBookId(null)}
+                    className="text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1 bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700/50"
+                  >
+                    &larr; Quay lại
+                  </button>
+                ) : selectedSeriesId ? (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSeriesId(null)}
+                    className="text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1 bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700/50"
+                  >
+                    &larr; Quay lại
+                  </button>
+                ) : (
+                  <Link
+                    href="/"
+                    className="text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1 bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700/50"
+                  >
+                    &larr; Quay lại
+                  </Link>
+                )}
                 <div className="flex items-center gap-2 text-xs text-slate-300 font-medium">
                   <button
                     type="button"
@@ -514,17 +532,154 @@ export default function SeriesDashboardClient() {
               </div>
             )}
 
-            {!loadingMine && mineError !== 'UNAUTHENTICATED' && mySeries.length > 0 && selectedSeriesId && !selectedBookId && (
-              <div>
-                {/* Level 2: Series Detail & Book list */}
-              </div>
-            )}
+            {!loadingMine && mineError !== 'UNAUTHENTICATED' && mySeries.length > 0 && selectedSeriesId && !selectedBookId && (() => {
+              const s = mySeries.find(item => item.id === selectedSeriesId);
+              if (!s) return null;
+              const books = s.books || [];
+              return (
+                <div className="space-y-6">
+                  <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-4">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <h2 className="text-xl font-bold text-white">{s.title}</h2>
+                          {s.isPublic ? (
+                            <span className="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-md font-semibold">Công khai</span>
+                          ) : (
+                            <span className="text-[10px] bg-slate-800 text-slate-400 border border-slate-700 px-2 py-0.5 rounded-md font-semibold">Bản nháp</span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-400 leading-relaxed">{s.description || 'Chưa có mô tả ngắn cho bộ truyện này.'}</p>
+                      </div>
+                      <Link href={`/series/${s.id}`} className="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2.5 rounded-xl transition shadow shrink-0">
+                        Vào trang viết &rarr;
+                      </Link>
+                    </div>
+                  </div>
 
-            {!loadingMine && mineError !== 'UNAUTHENTICATED' && mySeries.length > 0 && selectedSeriesId && selectedBookId && (
-              <div>
-                {/* Level 3: Book Detail & Chapter list */}
-              </div>
-            )}
+                  <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-5">
+                    <form onSubmit={handleCreateBook} className="flex flex-col sm:flex-row items-center gap-3">
+                      <input
+                        type="text"
+                        value={newBookTitle}
+                        onChange={(e) => setNewBookTitle(e.target.value)}
+                        placeholder="Nhập tên tập mới (VD: Tập 1)..."
+                        className="flex-1 w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition"
+                      />
+                      <button type="submit" className="w-full sm:w-auto bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-5 py-2.5 rounded-xl transition shadow shrink-0">
+                        + Thêm tập
+                      </button>
+                    </form>
+                  </div>
+
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-bold text-slate-200">Danh sách tập ({books.length})</h3>
+                    {books.length === 0 ? (
+                      <div className="text-center py-12 bg-slate-900/40 border border-slate-800 rounded-2xl text-slate-400 text-xs">
+                        Bộ truyện này chưa có tập nào. Hãy tạo tập đầu tiên ở trên!
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {books.map((b: any) => {
+                          const chs = b.chapters || [];
+                          const publicChs = chs.filter((c: any) => c.isPublic).length;
+                          return (
+                            <div key={b.id} onClick={() => setSelectedBookId(b.id)} className="group bg-slate-900/80 border border-slate-800 hover:border-slate-700 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-sm transition cursor-pointer">
+                              <div className="space-y-2">
+                                <span className="text-sm font-bold text-slate-100 group-hover:text-amber-400 transition truncate block">{b.title}</span>
+                                <p className="text-[11px] text-slate-400">{chs.length} chương · {publicChs} public</p>
+                              </div>
+                              <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-amber-400 font-semibold">
+                                <span>Quản lý chương &rarr;</span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
+
+            {!loadingMine && mineError !== 'UNAUTHENTICATED' && mySeries.length > 0 && selectedSeriesId && selectedBookId && (() => {
+              const s = mySeries.find(item => item.id === selectedSeriesId);
+              if (!s) return null;
+              const b = s.books?.find((book: any) => book.id === selectedBookId);
+              if (!b) return null;
+              const chapters = b.chapters || [];
+              return (
+                <div className="space-y-6">
+                  <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-4">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                      <div className="space-y-1">
+                        <span className="text-[10px] font-bold tracking-wider uppercase bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded">Tập truyện thuộc {s.title}</span>
+                        <h2 className="text-xl font-bold text-white">{b.title}</h2>
+                        <p className="text-xs text-slate-400">Quản lý các chương trong tập này.</p>
+                      </div>
+                      <Link href={`/series/${s.id}?book=${b.id}`} className="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2.5 rounded-xl transition shadow shrink-0">
+                        Vào trang viết tập &rarr;
+                      </Link>
+                    </div>
+                  </div>
+
+                  <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-5">
+                    <form onSubmit={handleCreateChapter} className="flex flex-col sm:flex-row items-center gap-3">
+                      <input
+                        type="text"
+                        value={newChapterTitle}
+                        onChange={(e) => setNewChapterTitle(e.target.value)}
+                        placeholder="Nhập tên chương mới (VD: Chương 1)..."
+                        className="flex-1 w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition"
+                      />
+                      <button type="submit" className="w-full sm:w-auto bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-5 py-2.5 rounded-xl transition shadow shrink-0">
+                        + Thêm chương
+                      </button>
+                    </form>
+                  </div>
+
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-bold text-slate-200">Danh sách chương ({chapters.length})</h3>
+                    {chapters.length === 0 ? (
+                      <div className="text-center py-12 bg-slate-900/40 border border-slate-800 rounded-2xl text-slate-400 text-xs">
+                        Tập này chưa có chương nào. Hãy tạo chương đầu tiên ở trên!
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        {chapters.map((ch: any) => (
+                          <div key={ch.id} className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 flex items-center justify-between gap-4 shadow-sm">
+                            <div className="min-w-0 flex items-center gap-3">
+                              <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 font-bold flex items-center justify-center shrink-0 text-xs">#</div>
+                              <div className="min-w-0">
+                                <Link href={`/series/${s.id}?book=${b.id}&chapter=${ch.id}`} className="text-xs font-bold text-slate-100 hover:text-amber-400 transition block truncate">
+                                  {ch.title}
+                                </Link>
+                                <span className="text-[10px] text-slate-400">{ch.updatedAt ? new Date(ch.updatedAt).toLocaleDateString('vi-VN') : ''}</span>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-3 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => handleToggleChapterPublic(ch)}
+                                className={`text-[10px] px-2.5 py-1 rounded-md font-semibold transition border ${
+                                  ch.isPublic ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20' : 'bg-slate-800 text-slate-400 border-slate-700 hover:bg-slate-700'
+                                }`}
+                              >
+                                {ch.isPublic ? 'Công khai' : 'Bản nháp'}
+                              </button>
+                              <Link href={`/series/${s.id}?book=${b.id}&chapter=${ch.id}`} className="bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 text-[11px] font-bold px-3 py-1.5 rounded-xl border border-amber-500/30 transition">
+                                Viết &rarr;
+                              </Link>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         )}
       </main>
