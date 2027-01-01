@@ -4,7 +4,7 @@ import RightSidebarPanel, { type RightTabKey } from '@/components/workspace/Righ
 import { useMemo } from 'react';
 
 import { useState, useEffect, useRef } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import mammoth from 'mammoth';
 import { loadResumePoint, saveResumePoint, loadCollapsedBookIds, saveCollapsedBookIds, saveLastActiveSeriesId } from '@/lib/editorPrefs';
@@ -23,6 +23,7 @@ import ClientHeader from '@/components/ClientHeader';
 
 export default function Workspace() {
   const { id } = useParams();
+  const searchParams = useSearchParams();
   const [s, setS] = useState<any>(null);
   const [activeCh, setActiveCh] = useState<any>(null);
   const [title, setTitle] = useState('');
@@ -1069,14 +1070,41 @@ const handleSaveSeriesTitle = async () => {
     const res = await fetch(`/api/series/${id}`);
     const data = await res.json();
     setS(data);
-    if (!activeCh && data.books && data.books.length > 0) {
-      const firstBookWithChapter = data.books.find((b: any) => b.chapters && b.chapters.length > 0);
-      if (firstBookWithChapter && firstBookWithChapter.chapters[0]) {
-        const firstCh = firstBookWithChapter.chapters[0];
-        setActiveCh(firstCh);
-        setTitle(firstCh.title);
-        setContent(firstCh.content || '');
-        setChapterSummary(firstCh.summary || '');
+    
+    const targetBookId = searchParams.get('book');
+    const targetChapterId = searchParams.get('chapter');
+    let selectedCh: any = null;
+
+    if (data.books && data.books.length > 0) {
+      if (targetChapterId) {
+        for (const b of data.books) {
+          const found = b.chapters?.find((ch: any) => ch.id === targetChapterId);
+          if (found) {
+            selectedCh = found;
+            break;
+          }
+        }
+      }
+
+      if (!selectedCh && targetBookId) {
+        const targetBook = data.books.find((b: any) => b.id === targetBookId);
+        if (targetBook && targetBook.chapters && targetBook.chapters.length > 0) {
+          selectedCh = targetBook.chapters[0];
+        }
+      }
+
+      if (!selectedCh && !activeCh) {
+        const firstBookWithChapter = data.books.find((b: any) => b.chapters && b.chapters.length > 0);
+        if (firstBookWithChapter && firstBookWithChapter.chapters[0]) {
+          selectedCh = firstBookWithChapter.chapters[0];
+        }
+      }
+
+      if (selectedCh) {
+        setActiveCh(selectedCh);
+        setTitle(selectedCh.title);
+        setContent(selectedCh.content || '');
+        setChapterSummary(selectedCh.summary || '');
       }
     }
 
@@ -1095,6 +1123,34 @@ const handleSaveSeriesTitle = async () => {
       }
     }
   };
+
+  useEffect(() => {
+    if (!s || !s.books) return;
+    const targetBookId = searchParams.get('book');
+    const targetChapterId = searchParams.get('chapter');
+
+    if (targetChapterId) {
+      for (const b of s.books) {
+        const found = b.chapters?.find((ch: any) => ch.id === targetChapterId);
+        if (found && (!activeCh || activeCh.id !== found.id)) {
+          setActiveCh(found);
+          setTitle(found.title);
+          setContent(found.content || '');
+          setChapterSummary(found.summary || '');
+          break;
+        }
+      }
+    } else if (targetBookId && !activeCh) {
+      const targetBook = s.books.find((b: any) => b.id === targetBookId);
+      if (targetBook && targetBook.chapters && targetBook.chapters.length > 0) {
+        const firstCh = targetBook.chapters[0];
+        setActiveCh(firstCh);
+        setTitle(firstCh.title);
+        setContent(firstCh.content || '');
+        setChapterSummary(firstCh.summary || '');
+      }
+    }
+  }, [s, searchParams]);
 
   useEffect(() => {
     if (id) load();
