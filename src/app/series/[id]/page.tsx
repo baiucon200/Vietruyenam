@@ -1676,6 +1676,9 @@ const handleSaveSeriesTitle = async () => {
           <ClientHeader
             user={s?.user}
             onToggleLeftSidebar={() => setIsLeftOpen((v) => !v)}
+            seriesTitle={s?.title}
+            chapterTitle={activeCh ? title : undefined}
+            onChangeChapterTitle={activeCh ? setTitle : undefined}
           />
         </div>
       </div>

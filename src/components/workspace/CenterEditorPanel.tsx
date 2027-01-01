@@ -178,35 +178,6 @@ export default function CenterEditorPanel(props: CenterEditorPanelProps) {
     <section className="flex-1 min-w-[240px] flex flex-col bg-slate-950 min-h-0 overflow-hidden">
       {activeChapter ? (
         <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-          <div
-            className={`grid transition-[grid-template-rows] duration-200 ease-out shrink-0 ${
-              barHidden ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]'
-            }`}
-          >
-            <div className="overflow-hidden">
-              <div className="border-b border-slate-800 px-4 lg:px-6 py-3 flex items-center justify-between gap-3 bg-slate-950/95 backdrop-blur">
-                <div className="flex items-center gap-2 w-full min-w-0 text-xs sm:text-sm">
-                  <button
-                    type="button"
-                    onClick={onToggleLeft}
-                    className="text-slate-400 hover:text-amber-300 font-medium truncate shrink-0 transition flex items-center gap-1 cursor-pointer"
-                    title="Đóng/mở cây thư mục"
-                  >
-                    <span>📖</span>
-                    {seriesTitle ? <span>{seriesTitle} ›</span> : null}
-                  </button>
-                  <input
-                    type="text"
-                    value={title}
-                    onChange={(e) => onChangeTitle(e.target.value)}
-                    className="bg-transparent text-sm lg:text-base font-bold text-white focus:outline-none flex-1 min-w-[120px] truncate"
-                    title="Tên chương"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-
           <input
             ref={fileInputRef}
             type="file"

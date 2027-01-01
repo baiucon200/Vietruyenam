@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { getAiConfig, saveAiConfig, getAiUsage, AiConfig, AiUsage } from '@/lib/aiClient';
 import AiConfigModal from '@/components/AiConfigModal';
 import NewSeriesModal from '@/components/NewSeriesModal';
@@ -9,11 +9,17 @@ export default function ClientHeader({
   version,
   onToggleLeft,
   onToggleLeftSidebar,
+  seriesTitle,
+  chapterTitle,
+  onChangeChapterTitle,
 }: {
   user: any;
   version?: string;
   onToggleLeft?: () => void;
   onToggleLeftSidebar?: () => void;
+  seriesTitle?: string;
+  chapterTitle?: string;
+  onChangeChapterTitle?: (value: string) => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [fsz, setFsz] = useState('18px');
@@ -23,9 +29,21 @@ export default function ClientHeader({
   const [isWorkspacePage, setIsWorkspacePage] = useState(false);
   const [headerHidden, setHeaderHidden] = useState(false);
 
+  const headerHiddenRef = useRef(false);
   const lastScrollYRef = useRef(0);
   const lastScrollElRef = useRef<HTMLElement | null>(null);
   const rafIdRef = useRef<number | null>(null);
+
+  const setHiddenState = useCallback((next: boolean) => {
+    if (headerHiddenRef.current === next) return;
+    headerHiddenRef.current = next;
+    setHeaderHidden(next);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('vietruyenam_header_visibility', { detail: { hidden: next } })
+      );
+    }
+  }, []);
 
   const [aiConfig, setAiConfigState] = useState<AiConfig>({
     provider: 'gemini',
@@ -54,6 +72,7 @@ export default function ClientHeader({
   }, []);
 
   const showToggle = onToggleLeftSidebar || onToggleLeft || isWorkspacePage;
+  const hasChapterContext = Boolean(seriesTitle || typeof chapterTitle === 'string');
 
   const handleToggle = () => {
     if (onToggleLeftSidebar) {
@@ -128,7 +147,6 @@ export default function ClientHeader({
     const handleScroll = (event: Event) => {
       const { y, el } = getScrollY(event.target);
 
-      // Nếu đổi sang vùng cuộn khác (vd: từ window sang center editor hoặc ngược lại), đồng bộ mốc cũ
       if (lastScrollElRef.current !== el) {
         lastScrollElRef.current = el;
         lastScrollYRef.current = y;
@@ -142,12 +160,12 @@ export default function ClientHeader({
         const delta = currentY - lastY;
 
         if (currentY <= 64) {
-          setHeaderHidden(false);
+          setHiddenState(false);
         } else if (delta > 8 && currentY > 64) {
           setMenuOpen(false);
-          setHeaderHidden(true);
+          setHiddenState(true);
         } else if (delta < -8) {
-          setHeaderHidden(false);
+          setHiddenState(false);
         }
 
         lastScrollYRef.current = currentY;
@@ -163,7 +181,7 @@ export default function ClientHeader({
         cancelAnimationFrame(rafIdRef.current);
       }
     };
-  }, []);
+  }, [setHiddenState]);
 
   const handleToggleMenu = () => {
     setMenuOpen((prev) => !prev);
@@ -187,11 +205,11 @@ export default function ClientHeader({
   return (
     <>
       <header
-        className={`border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-50 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between shadow-xs transition-transform duration-200 will-change-transform ${
+        className={`border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-50 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3 shadow-xs transition-transform duration-200 will-change-transform ${
           headerHidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'
         }`}
       >
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 min-w-0 shrink-0">
           {showToggle && (
             <button
               type="button"
@@ -216,7 +234,38 @@ export default function ClientHeader({
           </a>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2.5 text-xs">
+        {hasChapterContext && (
+          <div className="hidden md:flex items-center gap-1.5 min-w-0 flex-1 max-w-xl px-3 py-1.5 rounded-xl bg-slate-100/90 border border-slate-200/80 text-xs sm:text-sm">
+            <button
+              type="button"
+              onClick={handleToggle}
+              className="text-slate-600 hover:text-amber-700 font-semibold truncate shrink-0 transition flex items-center gap-1 cursor-pointer"
+              title="Đóng/mở cây thư mục"
+            >
+              <span>📖</span>
+              {seriesTitle ? <span className="truncate max-w-[180px]">{seriesTitle}</span> : null}
+              {seriesTitle && typeof chapterTitle === 'string' ? (
+                <span className="text-slate-400">›</span>
+              ) : null}
+            </button>
+            {typeof chapterTitle === 'string' && onChangeChapterTitle ? (
+              <input
+                type="text"
+                value={chapterTitle}
+                onChange={(e) => onChangeChapterTitle(e.target.value)}
+                className="bg-transparent text-xs sm:text-sm font-bold text-slate-900 focus:outline-none flex-1 min-w-[100px] truncate"
+                title="Tên chương"
+                placeholder="Tên chương..."
+              />
+            ) : (
+              <span className="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                {chapterTitle || ''}
+              </span>
+            )}
+          </div>
+        )}
+
+        <div className="flex items-center gap-1.5 sm:gap-2.5 text-xs shrink-0">
           <div className="relative group">
             <a
               href="/series?tab=mine"
@@ -249,7 +298,7 @@ export default function ClientHeader({
           </a>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-2.5 text-xs">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 text-xs shrink-0">
           <a
             href="/upgrade"
             className="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2 sm:px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0"
