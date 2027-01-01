@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import NewSeriesModal from '@/components/NewSeriesModal';
 import { loadLastActiveSeriesId, loadResumePoint } from '@/lib/editorPrefs';
@@ -20,6 +20,7 @@ export default function SeriesDashboardClient() {
   const [selectedBookId, setSelectedBookId] = useState<string | null>(null);
   const [newBookTitle, setNewBookTitle] = useState('');
   const [newChapterTitle, setNewChapterTitle] = useState('');
+  const chapterInputRef = useRef<HTMLInputElement>(null);
   const continueTarget = React.useMemo(() => {
     if (!mySeries || mySeries.length === 0) return null;
     const lastId = loadLastActiveSeriesId();
@@ -210,9 +211,6 @@ export default function SeriesDashboardClient() {
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
       <header className="border-b border-slate-800 bg-slate-900/60 backdrop-blur sticky top-0 z-30 px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-6">
-          <Link href="/" className="text-xl font-black bg-gradient-to-r from-amber-400 to-orange-500 bg-clip-text text-transparent">
-            Vietruyenam
-          </Link>
           <nav className="flex items-center gap-2 bg-slate-800/60 p-1 rounded-xl border border-slate-700/50">
               <button
                 type="button"
@@ -242,16 +240,6 @@ export default function SeriesDashboardClient() {
               My product
             </button>
           </nav>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setIsNewModalOpen(true)}
-            className="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition shadow flex items-center gap-1.5"
-          >
-            <span>+ Tạo truyện mới</span>
-          </button>
         </div>
       </header>
 
@@ -377,10 +365,17 @@ export default function SeriesDashboardClient() {
 
               <button
                 type="button"
-                onClick={() => setIsNewModalOpen(true)}
+                onClick={() => {
+                  if (selectedSeriesId && selectedBookId) {
+                    chapterInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    chapterInputRef.current?.focus();
+                  } else {
+                    setIsNewModalOpen(true);
+                  }
+                }}
                 className="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition shadow flex items-center gap-1.5"
               >
-                <span>+ Tạo truyện mới</span>
+                <span>{selectedSeriesId && selectedBookId ? '+ Thêm chương' : '+ Tạo truyện mới'}</span>
               </button>
             </div>
 
@@ -538,25 +533,6 @@ export default function SeriesDashboardClient() {
               const books = s.books || [];
               return (
                 <div className="space-y-6">
-                  <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-4">
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <h2 className="text-xl font-bold text-white">{s.title}</h2>
-                          {s.isPublic ? (
-                            <span className="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-md font-semibold">Công khai</span>
-                          ) : (
-                            <span className="text-[10px] bg-slate-800 text-slate-400 border border-slate-700 px-2 py-0.5 rounded-md font-semibold">Bản nháp</span>
-                          )}
-                        </div>
-                        <p className="text-xs text-slate-400 leading-relaxed">{s.description || 'Chưa có mô tả ngắn cho bộ truyện này.'}</p>
-                      </div>
-                      <Link href={`/series/${s.id}`} className="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2.5 rounded-xl transition shadow shrink-0">
-                        Vào trang viết &rarr;
-                      </Link>
-                    </div>
-                  </div>
-
                   <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-5">
                     <form onSubmit={handleCreateBook} className="flex flex-col sm:flex-row items-center gap-3">
                       <input
@@ -610,23 +586,11 @@ export default function SeriesDashboardClient() {
               const chapters = b.chapters || [];
               return (
                 <div className="space-y-6">
-                  <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-4">
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                      <div className="space-y-1">
-                        <span className="text-[10px] font-bold tracking-wider uppercase bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded">Tập truyện thuộc {s.title}</span>
-                        <h2 className="text-xl font-bold text-white">{b.title}</h2>
-                        <p className="text-xs text-slate-400">Quản lý các chương trong tập này.</p>
-                      </div>
-                      <Link href={`/series/${s.id}?book=${b.id}`} className="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2.5 rounded-xl transition shadow shrink-0">
-                        Vào trang viết tập &rarr;
-                      </Link>
-                    </div>
-                  </div>
-
                   <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-5">
                     <form onSubmit={handleCreateChapter} className="flex flex-col sm:flex-row items-center gap-3">
                       <input
                         type="text"
+                        ref={chapterInputRef}
                         value={newChapterTitle}
                         onChange={(e) => setNewChapterTitle(e.target.value)}
                         placeholder="Nhập tên chương mới (VD: Chương 1)..."
