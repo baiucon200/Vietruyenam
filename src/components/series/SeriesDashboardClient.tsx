@@ -470,7 +470,7 @@ export default function SeriesDashboardClient() {
                         newChapterInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                         newChapterInputRef.current?.focus();
                       }}
-                      className="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition shadow flex items-center gap-1.5"
+                      className="bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-semibold px-4 py-2 rounded-xl transition border border-amber-500/30 shadow flex items-center gap-1.5"
                     >
                       <span>+ Thêm chương</span>
                     </button>
@@ -645,7 +645,7 @@ export default function SeriesDashboardClient() {
                           const chs = b.chapters || [];
                           const publicChs = chs.filter((c: any) => c.isPublic).length;
                           return (
-                            <div key={b.id} onClick={() => setSelectedBookId(b.id)} className="group bg-slate-900/80 border border-slate-800 hover:border-slate-700 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-sm transition cursor-pointer">
+                            <div key={b.id} onClick={() => handleSelectBook(b.id)} className="group bg-slate-900/80 border border-slate-800 hover:border-slate-700 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-sm transition cursor-pointer">
                               <div className="space-y-2">
                                 <span className="text-sm font-bold text-slate-100 group-hover:text-amber-400 transition truncate block">{b.title}</span>
                                 <p className="text-[11px] text-slate-400">{chs.length} chương · {publicChs} public</p>
