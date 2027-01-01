@@ -345,12 +345,6 @@ const handleSaveSeriesTitle = async () => {
   const [plotThreadFilter, setPlotThreadFilter] = useState<'ALL' | 'OPEN' | 'PLANTED' | 'RESOLVED'>('ALL');
   const [isPlotThreadSubmitting, setIsPlotThreadSubmitting] = useState(false);
 
-  useEffect(() => {
-    if (s && s.plotThreads) {
-      setPlotThreads(s.plotThreads);
-    }
-  }, [s]);
-
   const handleCreatePlotThread = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newThreadTitle.trim() || !id) return;
@@ -367,7 +361,7 @@ const handleSaveSeriesTitle = async () => {
       });
       if (res.ok) {
         const created = await res.json();
-        setPlotThreads([created, ...plotThreads]);
+        setPlotThreads(prev => [created, ...prev]);
         setNewThreadTitle('');
         setNewThreadChapterLabel('');
       } else {
@@ -392,7 +386,7 @@ const handleSaveSeriesTitle = async () => {
       });
       if (res.ok) {
         const updated = await res.json();
-        setPlotThreads(plotThreads.map(t => t.id === threadId ? updated : t));
+        setPlotThreads(prev => prev.map(t => t.id === threadId ? updated : t));
       }
     } catch (err) {
       console.error(err);
@@ -406,7 +400,7 @@ const handleSaveSeriesTitle = async () => {
         method: 'DELETE',
       });
       if (res.ok) {
-        setPlotThreads(plotThreads.filter(t => t.id !== threadId));
+        setPlotThreads(prev => prev.filter(t => t.id !== threadId));
       }
     } catch (err) {
       console.error(err);
@@ -780,6 +774,9 @@ const handleSaveSeriesTitle = async () => {
   const editorTextAreaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const multiFileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const activeChIdRef = useRef<string | null>(activeCh?.id ?? null);
+  activeChIdRef.current = activeCh?.id ?? null;
 
   const handleMultiFilesChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const filesList = e.target.files;
@@ -1183,6 +1180,8 @@ const handleSaveSeriesTitle = async () => {
     trackStat,
   });
 
+  const aiAbortControllerRef = useRef<AbortController | null>(null);
+
   const saveSum = async () => {
     if (!activeCh) return;
     await fetch('/api/chapters', {
@@ -1196,6 +1195,7 @@ const handleSaveSeriesTitle = async () => {
 
   const handleAiSummarizeChapter = async () => {
     if (!activeCh) return;
+    const targetChId = activeCh.id;
     const headers = buildAiHeaders();
     if (!headers['x-ai-key'] && !apiKey.trim()) {
       showAiKeyToast('Chưa cấu hình AI API Key. Vui lòng nhập API Key ở phần Cài đặt AI.');
@@ -1206,6 +1206,12 @@ const handleSaveSeriesTitle = async () => {
       alert('Nội dung chương quá ngắn để tóm tắt.');
       return;
     }
+
+    if (aiAbortControllerRef.current) {
+      aiAbortControllerRef.current.abort();
+    }
+    const controller = new AbortController();
+    aiAbortControllerRef.current = controller;
 
     setIsAiLoading(true);
     setChapterSummary('');
@@ -1219,7 +1225,10 @@ const handleSaveSeriesTitle = async () => {
           text: content,
           codexNames,
         }),
+        signal: controller.signal,
       });
+
+      if (controller.signal.aborted || activeChIdRef.current !== targetChId) return;
 
       if (res.status === 429) {
         const data = await res.json().catch(() => ({}));
@@ -1241,6 +1250,7 @@ const handleSaveSeriesTitle = async () => {
       let accumulated = '';
 
       const consumeSseLine = (rawLine: string) => {
+        if (controller.signal.aborted || activeChIdRef.current !== targetChId) return;
         const line = rawLine.trim();
         if (!line) return;
         if (line.startsWith('data:')) {
@@ -1256,20 +1266,20 @@ const handleSaveSeriesTitle = async () => {
           }
           return;
         }
-        // Fallback nếu server trả plain text không có prefix data:
         accumulated += rawLine + '\n';
       };
 
       if (reader) {
         while (true) {
           const { done, value } = await reader.read();
-          if (done) break;
+          if (done || controller.signal.aborted || activeChIdRef.current !== targetChId) break;
           sseBuffer += decoder.decode(value, { stream: true });
           const lines = sseBuffer.split('\n');
           sseBuffer = lines.pop() ?? '';
           for (const line of lines) {
             consumeSseLine(line);
           }
+          if (controller.signal.aborted || activeChIdRef.current !== targetChId) return;
           setChapterSummary(accumulated);
           if (summaryScrollRef.current) {
             summaryScrollRef.current.scrollTop = summaryScrollRef.current.scrollHeight;
@@ -1277,20 +1287,26 @@ const handleSaveSeriesTitle = async () => {
         }
       }
 
+      if (controller.signal.aborted || activeChIdRef.current !== targetChId) return;
+
       if (sseBuffer.trim()) {
         consumeSseLine(sseBuffer);
       }
 
       const finalSummary = accumulated.trim();
+      if (controller.signal.aborted || activeChIdRef.current !== targetChId) return;
+
       setChapterSummary(finalSummary);
       await fetch('/api/chapters', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: activeCh.id, summary: finalSummary }),
+        body: JSON.stringify({ id: targetChId, summary: finalSummary }),
       });
+      if (controller.signal.aborted || activeChIdRef.current !== targetChId) return;
       load();
       trackStat({ aiUsageDelta: 1 });
-    } catch (err) {
+    } catch (err: any) {
+      if (err?.name === 'AbortError') return;
       console.error(err);
       alert('Lỗi kết nối khi gọi AI tóm tắt.');
     } finally {
@@ -1636,13 +1652,33 @@ const handleSaveSeriesTitle = async () => {
   const isSingleChapterEmpty =
     totalBooks === 1 && totalChapters === 1 && (!content || !content.trim());
   const showImportHint = isSingleChapterEmpty && !dismissedImportHint && !isGroup1Open;
+  const [workspaceHeaderHidden, setWorkspaceHeaderHidden] = useState(false);
+
+  useEffect(() => {
+    const onHeaderVis = (e: Event) => {
+      const custom = e as CustomEvent<{ hidden?: boolean }>;
+      if (typeof custom.detail?.hidden === 'boolean') {
+        setWorkspaceHeaderHidden(custom.detail.hidden);
+      }
+    };
+    window.addEventListener('vietruyenam_header_visibility', onHeaderVis);
+    return () => window.removeEventListener('vietruyenam_header_visibility', onHeaderVis);
+  }, []);
 
   return (
     <div className="h-screen overflow-hidden flex flex-col bg-slate-50 text-slate-900 font-sans min-w-0">
-      <ClientHeader
-        user={s?.user}
-        onToggleLeftSidebar={() => setIsLeftOpen((v) => !v)}
-      />
+      <div
+        className={`grid transition-[grid-template-rows] duration-200 ease-out shrink-0 ${
+          workspaceHeaderHidden ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]'
+        }`}
+      >
+        <div className="overflow-hidden">
+          <ClientHeader
+            user={s?.user}
+            onToggleLeftSidebar={() => setIsLeftOpen((v) => !v)}
+          />
+        </div>
+      </div>
       {/* AI Settings Modal */}
       
       <WorkspaceModals
