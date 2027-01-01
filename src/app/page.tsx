@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { readSeriesAvatars } from '@/lib/seriesAvatars';
 
 interface PublicSeriesItem {
   id: string;
@@ -122,9 +123,22 @@ export default function HomeReaderShelfPage() {
   const [selectedGenre, setSelectedGenre] = useState<GenreType>('Tất cả');
   const [sortBy, setSortBy] = useState<'featured' | 'updated' | 'title'>('featured');
   const [resume, setResume] = useState<ReadingResume | null>(null);
+  const [seriesAvatarsMap, setSeriesAvatarsMap] = useState<Record<string, string>>({});
 
   useEffect(() => {
     setResume(readResumeFromStorage());
+    setSeriesAvatarsMap(readSeriesAvatars());
+
+    const handleAvatarsUpdated = () => {
+      setSeriesAvatarsMap(readSeriesAvatars());
+    };
+    const handleStorage = (e: StorageEvent) => {
+      if (!e.key || e.key === 'vietruyenam_series_avatars') {
+        setSeriesAvatarsMap(readSeriesAvatars());
+      }
+    };
+    window.addEventListener('vietruyenam:avatars-updated', handleAvatarsUpdated as EventListener);
+    window.addEventListener('storage', handleStorage);
 
     const loadPublicSeries = async () => {
       try {
@@ -141,6 +155,11 @@ export default function HomeReaderShelfPage() {
       }
     };
     loadPublicSeries();
+
+    return () => {
+      window.removeEventListener('vietruyenam:avatars-updated', handleAvatarsUpdated as EventListener);
+      window.removeEventListener('storage', handleStorage);
+    };
   }, []);
 
   const itemsWithGenre = useMemo(() => {
@@ -290,40 +309,59 @@ export default function HomeReaderShelfPage() {
             </h2>
           </div>
           <div className="grid sm:grid-cols-3 gap-4">
-            {featuredItems.map((series) => (
-              <Link
-                key={`featured-${series.id}`}
-                href={`/story/${series.id}`}
-                className="group relative bg-gradient-to-br from-amber-50/60 via-white to-white border border-amber-200/80 hover:border-amber-400 rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-2xs transition"
-              >
-                <div className="space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-sm font-bold text-slate-900 group-hover:text-amber-600 transition line-clamp-2">
-                      {series.title}
-                    </h3>
-                    <div className="flex items-center gap-1 shrink-0">
-                      {isNewSeries(series.updatedAt) && (
-                        <span className="bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md shadow-2xs">
-                          Mới
-                        </span>
+            {featuredItems.map((series) => {
+              const avatarUrl = seriesAvatarsMap[series.id];
+              const firstLetter = (series.title || 'T').trim().charAt(0).toUpperCase();
+              return (
+                <Link
+                  key={`featured-${series.id}`}
+                  href={`/story/${series.id}`}
+                  className="group relative bg-gradient-to-br from-amber-50/60 via-white to-white border border-amber-200/80 hover:border-amber-400 rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-2xs transition"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-start gap-3">
+                      {avatarUrl ? (
+                        <img
+                          src={avatarUrl}
+                          alt={series.title}
+                          className="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-200 shadow-2xs"
+                        />
+                      ) : (
+                        <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 font-bold flex items-center justify-center shrink-0 text-base shadow-2xs">
+                          {firstLetter}
+                        </div>
                       )}
-                      <span className="text-[11px] font-medium text-slate-400">
-                        {formatRelativeDate(series.updatedAt)}
-                      </span>
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="text-sm font-bold text-slate-900 group-hover:text-amber-600 transition line-clamp-2">
+                            {series.title}
+                          </h3>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          {isNewSeries(series.updatedAt) && (
+                            <span className="bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md shadow-2xs">
+                              Mới
+                            </span>
+                          )}
+                          <span className="text-[11px] font-medium text-slate-400">
+                            {formatRelativeDate(series.updatedAt)}
+                          </span>
+                        </div>
+                      </div>
                     </div>
+                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                      {series.description || 'Chưa có mô tả cho bộ truyện này.'}
+                    </p>
                   </div>
-                  <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                    {series.description || 'Chưa có mô tả cho bộ truyện này.'}
-                  </p>
-                </div>
-                <div className="flex items-center justify-between pt-2.5 border-t border-amber-100 text-xs text-slate-500 font-medium">
-                  <span className="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md text-[11px] font-bold">
-                    {series.genre}
-                  </span>
-                  <span>📖 {series._count?.books ?? 0} Tập</span>
-                </div>
-              </Link>
-            ))}
+                  <div className="flex items-center justify-between pt-2.5 border-t border-amber-100 text-xs text-slate-500 font-medium">
+                    <span className="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md text-[11px] font-bold">
+                      {series.genre}
+                    </span>
+                    <span>📖 {series._count?.books ?? 0} Tập</span>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
       )}
@@ -357,43 +395,62 @@ export default function HomeReaderShelfPage() {
             </h2>
           )}
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredItems.map((series) => (
-              <Link
-                key={series.id}
-                href={`/story/${series.id}`}
-                className="group bg-white border border-slate-200 hover:border-amber-400 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-2xs transition"
-              >
-                <div className="space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <h2 className="text-base font-bold text-slate-900 group-hover:text-amber-600 transition line-clamp-2">
-                      {series.title}
-                    </h2>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {isNewSeries(series.updatedAt) && (
-                        <span className="bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md shadow-2xs">
-                          Mới
-                        </span>
+            {filteredItems.map((series) => {
+              const avatarUrl = seriesAvatarsMap[series.id];
+              const firstLetter = (series.title || 'T').trim().charAt(0).toUpperCase();
+              return (
+                <Link
+                  key={series.id}
+                  href={`/story/${series.id}`}
+                  className="group bg-white border border-slate-200 hover:border-amber-400 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-2xs transition"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-start gap-3.5">
+                      {avatarUrl ? (
+                        <img
+                          src={avatarUrl}
+                          alt={series.title}
+                          className="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-200 shadow-2xs"
+                        />
+                      ) : (
+                        <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 font-bold flex items-center justify-center shrink-0 text-base shadow-2xs">
+                          {firstLetter}
+                        </div>
                       )}
-                      <span className="text-[11px] font-medium text-slate-400">
-                        {formatRelativeDate(series.updatedAt)}
-                      </span>
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <h2 className="text-base font-bold text-slate-900 group-hover:text-amber-600 transition line-clamp-2">
+                            {series.title}
+                          </h2>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          {isNewSeries(series.updatedAt) && (
+                            <span className="bg-rose-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md shadow-2xs">
+                              Mới
+                            </span>
+                          )}
+                          <span className="text-[11px] font-medium text-slate-400">
+                            {formatRelativeDate(series.updatedAt)}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed">
+                      {series.description || 'Chưa có mô tả cho bộ truyện này.'}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs text-slate-500 font-medium">
+                    <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md text-[11px] font-semibold">
+                      {series.genre}
+                    </span>
+                    <div className="flex items-center gap-3">
+                      <span>📖 {series._count?.books ?? 0} Tập</span>
+                      <span>📜 {series._count?.codexEntries ?? 0} Codex</span>
                     </div>
                   </div>
-                  <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed">
-                    {series.description || 'Chưa có mô tả cho bộ truyện này.'}
-                  </p>
-                </div>
-                <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs text-slate-500 font-medium">
-                  <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md text-[11px] font-semibold">
-                    {series.genre}
-                  </span>
-                  <div className="flex items-center gap-3">
-                    <span>📖 {series._count?.books ?? 0} Tập</span>
-                    <span>📜 {series._count?.codexEntries ?? 0} Codex</span>
-                  </div>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </div>
         </div>
       )}

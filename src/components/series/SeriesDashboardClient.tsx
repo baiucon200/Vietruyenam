@@ -4,6 +4,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import NewSeriesModal from '@/components/NewSeriesModal';
 import { loadLastActiveSeriesId, loadResumePoint } from '@/lib/editorPrefs';
+import { readSeriesAvatars, saveSeriesAvatar, removeSeriesAvatar, compressImageFileToDataUrl } from '@/lib/seriesAvatars';
+
 
 export default function SeriesDashboardClient() {
   const [tab, setTab] = useState<'all' | 'mine'>('all');
@@ -15,9 +17,60 @@ export default function SeriesDashboardClient() {
   const [isNewModalOpen, setIsNewModalOpen] = useState(false);
   const [expandedSeriesIds, setExpandedSeriesIds] = useState<Record<string, boolean>>({});
 
+  const [seriesAvatarsMap, setSeriesAvatarsMap] = useState<Record<string, string>>({});
+  const [avatarMsg, setAvatarMsg] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+  const avatarFileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setSeriesAvatarsMap(readSeriesAvatars());
+    const handleAvatarsUpdated = () => {
+      setSeriesAvatarsMap(readSeriesAvatars());
+    };
+    const handleStorage = (e: StorageEvent) => {
+      if (!e.key || e.key === 'vietruyenam_series_avatars') {
+        setSeriesAvatarsMap(readSeriesAvatars());
+      }
+    };
+    window.addEventListener('vietruyenam:avatars-updated', handleAvatarsUpdated as EventListener);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener('vietruyenam:avatars-updated', handleAvatarsUpdated as EventListener);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, []);
+
+  const handleAvatarFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !selectedSeriesId) return;
+    try {
+      const dataUrl = await compressImageFileToDataUrl(file, 512);
+      const res = saveSeriesAvatar(selectedSeriesId, dataUrl);
+      if (res.ok) {
+        setSeriesAvatarsMap(readSeriesAvatars());
+        setAvatarMsg({ text: 'Đã cập nhật ảnh avt thành công!', type: 'success' });
+      } else {
+        setAvatarMsg({ text: res.error || 'Lỗi lưu ảnh avt', type: 'error' });
+      }
+    } catch (err: any) {
+      setAvatarMsg({ text: err?.message || 'Không thể xử lý ảnh', type: 'error' });
+    } finally {
+      if (e.target) e.target.value = '';
+      setTimeout(() => setAvatarMsg(null), 3500);
+    }
+  };
+
+  const handleRemoveAvatar = () => {
+    if (!selectedSeriesId) return;
+    removeSeriesAvatar(selectedSeriesId);
+    setSeriesAvatarsMap(readSeriesAvatars());
+    setAvatarMsg({ text: 'Đã xóa ảnh avt', type: 'success' });
+    setTimeout(() => setAvatarMsg(null), 3000);
+  };
+
   // 3-level navigation state for 'mine' tab
   const [selectedSeriesId, setSelectedSeriesId] = useState<string | null>(null);
   const [selectedBookId, setSelectedBookId] = useState<string | null>(null);
+  const [isAddChapterOpen, setIsAddChapterOpen] = useState(false);
   const [newBookTitle, setNewBookTitle] = useState('');
   const [newChapterTitle, setNewChapterTitle] = useState('');
   const newChapterInputRef = useRef<HTMLInputElement>(null);
@@ -140,6 +193,11 @@ export default function SeriesDashboardClient() {
       }
     }
   }, [mySeries]);
+
+  // Reset isAddChapterOpen when selectedSeriesId or selectedBookId changes
+  useEffect(() => {
+    setIsAddChapterOpen(false);
+  }, [selectedSeriesId, selectedBookId]);
 
   const updateUrlParams = (newSeriesId: string | null, newBookId: string | null) => {
     const params = new URLSearchParams(window.location.search);
@@ -442,6 +500,22 @@ export default function SeriesDashboardClient() {
                     >
                       <span>Bản xem thử</span>
                     </button>
+                    <input type="file" ref={avatarFileInputRef} accept="image/*" className="hidden" onChange={handleAvatarFileChange} />
+                    <div className="flex items-center gap-1">
+                      <button type="button" onClick={() => avatarFileInputRef.current?.click()} className="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-3 py-2 rounded-xl transition border border-slate-700 shadow flex items-center gap-1">
+                        <span>Ảnh avt</span>
+                      </button>
+                      {selectedSeriesId && seriesAvatarsMap[selectedSeriesId] && (
+                        <button type="button" onClick={handleRemoveAvatar} className="bg-slate-800 hover:bg-red-950/80 text-red-400 text-xs font-bold px-2 py-2 rounded-xl transition border border-slate-700 hover:border-red-800" title="Xóa ảnh avt">
+                          &times;
+                        </button>
+                      )}
+                    </div>
+                    {avatarMsg && (
+                      <span className={`text-[11px] font-semibold px-2 py-1 rounded-md ${avatarMsg.type === 'success' ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-800/50' : 'bg-red-950/80 text-red-300 border border-red-800/50'}`}>
+                        {avatarMsg.text}
+                      </span>
+                    )}
                     <Link
                       href={`/series/${selectedSeriesId}`}
                       className="text-amber-400 hover:text-amber-300 text-xs font-semibold px-3 py-2 rounded-xl bg-slate-800/80 border border-slate-700/50 transition flex items-center gap-1"
@@ -458,6 +532,22 @@ export default function SeriesDashboardClient() {
                     >
                       <span>Bản xem thử</span>
                     </button>
+                    <input type="file" ref={avatarFileInputRef} accept="image/*" className="hidden" onChange={handleAvatarFileChange} />
+                    <div className="flex items-center gap-1">
+                      <button type="button" onClick={() => avatarFileInputRef.current?.click()} className="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-3 py-2 rounded-xl transition border border-slate-700 shadow flex items-center gap-1">
+                        <span>Ảnh avt</span>
+                      </button>
+                      {selectedSeriesId && seriesAvatarsMap[selectedSeriesId] && (
+                        <button type="button" onClick={handleRemoveAvatar} className="bg-slate-800 hover:bg-red-950/80 text-red-400 text-xs font-bold px-2 py-2 rounded-xl transition border border-slate-700 hover:border-red-800" title="Xóa ảnh avt">
+                          &times;
+                        </button>
+                      )}
+                    </div>
+                    {avatarMsg && (
+                      <span className={`text-[11px] font-semibold px-2 py-1 rounded-md ${avatarMsg.type === 'success' ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-800/50' : 'bg-red-950/80 text-red-300 border border-red-800/50'}`}>
+                        {avatarMsg.text}
+                      </span>
+                    )}
                     <Link
                       href={`/series/${selectedSeriesId}`}
                       className="text-amber-400 hover:text-amber-300 text-xs font-semibold px-3 py-2 rounded-xl bg-slate-800/80 border border-slate-700/50 transition flex items-center gap-1"
@@ -467,8 +557,16 @@ export default function SeriesDashboardClient() {
                     <button
                       type="button"
                       onClick={() => {
-                        newChapterInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        newChapterInputRef.current?.focus();
+                        setIsAddChapterOpen((v) => {
+                          const next = !v;
+                          if (next) {
+                            requestAnimationFrame(() => {
+                              newChapterInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                              newChapterInputRef.current?.focus();
+                            });
+                          }
+                          return next;
+                        });
                       }}
                       className="bg-slate-800 hover:bg-slate-700 text-amber-400 text-xs font-semibold px-4 py-2 rounded-xl transition border border-amber-500/30 shadow flex items-center gap-1.5"
                     >
@@ -671,21 +769,23 @@ export default function SeriesDashboardClient() {
               const chapters = b.chapters || [];
               return (
                 <div className="space-y-6">
-                  <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-5">
-                    <form onSubmit={handleCreateChapter} className="flex flex-col sm:flex-row items-center gap-3">
-                      <input
-                        type="text"
-                        ref={newChapterInputRef}
-                        value={newChapterTitle}
-                        onChange={(e) => setNewChapterTitle(e.target.value)}
-                        placeholder="Nhập tên chương mới (VD: Chương 1)..."
-                        className="flex-1 w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition"
-                      />
-                      <button type="submit" className="w-full sm:w-auto bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-5 py-2.5 rounded-xl transition shadow shrink-0">
-                        + Thêm chương
-                      </button>
-                    </form>
-                  </div>
+                  {isAddChapterOpen && (
+                    <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-5">
+                      <form onSubmit={handleCreateChapter} className="flex flex-col sm:flex-row items-center gap-3">
+                        <input
+                          type="text"
+                          ref={newChapterInputRef}
+                          value={newChapterTitle}
+                          onChange={(e) => setNewChapterTitle(e.target.value)}
+                          placeholder="Nhập tên chương mới (VD: Chương 1)..."
+                          className="flex-1 w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition"
+                        />
+                        <button type="submit" className="w-full sm:w-auto bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-5 py-2.5 rounded-xl transition shadow shrink-0">
+                          + Thêm chương
+                        </button>
+                      </form>
+                    </div>
+                  )}
 
                   <div className="space-y-3">
                     <h3 className="text-sm font-bold text-slate-200">Danh sách chương ({chapters.length})</h3>
