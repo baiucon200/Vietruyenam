@@ -74,16 +74,6 @@ export default function PublicStoryOverviewPage() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      <header className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 sm:px-8 py-4 flex items-center justify-between gap-4">
-        <Link href="/series" className="flex items-center gap-2 font-bold text-lg text-white hover:text-amber-400 transition">
-          <span>📖</span>
-          <span>Vietruyenam</span>
-        </Link>
-        <Link href="/series" className="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">
-          Trang chủ
-        </Link>
-      </header>
-
       <main className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-8 py-8 sm:py-12 space-y-8">
         <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl relative overflow-hidden">
           <div className="space-y-3 relative z-10">
