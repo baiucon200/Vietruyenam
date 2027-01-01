@@ -409,9 +409,9 @@ export default function SeriesDashboardClient() {
                   Tạo truyện ngay
                 </button>
               </div>
-            )}
+            ) : null}
 
-            {!selectedSeriesId && (
+            {!loadingMine && mineError !== 'UNAUTHENTICATED' && mySeries.length > 0 && !selectedSeriesId && (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {mySeries.map((s) => (
                   <div
@@ -514,13 +514,13 @@ export default function SeriesDashboardClient() {
               </div>
             )}
 
-            {selectedSeriesId && !selectedBookId && (
+            {!loadingMine && mineError !== 'UNAUTHENTICATED' && mySeries.length > 0 && selectedSeriesId && !selectedBookId && (
               <div>
                 {/* Level 2: Series Detail & Book list */}
               </div>
             )}
 
-            {selectedSeriesId && selectedBookId && (
+            {!loadingMine && mineError !== 'UNAUTHENTICATED' && mySeries.length > 0 && selectedSeriesId && selectedBookId && (
               <div>
                 {/* Level 3: Book Detail & Chapter list */}
               </div>
