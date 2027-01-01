@@ -25,26 +25,87 @@ export default function SeriesDashboardClient() {
   const continueTarget = React.useMemo(() => {
     if (!mySeries || mySeries.length === 0) return null;
     const lastId = loadLastActiveSeriesId();
+    let targetSeries = null;
+    let resume = null;
+
     if (lastId) {
-      const found = mySeries.find((s) => s.id === lastId);
-      if (found) {
-        const resume = loadResumePoint(lastId);
-        return {
-          seriesId: found.id,
-          seriesTitle: found.title,
-          chapterId: resume?.chapterId,
-        };
+      targetSeries = mySeries.find((s) => s.id === lastId);
+      if (targetSeries) {
+        resume = loadResumePoint(lastId);
       }
     }
-    // Fallback theo updatedAt mới nhất của mySeries
-    const sorted = [...mySeries].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
-    const top = sorted[0];
-    if (!top) return null;
-    const resume = loadResumePoint(top.id);
+
+    if (!targetSeries) {
+      const sorted = [...mySeries].sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+      targetSeries = sorted[0];
+      if (targetSeries) {
+        resume = loadResumePoint(targetSeries.id);
+      }
+    }
+
+    if (!targetSeries) return null;
+
+    let bookId = resume?.bookId;
+    let chapterId = resume?.chapterId;
+    let bookTitle = '';
+    let chapterTitle = '';
+
+    const books = targetSeries.books || [];
+
+    if (bookId) {
+      const foundBook = books.find((b: any) => b.id === bookId);
+      if (foundBook) {
+        bookTitle = foundBook.title || '';
+        if (chapterId) {
+          const foundChapter = (foundBook.chapters || []).find((c: any) => c.id === chapterId);
+          if (foundChapter) {
+            chapterTitle = foundChapter.title || '';
+          }
+        }
+      }
+    }
+
+    // Fallback an toàn nếu chưa có resume hoặc không tìm thấy khớp chính xác
+    if (!bookId || !bookTitle) {
+      if (books.length > 0) {
+        const firstBook = books[0];
+        bookId = firstBook.id;
+        bookTitle = firstBook.title || '';
+        if (!chapterId || !chapterTitle) {
+          const chapters = firstBook.chapters || [];
+          if (chapters.length > 0) {
+            const firstChapter = chapters[0];
+            chapterId = firstChapter.id;
+            chapterTitle = firstChapter.title || '';
+          }
+        }
+      }
+    } else if (!chapterId || !chapterTitle) {
+      const foundBook = books.find((b: any) => b.id === bookId);
+      if (foundBook) {
+        const chapters = foundBook.chapters || [];
+        if (chapters.length > 0) {
+          const firstChapter = chapters[0];
+          chapterId = firstChapter.id;
+          chapterTitle = firstChapter.title || '';
+        }
+      }
+    }
+
+    const params = new URLSearchParams();
+    if (bookId) params.set('book', bookId);
+    if (chapterId) params.set('chapter', chapterId);
+    const queryStr = params.toString();
+    const href = queryStr ? `/series/${targetSeries.id}?${queryStr}` : `/series/${targetSeries.id}`;
+
     return {
-      seriesId: top.id,
-      seriesTitle: top.title,
-      chapterId: resume?.chapterId,
+      seriesId: targetSeries.id,
+      seriesTitle: targetSeries.title,
+      bookId,
+      bookTitle,
+      chapterId,
+      chapterTitle,
+      href,
     };
   }, [mySeries]);
 
@@ -419,10 +480,10 @@ export default function SeriesDashboardClient() {
                     Tiếp tục viết
                   </span>
                   <h2 className="text-base font-bold text-white line-clamp-1">{continueTarget.seriesTitle}</h2>
-                  <p className="text-xs text-slate-400">Trở lại không gian sáng tác bộ truyện bạn đang viết dở.</p>
+                  <p className="text-xs text-slate-400">{[continueTarget.bookTitle, continueTarget.chapterTitle].filter(Boolean).join(' · ')}</p>
                 </div>
                 <Link
-                  href={`/series/${continueTarget.seriesId}`}
+                  href={continueTarget.href}
                   className="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-5 py-2.5 rounded-xl transition shadow shrink-0 flex items-center gap-1.5"
                 >
                   <span>Vào viết ngay &rarr;</span>
