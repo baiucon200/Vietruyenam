@@ -137,20 +137,24 @@ export default function ClientHeader({ user, version, onToggleLeft, onToggleLeft
         </a>
       </div>
       <div className="flex items-center gap-1.5 sm:gap-2.5 text-xs">
-        <a href="/series?tab=mine" className="bg-amber-600 hover:bg-amber-500 text-white px-2.5 sm:px-3 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0 shadow-2xs">
-          ✍️ <span className="hidden sm:inline">My product</span><span className="sm:hidden">Workspace</span>
-        </a>
-        <button
-          type="button"
-          onClick={() => {
-            setIsNewSeriesOpen(true);
-            window.dispatchEvent(new Event('open-new-series-modal'));
-          }}
-          className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 sm:px-3 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0 shadow-2xs"
-          title="Tạo bộ truyện mới"
-        >
-          + <span className="hidden md:inline">Tạo truyện mới</span><span className="md:hidden">Tạo truyện</span>
-        </button>
+        <div className="relative group">
+          <a href="/series?tab=mine" className="bg-amber-600 hover:bg-amber-500 text-white px-2.5 sm:px-3 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0 shadow-2xs">
+            ✍️ <span className="hidden sm:inline">My product</span><span className="sm:hidden">Workspace</span>
+          </a>
+          <div className="opacity-0 invisible group-hover:opacity-100 group-hover:visible focus-within:opacity-100 focus-within:visible transition pt-1.5 absolute left-0 top-full z-50">
+            <button
+              type="button"
+              onClick={() => {
+                setIsNewSeriesOpen(true);
+                window.dispatchEvent(new Event('open-new-series-modal'));
+              }}
+              className="bg-white hover:bg-slate-50 text-slate-700 px-3 py-2 rounded-xl font-bold transition flex items-center gap-1.5 shrink-0 shadow-xl border border-slate-200 whitespace-nowrap"
+              title="Tạo bộ truyện mới"
+            >
+              + <span>Tạo truyện mới</span>
+            </button>
+          </div>
+        </div>
         <a href="/ideas" className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 sm:px-2.5 py-1.5 rounded-xl font-bold transition flex items-center gap-1 shrink-0">
           🌱 <span className="hidden md:inline">Hạt giống ý tưởng</span><span className="md:hidden">Ý tưởng</span>
         </a>
