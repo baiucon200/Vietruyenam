@@ -11,6 +11,9 @@ export default function ClientHeader({ user, version, onToggleLeft, onToggleLeft
   const [isNewSeriesOpen, setIsNewSeriesOpen] = useState(false);
   const [isAiConfigModalOpen, setIsAiConfigModalOpen] = useState(false);
   const [isWorkspacePage, setIsWorkspacePage] = useState(false);
+  const [headerHidden, setHeaderHidden] = useState(false);
+  const lastScrollYRef = useRef(0);
+  const rafIdRef = useRef<number | null>(null);
   const [aiConfig, setAiConfigState] = useState<AiConfig>({
     provider: 'gemini',
     geminiKey: '',
@@ -99,6 +102,38 @@ export default function ClientHeader({ user, version, onToggleLeft, onToggleLeft
     };
   }, []);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const handleScroll = () => {
+      if (rafIdRef.current !== null) return;
+      rafIdRef.current = requestAnimationFrame(() => {
+        rafIdRef.current = null;
+        const y = window.scrollY;
+        const lastY = lastScrollYRef.current;
+
+        if (y <= 64) {
+          setHeaderHidden(false);
+        } else if (y - lastY > 8 && y > 64) {
+          setMenuOpen(false);
+          setHeaderHidden(true);
+        } else if (lastY - y > 8) {
+          setHeaderHidden(false);
+        }
+
+        lastScrollYRef.current = y;
+      });
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafIdRef.current !== null) {
+        cancelAnimationFrame(rafIdRef.current);
+      }
+    };
+  }, []);
+
   const handleToggleMenu = () => {
     setMenuOpen(!menuOpen);
   };
@@ -118,7 +153,7 @@ export default function ClientHeader({ user, version, onToggleLeft, onToggleLeft
   const hasConfigured = aiConfig.provider === 'openai' ? !!aiConfig.openaiKey.trim() && !!aiConfig.openaiModel.trim() : !!aiConfig.geminiKey.trim();
   return (
     <>
-      <header className="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-50 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between shadow-xs">
+      <header className={`border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-50 px-3 sm:px-6 py-3 sm:py-4 flex items-center justify-between shadow-xs transition-transform duration-200 will-change-transform ${headerHidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'}`}>
       <div className="flex items-center gap-2 shrink-0">
         {showToggle && (
           <button
@@ -259,14 +294,14 @@ export default function ClientHeader({ user, version, onToggleLeft, onToggleLeft
           )}
         </div>
       </div>
-      <AiConfigModal
-        isOpen={isAiConfigModalOpen}
-        onClose={() => setIsAiConfigModalOpen(false)}
-        onSaved={() => {
-          setAiConfigState(getAiConfig());
-        }}
-      />
     </header>
+    <AiConfigModal
+      isOpen={isAiConfigModalOpen}
+      onClose={() => setIsAiConfigModalOpen(false)}
+      onSaved={() => {
+        setAiConfigState(getAiConfig());
+      }}
+    />
     <NewSeriesModal
       isOpen={isNewSeriesOpen}
       onClose={() => setIsNewSeriesOpen(false)}
