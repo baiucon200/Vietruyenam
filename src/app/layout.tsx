@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Lora } from 'next/font/google';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
@@ -73,10 +73,19 @@ export default async function RootLayout({
     console.error('Error reading package.json version:', e);
   }
 
+  let isWorkspace = false;
+  try {
+    const headersList = await headers();
+    const pathname = headersList.get('x-invoke-path') || headersList.get('x-matched-path') || headersList.get('referer') || '';
+    isWorkspace = pathname.includes('/series/');
+  } catch {
+    // ignore
+  }
+
   return (
     <html lang="vi">
       <body className={`bg-slate-50 text-slate-900 min-h-screen flex flex-col font-sans ${lora.variable}`}>
-        <ClientHeader user={user} version={version} />
+        {!isWorkspace && <ClientHeader user={user} version={version} />}
         <main className="flex-1 flex flex-col">{children}</main>
       </body>
     </html>

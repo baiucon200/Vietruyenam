@@ -4,7 +4,7 @@ import { getAiConfig, saveAiConfig, getAiUsage, resetAiUsage, AiConfig, AiUsage 
 import AiConfigModal from '@/components/AiConfigModal';
 import NewSeriesModal from '@/components/NewSeriesModal';
 
-export default function ClientHeader({ user, version, onToggleLeft }: { user: any; version?: string; onToggleLeft?: () => void }) {
+export default function ClientHeader({ user, version, onToggleLeft, onToggleLeftSidebar }: { user: any; version?: string; onToggleLeft?: () => void; onToggleLeftSidebar?: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [fsz, setFsz] = useState('18px');
   const [avatarError, setAvatarError] = useState(false);
@@ -37,10 +37,12 @@ export default function ClientHeader({ user, version, onToggleLeft }: { user: an
     }
   }, []);
 
-  const showToggle = onToggleLeft || isWorkspacePage;
+  const showToggle = onToggleLeftSidebar || onToggleLeft || isWorkspacePage;
 
   const handleToggle = () => {
-    if (onToggleLeft) {
+    if (onToggleLeftSidebar) {
+      onToggleLeftSidebar();
+    } else if (onToggleLeft) {
       onToggleLeft();
     } else {
       window.dispatchEvent(new CustomEvent('vietruyenam_toggle_left'));
@@ -122,8 +124,9 @@ export default function ClientHeader({ user, version, onToggleLeft }: { user: an
           <button
             type="button"
             onClick={handleToggle}
+            aria-label="Mở/đóng cây thư mục"
+            title="Mở/đóng cây thư mục"
             className="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 p-2 rounded-xl border border-slate-200 transition flex items-center justify-center shrink-0 shadow-2xs"
-            title="Mở/đóng danh sách Tập & chương"
           >
             ☰
           </button>

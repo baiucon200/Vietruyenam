@@ -19,6 +19,7 @@ import { buildAiHeaders } from '@/lib/aiClient';
 import { useAutoSaveDraft } from '@/hooks/useAutoSaveDraft';
 import LeftSidebarPanel from '@/components/workspace/LeftSidebarPanel';
 import CenterEditorPanel from '@/components/workspace/CenterEditorPanel';
+import ClientHeader from '@/components/ClientHeader';
 
 export default function Workspace() {
   const { id } = useParams();
@@ -1582,6 +1583,10 @@ const handleSaveSeriesTitle = async () => {
 
   return (
     <div className="h-screen overflow-hidden flex flex-col bg-slate-50 text-slate-900 font-sans min-w-0">
+      <ClientHeader
+        user={s?.user}
+        onToggleLeftSidebar={() => setIsLeftOpen((v) => !v)}
+      />
       {/* AI Settings Modal */}
       
       <WorkspaceModals
