@@ -107,6 +107,22 @@ export default function PublicReadPage() {
     return () => controller.abort();
   }, [routeId, chapterIdFromQuery]);
 
+  useEffect(() => {
+    if (!chapter?.seriesId || !chapter?.id) return;
+    try {
+      const payload = {
+        seriesId: chapter.seriesId,
+        seriesTitle: series?.title || chapter.seriesTitle || 'Bộ truyện',
+        chapterId: chapter.id,
+        chapterTitle: chapter.title,
+        updatedAt: new Date().toISOString(),
+      };
+      window.localStorage.setItem('vietruyenam_reading_resume', JSON.stringify(payload));
+    } catch {
+      // Bỏ qua nếu trình duyệt chặn localStorage
+    }
+  }, [chapter, series?.title]);
+
   const { prevChapter, nextChapter } = useMemo(() => {
     if (!series || !chapter) return { prevChapter: null, nextChapter: null };
     const flat = series.books.flatMap((b) => b.chapters);
