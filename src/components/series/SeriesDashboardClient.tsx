@@ -279,40 +279,6 @@ export default function SeriesDashboardClient() {
   };
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      <header className="border-b border-slate-800 bg-slate-900/60 backdrop-blur sticky top-0 z-30 px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-6">
-          <nav className="flex items-center gap-2 bg-slate-800/60 p-1 rounded-xl border border-slate-700/50">
-              <button
-                type="button"
-                onClick={() => handleTabChange('all')}
-                className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
-                  tab === 'all'
-                    ? 'bg-amber-500 text-slate-950 shadow'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Bản xem thử
-              </button>
-            <button
-              type="button"
-              onClick={() => {
-                handleTabChange('mine');
-                if (mineError === 'UNAUTHENTICATED') {
-                  fetchMine();
-                }
-              }}
-              className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
-                tab === 'mine'
-                  ? 'bg-amber-500 text-slate-950 shadow'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              My product
-            </button>
-          </nav>
-        </div>
-      </header>
-
       <main className="flex-1 max-w-7xl w-full mx-auto p-6 md:p-10 space-y-6">
         {tab === 'all' && (
           <div className="space-y-6">
@@ -434,24 +400,64 @@ export default function SeriesDashboardClient() {
               </div>
 
               {/* Thanh khu mục góc phải: cấp 1 = + Tạo truyện mới; cấp 2 = Mở editor → (/series/${s.id}); cấp 3 = link phụ Mở editor → + nút phụ + Thêm chương */}
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {!selectedSeriesId ? (
-                  <button
-                    type="button"
-                    onClick={() => setIsNewModalOpen(true)}
-                    className="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition shadow flex items-center gap-1.5"
-                  >
-                    <span>+ Tạo truyện mới</span>
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleTabChange('all')}
+                      className="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-4 py-2 rounded-xl transition border border-slate-700 shadow flex items-center gap-1.5"
+                    >
+                      <span>Bản xem thử</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsNewModalOpen(true)}
+                      className="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition shadow flex items-center gap-1.5"
+                    >
+                      <span>+ Tạo truyện mới</span>
+                    </button>
+                  </>
                 ) : !selectedBookId ? (
-                  <Link
-                    href={`/series/${selectedSeriesId}`}
-                    className="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition shadow flex items-center gap-1.5"
-                  >
-                    <span>Mở editor &rarr;</span>
-                  </Link>
+                  <>
+                    <form onSubmit={handleCreateBook} className="flex items-center gap-1.5">
+                      <input
+                        type="text"
+                        value={newBookTitle}
+                        onChange={(e) => setNewBookTitle(e.target.value)}
+                        placeholder="Nhập tên tập mới..."
+                        className="w-44 sm:w-52 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition"
+                      />
+                      <button
+                        type="submit"
+                        className="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition shadow shrink-0"
+                      >
+                        + Thêm tập
+                      </button>
+                    </form>
+                    <button
+                      type="button"
+                      onClick={() => handleTabChange('all')}
+                      className="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-4 py-2 rounded-xl transition border border-slate-700 shadow flex items-center gap-1.5"
+                    >
+                      <span>Bản xem thử</span>
+                    </button>
+                    <Link
+                      href={`/series/${selectedSeriesId}`}
+                      className="text-amber-400 hover:text-amber-300 text-xs font-semibold px-3 py-2 rounded-xl bg-slate-800/80 border border-slate-700/50 transition flex items-center gap-1"
+                    >
+                      <span>Mở editor &rarr;</span>
+                    </Link>
+                  </>
                 ) : (
-                  <div className="flex items-center gap-2">
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleTabChange('all')}
+                      className="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-4 py-2 rounded-xl transition border border-slate-700 shadow flex items-center gap-1.5"
+                    >
+                      <span>Bản xem thử</span>
+                    </button>
                     <Link
                       href={`/series/${selectedSeriesId}`}
                       className="text-amber-400 hover:text-amber-300 text-xs font-semibold px-3 py-2 rounded-xl bg-slate-800/80 border border-slate-700/50 transition flex items-center gap-1"
@@ -468,7 +474,7 @@ export default function SeriesDashboardClient() {
                     >
                       <span>+ Thêm chương</span>
                     </button>
-                  </div>
+                  </>
                 )}
               </div>
             </div>
@@ -627,21 +633,6 @@ export default function SeriesDashboardClient() {
               const books = s.books || [];
               return (
                 <div className="space-y-6">
-                  <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-5">
-                    <form onSubmit={handleCreateBook} className="flex flex-col sm:flex-row items-center gap-3">
-                      <input
-                        type="text"
-                        value={newBookTitle}
-                        onChange={(e) => setNewBookTitle(e.target.value)}
-                        placeholder="Nhập tên tập mới (VD: Tập 1)..."
-                        className="flex-1 w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-500 transition"
-                      />
-                      <button type="submit" className="w-full sm:w-auto bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-5 py-2.5 rounded-xl transition shadow shrink-0">
-                        + Thêm tập
-                      </button>
-                    </form>
-                  </div>
-
                   <div className="space-y-3">
                     <h3 className="text-sm font-bold text-slate-200">Danh sách tập ({books.length})</h3>
                     {books.length === 0 ? (
