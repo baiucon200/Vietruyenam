@@ -20,7 +20,8 @@ export default function SeriesDashboardClient() {
   const [selectedBookId, setSelectedBookId] = useState<string | null>(null);
   const [newBookTitle, setNewBookTitle] = useState('');
   const [newChapterTitle, setNewChapterTitle] = useState('');
-  const chapterInputRef = useRef<HTMLInputElement>(null);
+  const newChapterInputRef = useRef<HTMLInputElement>(null);
+  const hasRestoredUrl = useRef(false);
   const continueTarget = React.useMemo(() => {
     if (!mySeries || mySeries.length === 0) return null;
     const lastId = loadLastActiveSeriesId();
@@ -47,20 +48,23 @@ export default function SeriesDashboardClient() {
     };
   }, [mySeries]);
 
-  // Sync state changes with URL query parameters (?tab=mine&series=...&book=...)
+  // Sync state changes with URL query parameters on initial load
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const tabParam = params.get('tab');
     if (tabParam === 'mine') {
       setTab('mine');
+    } else if (tabParam === 'all') {
+      setTab('all');
     }
     fetchAll();
     fetchMine();
   }, []);
 
-  // When mySeries loads or updates, check URL params for initial deep-linking of selectedSeriesId / selectedBookId
+  // When mySeries loads or updates, check URL params for initial deep-linking of selectedSeriesId / selectedBookId (only once via ref guard)
   useEffect(() => {
-    if (mySeries.length > 0) {
+    if (mySeries.length > 0 && !hasRestoredUrl.current) {
+      hasRestoredUrl.current = true;
       const params = new URLSearchParams(window.location.search);
       const seriesParam = params.get('series');
       const bookParam = params.get('book');
@@ -110,7 +114,12 @@ export default function SeriesDashboardClient() {
     if (newTab === 'mine') {
       updateUrlParams(selectedSeriesId, selectedBookId);
     } else {
-      window.history.replaceState({}, '', '/series');
+      const params = new URLSearchParams(window.location.search);
+      params.set('tab', 'all');
+      params.delete('series');
+      params.delete('book');
+      const queryStr = params.toString();
+      window.history.replaceState({}, '', queryStr ? `/series?${queryStr}` : '/series');
     }
   };
 
@@ -301,13 +310,13 @@ export default function SeriesDashboardClient() {
 
         {tab === 'mine' && (
           <div className="space-y-6">
-            {/* Thanh khu mục với Quay lại, Breadcrumb, và + Tạo truyện mới */}
+            {/* Thanh khu mục với Quay lại, Breadcrumb, và Nút góc phải */}
             <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3 flex-wrap">
                 {selectedBookId ? (
                   <button
                     type="button"
-                    onClick={() => setSelectedBookId(null)}
+                    onClick={() => { setSelectedBookId(null); updateUrlParams(selectedSeriesId, null); }}
                     className="text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1 bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700/50"
                   >
                     &larr; Quay lại
@@ -315,7 +324,7 @@ export default function SeriesDashboardClient() {
                 ) : selectedSeriesId ? (
                   <button
                     type="button"
-                    onClick={() => setSelectedSeriesId(null)}
+                    onClick={() => { setSelectedSeriesId(null); setSelectedBookId(null); updateUrlParams(null, null); }}
                     className="text-xs text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1 bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700/50"
                   >
                     &larr; Quay lại
@@ -331,7 +340,7 @@ export default function SeriesDashboardClient() {
                 <div className="flex items-center gap-2 text-xs text-slate-300 font-medium">
                   <button
                     type="button"
-                    onClick={() => { setSelectedSeriesId(null); setSelectedBookId(null); }}
+                    onClick={() => { setSelectedSeriesId(null); setSelectedBookId(null); updateUrlParams(null, null); }}
                     className="hover:text-amber-400 transition"
                   >
                     Truyện của tôi
@@ -341,7 +350,7 @@ export default function SeriesDashboardClient() {
                       <span className="text-slate-600">/</span>
                       <button
                         type="button"
-                        onClick={() => setSelectedBookId(null)}
+                        onClick={() => { setSelectedBookId(null); updateUrlParams(selectedSeriesId, null); }}
                         className="hover:text-amber-400 transition font-semibold text-amber-300 truncate max-w-[200px]"
                       >
                         {mySeries.find(s => s.id === selectedSeriesId)?.title || 'Bộ truyện'}
@@ -363,20 +372,44 @@ export default function SeriesDashboardClient() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  if (selectedSeriesId && selectedBookId) {
-                    chapterInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    chapterInputRef.current?.focus();
-                  } else {
-                    setIsNewModalOpen(true);
-                  }
-                }}
-                className="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition shadow flex items-center gap-1.5"
-              >
-                <span>{selectedSeriesId && selectedBookId ? '+ Thêm chương' : '+ Tạo truyện mới'}</span>
-              </button>
+              {/* Thanh khu mục góc phải: cấp 1 = + Tạo truyện mới; cấp 2 = Mở editor → (/series/${s.id}); cấp 3 = link phụ Mở editor → + nút phụ + Thêm chương */}
+              <div className="flex items-center gap-2">
+                {!selectedSeriesId ? (
+                  <button
+                    type="button"
+                    onClick={() => setIsNewModalOpen(true)}
+                    className="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition shadow flex items-center gap-1.5"
+                  >
+                    <span>+ Tạo truyện mới</span>
+                  </button>
+                ) : !selectedBookId ? (
+                  <Link
+                    href={`/series/${selectedSeriesId}`}
+                    className="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition shadow flex items-center gap-1.5"
+                  >
+                    <span>Mở editor &rarr;</span>
+                  </Link>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href={`/series/${selectedSeriesId}`}
+                      className="text-amber-400 hover:text-amber-300 text-xs font-semibold px-3 py-2 rounded-xl bg-slate-800/80 border border-slate-700/50 transition flex items-center gap-1"
+                    >
+                      <span>Mở editor &rarr;</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        newChapterInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        newChapterInputRef.current?.focus();
+                      }}
+                      className="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold px-4 py-2 rounded-xl transition shadow flex items-center gap-1.5"
+                    >
+                      <span>+ Thêm chương</span>
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
 
             {continueTarget && !selectedSeriesId && (
@@ -590,7 +623,7 @@ export default function SeriesDashboardClient() {
                     <form onSubmit={handleCreateChapter} className="flex flex-col sm:flex-row items-center gap-3">
                       <input
                         type="text"
-                        ref={chapterInputRef}
+                        ref={newChapterInputRef}
                         value={newChapterTitle}
                         onChange={(e) => setNewChapterTitle(e.target.value)}
                         placeholder="Nhập tên chương mới (VD: Chương 1)..."
