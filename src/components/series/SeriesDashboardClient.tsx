@@ -46,6 +46,7 @@ export default function SeriesDashboardClient() {
     };
   }, [mySeries]);
 
+  // Sync state changes with URL query parameters (?tab=mine&series=...&book=...)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const tabParam = params.get('tab');
@@ -56,10 +57,117 @@ export default function SeriesDashboardClient() {
     fetchMine();
   }, []);
 
+  // When mySeries loads or updates, check URL params for initial deep-linking of selectedSeriesId / selectedBookId
+  useEffect(() => {
+    if (mySeries.length > 0) {
+      const params = new URLSearchParams(window.location.search);
+      const seriesParam = params.get('series');
+      const bookParam = params.get('book');
+      if (seriesParam && mySeries.some((s) => s.id === seriesParam)) {
+        setSelectedSeriesId(seriesParam);
+        if (bookParam) {
+          const targetSeries = mySeries.find((s) => s.id === seriesParam);
+          if (targetSeries?.books?.some((b: any) => b.id === bookParam)) {
+            setSelectedBookId(bookParam);
+          }
+        }
+      }
+    }
+  }, [mySeries]);
+
+  const updateUrlParams = (newSeriesId: string | null, newBookId: string | null) => {
+    const params = new URLSearchParams(window.location.search);
+    params.set('tab', 'mine');
+    if (newSeriesId) {
+      params.set('series', newSeriesId);
+    } else {
+      params.delete('series');
+    }
+    if (newBookId) {
+      params.set('book', newBookId);
+    } else {
+      params.delete('book');
+    }
+    const queryStr = params.toString();
+    const url = queryStr ? `/series?${queryStr}` : '/series?tab=mine';
+    window.history.replaceState({}, '', url);
+  };
+
+  const handleSelectSeries = (sId: string | null) => {
+    setSelectedSeriesId(sId);
+    setSelectedBookId(null);
+    updateUrlParams(sId, null);
+  };
+
+  const handleSelectBook = (bId: string | null) => {
+    setSelectedBookId(bId);
+    updateUrlParams(selectedSeriesId, bId);
+  };
+
   const handleTabChange = (newTab: 'all' | 'mine') => {
     setTab(newTab);
-    const url = newTab === 'mine' ? '/series?tab=mine' : '/series';
-    window.history.replaceState({}, '', url);
+    if (newTab === 'mine') {
+      updateUrlParams(selectedSeriesId, selectedBookId);
+    } else {
+      window.history.replaceState({}, '', '/series');
+    }
+  };
+
+  const handleCreateBook = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newBookTitle.trim() || !selectedSeriesId) return;
+    try {
+      const res = await fetch('/api/books', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ seriesId: selectedSeriesId, title: newBookTitle.trim() }),
+      });
+      if (res.ok) {
+        setNewBookTitle('');
+        await fetchMine();
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleCreateChapter = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newChapterTitle.trim() || !selectedBookId) return;
+    try {
+      const res = await fetch('/api/chapters', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bookId: selectedBookId, title: newChapterTitle.trim() }),
+      });
+      if (res.ok) {
+        setNewChapterTitle('');
+        await fetchMine();
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleToggleChapterPublic = async (chapter: any) => {
+    try {
+      const endpoint = `/api/chapters/${chapter.id}`;
+      const res = await fetch(endpoint, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: chapter.title,
+          content: chapter.content ?? '',
+          isPublic: !chapter.isPublic,
+          ...(chapter.authorId ? { authorId: chapter.authorId } : {}),
+        }),
+      });
+      if (res.ok) {
+        await fetchMine();
+      }
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   const fetchAll = async () => {
@@ -301,12 +409,13 @@ export default function SeriesDashboardClient() {
                   Tạo truyện ngay
                 </button>
               </div>
-            ) : (
+            ) : !selectedSeriesId ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {mySeries.map((s) => (
                   <div
                     key={s.id}
-                    className="group bg-slate-900/80 border border-slate-800 hover:border-slate-700 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-sm transition"
+                    onClick={() => handleSelectSeries(s.id)}
+                    className="group bg-slate-900/80 border border-slate-800 hover:border-slate-700 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-sm transition cursor-pointer"
                   >
                     <div className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
@@ -315,12 +424,9 @@ export default function SeriesDashboardClient() {
                             {s.title ? s.title.charAt(0).toUpperCase() : '?'}
                           </div>
                           <div className="min-w-0">
-                            <Link
-                              href={`/series/${s.id}`}
-                              className="text-base font-bold text-slate-100 hover:text-amber-400 transition block truncate"
-                            >
+                            <span className="text-base font-bold text-slate-100 group-hover:text-amber-400 transition block truncate">
                               {s.title}
-                            </Link>
+                            </span>
                             <div className="text-[11px] text-slate-400 mt-0.5">
                               {(() => {
                                 const books = s.books || [];
@@ -352,7 +458,7 @@ export default function SeriesDashboardClient() {
                       </p>
 
                       {expandedSeriesIds[s.id] && (
-                        <div className="mt-3 pt-3 border-t border-slate-800 space-y-2 max-h-48 overflow-y-auto">
+                        <div className="mt-3 pt-3 border-t border-slate-800 space-y-2 max-h-48 overflow-y-auto" onClick={(e) => e.stopPropagation()}>
                           {(s.books || []).map((b: any) => (
                             <div key={b.id} className="text-xs space-y-1">
                               <div className="font-bold text-amber-400">📖 {b.title} ({b.chapters?.length || 0})</div>
@@ -370,17 +476,21 @@ export default function SeriesDashboardClient() {
                       )}
                     </div>
 
-                    <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                    <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center gap-3">
                         <Link
                           href={`/series/${s.id}`}
+                          onClick={(e) => e.stopPropagation()}
                           className="text-amber-400 hover:underline font-bold flex items-center gap-1"
                         >
                           Vào viết &rarr;
                         </Link>
                         <button
                           type="button"
-                          onClick={() => setExpandedSeriesIds(prev => ({ ...prev, [s.id]: !prev[s.id] }))}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setExpandedSeriesIds(prev => ({ ...prev, [s.id]: !prev[s.id] }));
+                          }}
                           className="text-slate-300 hover:text-white font-medium bg-slate-800 px-2.5 py-1 rounded-lg transition"
                         >
                           {expandedSeriesIds[s.id] ? 'Thu gọn' : 'Chi tiết'}
@@ -390,6 +500,7 @@ export default function SeriesDashboardClient() {
                         <Link
                           href={`/story/${s.id}`}
                           target="_blank"
+                          onClick={(e) => e.stopPropagation()}
                           className="text-slate-400 hover:text-slate-200 text-[11px] underline"
                         >
                           Xem công khai
