@@ -76,11 +76,45 @@ model Series {
   readerNotes  ReaderNote[]
   plotThreads  PlotThread[]
   anchorEvents AnchorEvent[]
+  ratingAvg     Float          @default(0)
+  ratingCount   Int            @default(0)
+  critiqueCount Int            @default(0)
+  reviews       SeriesReview[]
 
   @@index([userId])
   @@index([isPublic])
 }
+model SeriesReview {
+  id             String       @id @default(cuid())
+  seriesId       String
+  series         Series       @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  reviewerUserId String
+  reviewerName   String
+  kind           String       // "RATING" | "REVIEW" | "CRITIQUE"
+  score          Int          // 1..5
+  focus          String?      // "PLOT" | "LOGIC" | "PACING" | "PROSE"
+  chapterId      String?
+  chapterTitle   String?
+  title          String?
+  body           String
+  helpfulCount   Int          @default(0)
+  votes          ReviewVote[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 
+  @@unique([seriesId, reviewerUserId])
+  @@index([seriesId, createdAt])
+}
+
+model ReviewVote {
+  id         String       @id @default(cuid())
+  reviewId   String
+  review     SeriesReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  userId     String
+  createdAt  DateTime     @default(now())
+
+  @@unique([reviewId, userId])
+}
 model PlotThread {
   id           String   @id @default(cuid())
   seriesId     String
