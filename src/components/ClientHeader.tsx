@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { getAiConfig, saveAiConfig, getAiUsage, AiConfig, AiUsage } from '@/lib/aiClient';
 import AiConfigModal from '@/components/AiConfigModal';
 import NewSeriesModal from '@/components/NewSeriesModal';
@@ -21,6 +22,7 @@ export default function ClientHeader({
   chapterTitle?: string;
   onChangeChapterTitle?: (value: string) => void;
 }) {
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [fsz, setFsz] = useState('18px');
   const [avatarError, setAvatarError] = useState(false);
@@ -189,14 +191,14 @@ export default function ClientHeader({
         method: 'POST',
       });
       if (res.ok) {
-        window.location.href = '/';
+        window.location.assign('/');
         return;
       }
     } catch {
       // ignore
     }
     // Fallback nếu API chỉ hỗ trợ GET hoặc POST thất bại
-    window.location.href = '/api/auth/logout';
+    window.location.assign('/api/auth/logout');
   };
 
   const handleToggleMenu = () => {
@@ -370,19 +372,20 @@ export default function ClientHeader({
                 {/* Phần thông tin tài khoản */}
                 {user ? (
                   <div className="space-y-2 bg-slate-50/80 p-3 rounded-xl border border-slate-100">
-                    <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        window.location.assign('/profile');
+                      }}
+                      className="w-full text-left flex items-center justify-between gap-2 p-1.5 -mx-1.5 rounded-xl hover:bg-slate-100 transition group cursor-pointer"
+                    >
                       <div className="min-w-0">
-                        <div className="font-bold text-slate-900 text-sm truncate">{user.name}</div>
+                        <div className="font-bold text-slate-900 text-sm truncate group-hover:text-amber-600 transition">{user.name}</div>
                         <div className="text-slate-500 truncate text-[11px]">{user.email || ''}</div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={handleLogout}
-                        className="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2.5 py-1 rounded-lg font-bold text-[11px] transition shrink-0 cursor-pointer"
-                      >
-                        Đăng xuất
-                      </button>
-                    </div>
+                      <span className="text-xs text-slate-400 group-hover:text-amber-600 font-extrabold pr-1">&rarr;</span>
+                    </button>
                   </div>
                 ) : (
                   <div className="bg-amber-50/80 border border-amber-200/60 p-3 rounded-xl flex items-center justify-between gap-2">
@@ -442,6 +445,20 @@ export default function ClientHeader({
                     <span className="flex items-center gap-2">❓ Hướng dẫn & Mẹo dùng nhanh</span>
                     <span className="text-xs text-slate-500">&rarr;</span>
                   </a>
+
+                  {user && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        handleLogout();
+                      }}
+                      className="w-full text-left px-3 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200/70 rounded-xl font-bold transition flex items-center justify-between cursor-pointer"
+                    >
+                      <span>🚪 Đăng xuất</span>
+                      <span className="text-xs text-rose-500 font-extrabold">&rarr;</span>
+                    </button>
+                  )}
                 </div>
               </div>
             )}

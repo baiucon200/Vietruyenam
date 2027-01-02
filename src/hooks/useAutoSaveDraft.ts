@@ -133,33 +133,46 @@ export function useAutoSaveDraft({
     }
   }, [setSaveStatus, trackStat]);
 
+  // Coordinated Auto-save for local storage (300ms) and server API (1500ms)
   useEffect(() => {
     const currentActiveCh = activeChRef.current;
     if (!currentActiveCh || !currentActiveCh.id) return;
-    if (conflictDataRef.current?.chapterId === currentActiveCh.id) return;
+    const chId = currentActiveCh.id;
+    if (conflictDataRef.current?.chapterId === chId) return;
+
+    // RULE 1: When activeCh.id changes or before title/content sync completes with the new activeCh,
+    // do NOT fire auto-save request if title/content still match the old chapter or differ from activeCh before user input.
+    // Specifically, if title/content have not yet been synchronized with currentActiveCh, skip.
+    if (title !== currentActiveCh.title && content !== (currentActiveCh.content || '')) {
+      // If neither title nor content match currentActiveCh yet, state update from selectCh/load is still pending propagation.
+      return;
+    }
 
     if (draftDebounceTimer.current) clearTimeout(draftDebounceTimer.current);
+    if (timer.current) clearTimeout(timer.current);
+
+    // RULE 2: Snapshot targetChapterId at the start of typing/editing (when debounce timer starts),
+    // and use this snapshot inside setTimeout instead of reading activeChRef.current / activeChIdRef.current lazily.
+    const targetChapterId = chId;
+
+    // 300ms local draft backup debounce
     draftDebounceTimer.current = setTimeout(() => {
-      persistDraftToLocal(currentActiveCh.id, titleRef.current, contentRef.current, false);
+      if (activeChIdRef.current !== targetChapterId) return;
+      persistDraftToLocal(targetChapterId, titleRef.current, contentRef.current, false);
     }, 300);
+
+    // 1500ms server API save debounce
+    setSaveStatus('Đang lưu...');
+    timer.current = setTimeout(() => {
+      if (activeChIdRef.current !== targetChapterId) return;
+      performSaveChapter(targetChapterId, titleRef.current, contentRef.current);
+    }, 1500);
 
     return () => {
       if (draftDebounceTimer.current) clearTimeout(draftDebounceTimer.current);
+      if (timer.current) clearTimeout(timer.current);
     };
-  }, [title, content, activeCh?.id, persistDraftToLocal]);
-
-  useEffect(() => {
-    const currentActiveCh = activeChRef.current;
-    if (!currentActiveCh || !currentActiveCh.id) return;
-    if (conflictDataRef.current?.chapterId === currentActiveCh.id) return;
-
-    setSaveStatus('Đang lưu...');
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      performSaveChapter(currentActiveCh.id, titleRef.current, contentRef.current);
-    }, 1500);
-    return () => { if (timer.current) clearTimeout(timer.current); };
-  }, [title, content, activeCh?.id, performSaveChapter, setSaveStatus]);
+  }, [title, content, activeCh?.id, persistDraftToLocal, performSaveChapter, setSaveStatus]);
 
   // Cleanup toastTimerRef and debounce timers on unmount
   useEffect(() => {
@@ -263,6 +276,11 @@ export function useAutoSaveDraft({
   }, [performSaveChapter, showDraftToast]);
 
   const selectCh = useCallback((ch: any) => {
+    // RULE 3: In selectCh, clear ALL old debounce timers and abort pending network requests BEFORE changing activeCh
+    if (draftDebounceTimer.current) clearTimeout(draftDebounceTimer.current);
+    if (timer.current) clearTimeout(timer.current);
+    if (abortControllerRef.current) abortControllerRef.current.abort();
+
     const prev = activeChRef.current;
     if (prev && prev.id && prev.id !== ch?.id) {
       saveDraftBackup({
@@ -272,6 +290,7 @@ export function useAutoSaveDraft({
         synced: false,
       });
     }
+
     activeChRef.current = ch;
     activeChIdRef.current = ch?.id || null;
     setConflictData(null);
@@ -279,6 +298,7 @@ export function useAutoSaveDraft({
     const chContent = ch.content || '';
     setContent(chContent);
     setChapterSummary(ch.summary || '');
+    lastSavedSnapshotRef.current = { id: ch.id, title: ch.title, content: chContent };
     lastSavedWordCountRef.current = chContent.trim() ? chContent.trim().split(/\s+/).length : 0;
     checkAndRestoreDraft(ch);
   }, [setTitle, setContent, setChapterSummary, checkAndRestoreDraft]);
