@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { SeriesReviewsSection } from '@/components/SeriesReviewsSection';
+import type { SeriesRatingSummary } from '@/lib/reviews';
 
 export default function PublicStoryOverviewPage() {
   const params = useParams();
@@ -11,6 +13,7 @@ export default function PublicStoryOverviewPage() {
   const [series, setSeries] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [ratingSummary, setRatingSummary] = useState<SeriesRatingSummary | null>(null);
 
   useEffect(() => {
     const loadSeries = async () => {
@@ -99,6 +102,9 @@ export default function PublicStoryOverviewPage() {
             </div>
             <div className="text-xs text-slate-400">
               Số tập: <strong className="text-slate-200 font-bold">{series.books.length}</strong> tập
+            </div>
+            <div className="text-xs text-slate-400">
+              Điểm: <strong className="text-amber-400 font-bold">{ratingSummary ? ratingSummary.ratingAvg.toFixed(1) : (series.ratingAvg || 0).toFixed(1)}</strong> ({ratingSummary ? ratingSummary.ratingCount : (series.ratingCount || 0)})
             </div>
 
             {firstChapterId && (
@@ -194,6 +200,8 @@ export default function PublicStoryOverviewPage() {
             </div>
           </div>
         )}
+
+        <SeriesReviewsSection seriesId={series.id} onSummaryChange={setRatingSummary} />
       </main>
     </div>
   );

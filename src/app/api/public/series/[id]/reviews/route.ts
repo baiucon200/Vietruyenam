@@ -1,18 +1,76 @@
 import { NextResponse } from 'next/server';
-import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from '@/lib/auth';
 import { recalculateSeriesRating } from '@/lib/reviews';
 
-const upsertSchema = z.object({
-  kind: z.enum(['RATING', 'REVIEW', 'CRITIQUE']),
-  score: z.number().int().min(1).max(5),
-  focus: z.enum(['PLOT', 'LOGIC', 'PACING', 'PROSE']).nullable().optional(),
-  chapterId: z.string().trim().min(1).max(120).nullable().optional(),
-  chapterTitle: z.string().trim().min(1).max(200).nullable().optional(),
-  title: z.string().trim().max(140).nullable().optional(),
-  body: z.string().trim().max(4000),
-});
+function parseUpsertPayload(raw: any): { error?: string; data?: { kind: string; score: number; focus: string | null; chapterId: string | null; chapterTitle: string | null; title: string | null; body: string } } {
+  if (!raw || typeof raw !== 'object') {
+    return { error: 'Dữ liệu không hợp lệ' };
+  }
+
+  const kind = ['RATING', 'REVIEW', 'CRITIQUE'].includes(raw.kind) ? raw.kind : null;
+  if (!kind) {
+    return { error: 'Loại đánh giá không hợp lệ (RATING, REVIEW, CRITIQUE)' };
+  }
+
+  const scoreNum = Number(raw.score);
+  if (!Number.isInteger(scoreNum) || scoreNum < 1 || scoreNum > 5) {
+    return { error: 'Điểm số phải là số nguyên từ 1 đến 5' };
+  }
+
+  let focus: string | null = null;
+  if (raw.focus !== undefined && raw.focus !== null) {
+    if (['PLOT', 'LOGIC', 'PACING', 'PROSE'].includes(raw.focus)) {
+      focus = raw.focus;
+    } else {
+      return { error: 'Focus không hợp lệ' };
+    }
+  }
+
+  let chapterId: string | null = null;
+  if (typeof raw.chapterId === 'string') {
+    const trimmed = raw.chapterId.trim();
+    if (trimmed !== '') {
+      chapterId = trimmed.length > 120 ? trimmed.slice(0, 120) : trimmed;
+    }
+  }
+
+  let chapterTitle: string | null = null;
+  if (typeof raw.chapterTitle === 'string') {
+    const trimmed = raw.chapterTitle.trim();
+    if (trimmed !== '') {
+      chapterTitle = trimmed.length > 200 ? trimmed.slice(0, 200) : trimmed;
+    }
+  }
+
+  let title: string | null = null;
+  if (typeof raw.title === 'string') {
+    const trimmed = raw.title.trim();
+    if (trimmed !== '') {
+      title = trimmed.length > 140 ? trimmed.slice(0, 140) : trimmed;
+    }
+  }
+
+  let body = '';
+  if (typeof raw.body === 'string') {
+    body = raw.body.trim();
+  }
+  if (body.length > 4000) {
+    body = body.slice(0, 4000);
+  }
+
+  return {
+    data: {
+      kind,
+      score: scoreNum,
+      focus,
+      chapterId,
+      chapterTitle,
+      title,
+      body,
+    },
+  };
+}
 
 export async function GET(
   request: Request,
@@ -105,9 +163,9 @@ export async function POST(
 
     const { id: seriesId } = await params;
     const raw = await request.json();
-    const parsed = upsertSchema.safeParse(raw);
-    if (!parsed.success) {
-      return NextResponse.json({ error: 'Dữ liệu không hợp lệ', details: parsed.error.flatten() }, { status: 400 });
+    const parsed = parseUpsertPayload(raw);
+    if (parsed.error || !parsed.data) {
+      return NextResponse.json({ error: parsed.error || 'Dữ liệu không hợp lệ' }, { status: 400 });
     }
 
     const { kind, score, focus, chapterId, chapterTitle, title, body } = parsed.data;

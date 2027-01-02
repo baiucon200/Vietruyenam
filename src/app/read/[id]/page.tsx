@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
+import { SeriesReviewsSection } from '@/components/SeriesReviewsSection';
 
 interface ChapterData {
   id: string;
@@ -251,6 +252,15 @@ export default function PublicReadPage() {
               Chương sau →
             </button>
           </div>
+
+          {chapter && (
+            <div className="pt-6 border-t border-slate-800">
+              <SeriesReviewsSection
+                seriesId={chapter.seriesId}
+                chapterContext={{ id: chapter.id, title: chapter.title }}
+              />
+            </div>
+          )}
         </main>
       </div>
     </div>
