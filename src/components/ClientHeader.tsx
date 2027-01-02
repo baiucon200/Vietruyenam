@@ -183,10 +183,25 @@ export default function ClientHeader({
     };
   }, [setHiddenState]);
 
+  const handleLogout = async () => {
+    try {
+      const res = await fetch('/api/auth/logout', {
+        method: 'POST',
+      });
+      if (res.ok) {
+        window.location.href = '/';
+        return;
+      }
+    } catch {
+      // ignore
+    }
+    // Fallback nếu API chỉ hỗ trợ GET hoặc POST thất bại
+    window.location.href = '/api/auth/logout';
+  };
+
   const handleToggleMenu = () => {
     setMenuOpen((prev) => !prev);
   };
-
   const handleSaveConfig = () => {
     if (aiConfig.provider === 'openai' && !aiConfig.openaiModel.trim()) {
       alert('Vui lòng nhập Tên Model (Model Name) khi sử dụng OpenAI-compatible.');
@@ -360,12 +375,13 @@ export default function ClientHeader({
                         <div className="font-bold text-slate-900 text-sm truncate">{user.name}</div>
                         <div className="text-slate-500 truncate text-[11px]">{user.email || ''}</div>
                       </div>
-                      <a
-                        href="/api/auth/logout"
-                        className="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2.5 py-1 rounded-lg font-bold text-[11px] transition shrink-0"
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2.5 py-1 rounded-lg font-bold text-[11px] transition shrink-0 cursor-pointer"
                       >
                         Đăng xuất
-                      </a>
+                      </button>
                     </div>
                   </div>
                 ) : (
@@ -421,7 +437,7 @@ export default function ClientHeader({
                   <a
                     href="/guide"
                     onClick={() => setMenuOpen(false)}
-                    className="w-full text-left px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-bold transition flex items-center justify-between block"
+                    className="w-full text-left px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-bold transition flex items-center justify-between"
                   >
                     <span className="flex items-center gap-2">❓ Hướng dẫn & Mẹo dùng nhanh</span>
                     <span className="text-xs text-slate-500">&rarr;</span>
@@ -438,6 +454,7 @@ export default function ClientHeader({
         onClose={() => setIsAiConfigModalOpen(false)}
         onSaved={() => {
           setAiConfigState(getAiConfig());
+          setAiUsageState(getAiUsage());
         }}
       />
       <NewSeriesModal
